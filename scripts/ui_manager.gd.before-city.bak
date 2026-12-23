@@ -1,0 +1,182 @@
+extends CanvasLayer
+## Membuat UI responsif dengan Container; semua tombol dapat diklik.
+signal grade_selected(grade: int)
+signal answer_selected(index: int)
+signal continue_pressed
+signal restart_pressed
+
+var hud: PanelContainer
+var hud_label: Label
+var prompt: Label
+var overlay: ColorRect
+var title: Label
+var body: Label
+var feedback: Label
+var options: Array[Button] = []
+var primary: Button
+var mode: String = ""
+var modal_active: bool = true
+
+func _ready() -> void:
+	var root := Control.new()
+	root.name = "Root"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	hud = PanelContainer.new()
+	hud.name = "HUD"
+	hud.position = Vector2(18, 18)
+	hud.custom_minimum_size = Vector2(340, 0)
+	hud.add_theme_stylebox_override("panel", _panel_style(Color(0.09, 0.19, 0.27, 0.94), 16))
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hud)
+	var info := VBoxContainer.new()
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(info)
+	hud_label = _label(22, false)
+	info.add_child(hud_label)
+	var help := _label(16, false)
+	help.text = "WASD/Panah: jalan  |  Space: lompat\nQ/E: kamera  |  Klik kanan + geser\nDekati peti, lalu tekan E"
+	info.add_child(help)
+	prompt = _label(22, true)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.offset_left = -260
+	prompt.offset_right = 260
+	prompt.offset_top = -78
+	prompt.offset_bottom = -20
+	root.add_child(prompt)
+	overlay = ColorRect.new()
+	overlay.name = "Overlay"
+	overlay.color = Color(0.04, 0.10, 0.15, 0.72)
+	root.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	center.name = "Center"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.name = "Panel"
+	panel.custom_minimum_size = Vector2(630, 0)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.12, 0.23, 0.33), 20))
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.name = "Content"
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+	title = _label(32, true)
+	body = _label(23, true)
+	body.custom_minimum_size = Vector2(580, 64)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(title)
+	column.add_child(body)
+	for i in range(4):
+		var button := _button()
+		button.name = "Option%d" % (i + 1)
+		button.pressed.connect(_on_option_pressed.bind(i))
+		column.add_child(button)
+		options.append(button)
+	feedback = _label(20, true)
+	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback.custom_minimum_size = Vector2(580, 0)
+	column.add_child(feedback)
+	primary = _button()
+	primary.name = "Primary"
+	primary.pressed.connect(_on_primary_pressed)
+	column.add_child(primary)
+
+func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
+	return style
+
+func _label(size: int, centered: bool) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", size)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+func _button() -> Button:
+	var button := Button.new()
+	button.custom_minimum_size.y = 52
+	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.15, 0.39, 0.49), 12))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.22, 0.54, 0.62), 12))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.12, 0.29, 0.37), 12))
+	button.add_theme_stylebox_override("disabled", _panel_style(Color(0.23, 0.29, 0.32), 12))
+	# WASD, panah, dan Space tidak boleh mengaktifkan tombol yang tersisa fokus.
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+func _modal(new_mode: String, heading: String, message: String) -> void:
+	mode = new_mode
+	modal_active = true
+	overlay.show()
+	title.text = heading
+	body.text = message
+	feedback.text = ""
+	feedback.hide()
+	primary.hide()
+	for button in options:
+		button.hide()
+		button.disabled = false
+
+func show_grade_selection() -> void:
+	_modal("grade", "Petualangan Peti Ilmu", "Pilih kelasmu. Jelajahi taman dan jawab 4 soal!")
+	for i in range(3):
+		options[i].text = "Kelas %d" % (i + 4)
+		options[i].show()
+
+func show_question(question: Dictionary) -> void:
+	_modal("quiz", "Peti Ilmu  |  " + str(question.get("category", "")), str(question["question"]))
+	for i in range(4):
+		options[i].text = "%s. %s" % [char(65 + i), question["options"][i]]
+		options[i].show()
+
+func show_feedback(result: Dictionary) -> void:
+	for button in options:
+		button.disabled = true
+	var correct_index: int = result["correct_index"]
+	feedback.modulate = Color(0.62, 1.0, 0.77) if result["correct"] else Color(1.0, 0.86, 0.52)
+	feedback.text = ("Hebat! Jawaban benar. +10 poin\n" if result["correct"] else "Semangat! Jawaban benar: " + options[correct_index].text + "\n") + str(result["explanation"])
+	feedback.show()
+	primary.text = "Lanjutkan"
+	primary.show()
+
+func show_finish(score: int, maximum: int) -> void:
+	_modal("finish", "Petualangan selesai!", "Semua peti berhasil dikumpulkan.\nSkor akhir: %d / %d\nTerus belajar dan berlatih!" % [score, maximum])
+	primary.text = "Main lagi"
+	primary.show()
+
+func close_modal() -> void:
+	overlay.hide()
+	modal_active = false
+	mode = ""
+
+func update_hud(grade: int, score: int, collected: int, total: int) -> void:
+	hud_label.text = "Kelas %s   |   Skor: %d\nPeti: %d / %d" % [str(grade) if grade > 0 else "-", score, collected, total]
+
+func set_interact_hint(active: bool) -> void:
+	prompt.text = "Tekan E untuk membuka Peti Ilmu" if active else ""
+
+func show_error(message: String) -> void:
+	feedback.text = message
+	feedback.modulate = Color(1, 0.8, 0.5)
+	feedback.show()
+
+func _on_option_pressed(index: int) -> void:
+	if mode == "grade":
+		grade_selected.emit(index + 4)
+	elif mode == "quiz":
+		answer_selected.emit(index)
+
+func _on_primary_pressed() -> void:
+	if mode == "quiz":
+		continue_pressed.emit()
+	elif mode == "finish":
+		restart_pressed.emit()

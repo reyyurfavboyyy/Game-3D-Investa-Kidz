@@ -1,0 +1,69 @@
+extends Node3D
+## Warga bergerak di trotoar melalui waypoint lokal yang ditentukan di Inspector.
+@export var citizen_name: String = "Warga"
+@export var dialogue: String = "Selamat datang di Kota Ilmu!"
+@export var waypoints: PackedVector3Array = PackedVector3Array()
+@export var speed: float = 1.5
+@export var shirt_color: Color = Color(0.3, 0.65, 0.9)
+@onready var visual: Node3D = $Visual
+@onready var label: Label3D = $Dialogue
+var index: int = 0
+var wait_time: float = 0.0
+var speaking: float = 0.0
+var phase: float = 0.0
+
+func _ready() -> void:
+	# Material hanya milik NPC ini, warna setiap warga bisa berbeda.
+	var material := StandardMaterial3D.new()
+	material.albedo_color = shirt_color
+	$Visual/Torso.material_override = material
+	$Visual/ArmL.material_override = material
+	$Visual/ArmR.material_override = material
+	label.hide()
+	$NameLabel.text = citizen_name
+
+func _physics_process(delta: float) -> void:
+	if speaking > 0.0:
+		speaking -= delta
+		if speaking <= 0.0:
+			label.hide()
+		_pose(0.0)
+		return
+	if waypoints.is_empty():
+		return
+	if wait_time > 0.0:
+		wait_time -= delta
+		_pose(0.0)
+		return
+	var target: Vector3 = waypoints[index]
+	var direction := target - position
+	direction.y = 0
+	if direction.length() < 0.13:
+		index = (index + 1) % waypoints.size()
+		wait_time = 0.65
+		_pose(0.0)
+		return
+	var step := direction.normalized()
+	position += step * minf(speed * delta, direction.length())
+	visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-step.x, -step.z), 1.0 - exp(-9.0 * delta))
+	phase += delta * 8.0
+	_pose(sin(phase))
+
+func _pose(swing: float) -> void:
+	$Visual/LegL.rotation.x = swing * 0.37
+	$Visual/LegR.rotation.x = -swing * 0.37
+	$Visual/ArmL.rotation.x = -swing * 0.33
+	$Visual/ArmR.rotation.x = swing * 0.33
+	visual.position.y = absf(swing) * 0.045
+
+func set_hint(active: bool) -> void:
+	$Hint.visible = active and speaking <= 0.0
+
+func talk(player_position: Vector3) -> void:
+	speaking = 5.0
+	var toward := player_position - global_position
+	if Vector2(toward.x, toward.z).length() > 0.1:
+		visual.rotation.y = atan2(-toward.x, -toward.z)
+	label.text = dialogue
+	label.show()
+	$Hint.hide()

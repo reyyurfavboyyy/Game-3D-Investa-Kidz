@@ -1,0 +1,143 @@
+[gd_scene load_steps=14 format=3]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="1"]
+[sub_resource type="StandardMaterial3D" id="R1"]
+albedo_color = Color(0.3, 0.65, 0.9, 1)
+roughness = 0.85
+
+[sub_resource type="CapsuleMesh" id="R2"]
+material = SubResource("R1")
+radius = 0.27
+height = 0.75
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="R3"]
+albedo_color = Color(1, 0.72, 0.49, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="R4"]
+material = SubResource("R3")
+radius = 0.29
+height = 0.57
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="R5"]
+albedo_color = Color(0.19, 0.13, 0.1, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="R6"]
+material = SubResource("R5")
+radius = 0.295
+height = 0.33
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="R7"]
+albedo_color = Color(0.19, 0.19, 0.23, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="R8"]
+material = SubResource("R7")
+radius = 0.036
+height = 0.072
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="R9"]
+material = SubResource("R1")
+radius = 0.105
+height = 0.52
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="R10"]
+albedo_color = Color(0.12, 0.23, 0.38, 1)
+roughness = 0.85
+
+[sub_resource type="CapsuleMesh" id="R11"]
+material = SubResource("R10")
+radius = 0.12
+height = 0.59
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="R12"]
+material = SubResource("R7")
+size = Vector3(0.24, 0.18, 0.37)
+
+[node name="NPC" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+
+[node name="Torso" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("R2")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.43, 0)
+mesh = SubResource("R4")
+
+[node name="Hair" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.56, 0.035)
+mesh = SubResource("R6")
+
+[node name="EyeL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.09, 1.44, -0.263)
+mesh = SubResource("R8")
+
+[node name="EyeR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.09, 1.44, -0.263)
+mesh = SubResource("R8")
+
+[node name="ArmL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.37, 0.87, 0)
+mesh = SubResource("R9")
+
+[node name="LegL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.14, 0.34, 0)
+mesh = SubResource("R11")
+
+[node name="ShoeL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.14, 0.12, -0.06)
+mesh = SubResource("R12")
+
+[node name="ArmR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.37, 0.87, 0)
+mesh = SubResource("R9")
+
+[node name="LegR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.14, 0.34, 0)
+mesh = SubResource("R11")
+
+[node name="ShoeR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.14, 0.12, -0.06)
+mesh = SubResource("R12")
+
+[node name="NameLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.94, 0)
+text = "Warga"
+font_size = 32
+pixel_size = 0.007
+outline_size = 8
+billboard = 1
+
+[node name="Hint" type="Label3D" parent="."]
+position = Vector3(0, 2.24, 0)
+text = "Tekan F untuk bicara"
+font_size = 42
+pixel_size = 0.008
+outline_size = 8
+billboard = 1
+visible = false
+
+[node name="Dialogue" type="Label3D" parent="."]
+position = Vector3(0, 2.5, 0)
+text = ""
+font_size = 36
+pixel_size = 0.008
+outline_size = 8
+billboard = 1
+visible = false

@@ -1,0 +1,98 @@
+[
+  {
+    "id": 0,
+    "name": "Bu Rani",
+    "role": "Guru Matematika",
+    "greeting": "Selamat datang, petualang! Aku punya tantangan berhitung untukmu.",
+    "about": "Aku mengajar matematika di SD Kota Ilmu. Kita belajar menyelesaikan masalah langkah demi langkah.",
+    "district": "Di plaza ini kamu bisa menemui teman-teman lain. Cari tanda seru emas di peta untuk menemukan tantangan berikutnya."
+  },
+  {
+    "id": 1,
+    "name": "Pak Budi",
+    "role": "Pustakawan",
+    "greeting": "Halo! Mau menjelajah pengetahuan alam bersama buku-bukuku?",
+    "about": "Aku menjaga perpustakaan Kampus Ilmu. Aku senang membantumu mencari jawaban tentang alam.",
+    "district": "Perpustakaan kampus menyimpan banyak pengetahuan tentang tumbuhan, air, dan tata surya."
+  },
+  {
+    "id": 2,
+    "name": "Dina",
+    "role": "Sahabat Belajar",
+    "greeting": "Hei! Yuk, uji pengetahuan umummu!",
+    "about": "Aku siswa yang suka belajar tentang Indonesia dan dunia. Kita bisa bertukar cerita.",
+    "district": "Pusat Bisnis punya beragam warga. Belajar menghargai perbedaan juga penting."
+  },
+  {
+    "id": 3,
+    "name": "Raka",
+    "role": "Teman Berhitung",
+    "greeting": "Aku sedang latihan soal hitungan. Bisa bantu aku?",
+    "about": "Aku gemar matematika dan permainan teka-teki. Aku selalu membaca soal dengan teliti.",
+    "district": "Coba perhatikan ukuran rumah, halaman, dan jalan di Permukiman Ceria."
+  },
+  {
+    "id": 4,
+    "name": "Kak Ardi",
+    "role": "Penjaga Bukit",
+    "greeting": "Halo! Aku sedang menghitung persediaan untuk taman bukit.",
+    "about": "Aku merawat jalur dan fasilitas taman. Berhitung membantu agar perlengkapan cukup.",
+    "district": "Bukit Hijau punya kolam dan pepohonan. Jagalah kebersihan saat berkunjung."
+  },
+  {
+    "id": 5,
+    "name": "Bu Sari",
+    "role": "Peneliti Kampus",
+    "greeting": "Selamat datang di Kampus Ilmu. Siap menjadi peneliti kecil?",
+    "about": "Aku meneliti gejala alam dan cara tubuh serta Bumi bekerja.",
+    "district": "Di kampus, kita belajar mengamati, bertanya, lalu menarik kesimpulan."
+  },
+  {
+    "id": 6,
+    "name": "Pak Fajar",
+    "role": "Pengelola Kota",
+    "greeting": "Halo, petualang! Ayo bahas cara hidup bersama warga kota.",
+    "about": "Aku membantu warga merencanakan kegiatan dan bekerja sama.",
+    "district": "Pusat Bisnis ramai. Kerja sama dan keputusan bersama membuat kota nyaman."
+  },
+  {
+    "id": 7,
+    "name": "Kak Maya",
+    "role": "Pengelola Taman",
+    "greeting": "Aku sedang mengukur taman. Mau mencoba tantangan matematika?",
+    "about": "Aku menyusun taman dan memperkirakan panjang serta luas jalurnya.",
+    "district": "Taman Raya punya kolam, bangku dan pohon. Jangan lupa menjaga fasilitas umum."
+  },
+  {
+    "id": 8,
+    "name": "Kak Nanda",
+    "role": "Pelatih Olahraga",
+    "greeting": "Selamat datang di arena! Yuk belajar IPA melalui aktivitas sehari-hari.",
+    "about": "Aku pelatih yang suka menjelaskan gerakan, gaya, tubuh, dan benda di sekitar kita.",
+    "district": "Arena Olahraga adalah tempat berlatih bersama. Selalu utamakan keselamatan."
+  },
+  {
+    "id": 9,
+    "name": "Bu Intan",
+    "role": "Warga Permukiman",
+    "greeting": "Hai! Punya waktu sebentar untuk belajar menjaga lingkungan?",
+    "about": "Aku tinggal di sini bersama keluarga. Aku peduli keselamatan jalan dan lingkungan.",
+    "district": "Di permukiman, perhatikan zebra cross, hemat energi, dan jagalah kebersihan."
+  },
+  {
+    "id": 10,
+    "name": "Pak Joko",
+    "role": "Pedagang Pasar",
+    "greeting": "Halo! Aku butuh teman berhitung untuk kegiatan pasar.",
+    "about": "Aku mengurus stok, harga, dan pengiriman. Matematika sangat berguna sehari-hari.",
+    "district": "Pasar dan terminal menghubungkan warga dari berbagai distrik."
+  },
+  {
+    "id": 11,
+    "name": "Kak Lestari",
+    "role": "Penjaga Danau",
+    "greeting": "Hai! Danau punya banyak rahasia IPA. Mau menguji pengetahuanmu?",
+    "about": "Aku merawat danau dan mengamati air serta makhluk hidup di sekitarnya.",
+    "district": "Danau Kreatif adalah contoh lingkungan yang perlu kita rawat bersama."
+  }
+]

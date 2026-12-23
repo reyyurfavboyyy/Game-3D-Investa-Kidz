@@ -1,0 +1,125 @@
+{
+  "4": [
+    {
+      "id": "school_4_0",
+      "category": "Matematika",
+      "question": "Berapakah 7 × 8?",
+      "options": [
+        "48",
+        "54",
+        "56",
+        "64"
+      ],
+      "answer": 2,
+      "explanation": "7 × 8 = 56."
+    },
+    {
+      "id": "school_4_1",
+      "category": "IPA",
+      "question": "Bagian tumbuhan yang menyerap air dari tanah adalah ...",
+      "options": [
+        "Bunga",
+        "Akar",
+        "Daun",
+        "Buah"
+      ],
+      "answer": 1,
+      "explanation": "Akar menyerap air dan mineral dari tanah."
+    },
+    {
+      "id": "school_4_2",
+      "category": "Karakter",
+      "question": "Temanmu kesulitan memahami soal. Apa tindakan yang baik?",
+      "options": [
+        "Mengejeknya",
+        "Mengabaikannya",
+        "Mengambil bukunya",
+        "Menjelaskan dengan sabar"
+      ],
+      "answer": 3,
+      "explanation": "Menjelaskan dengan sabar membantu teman belajar."
+    }
+  ],
+  "5": [
+    {
+      "id": "school_5_0",
+      "category": "Matematika",
+      "question": "Berapa hasil 3/4 + 1/4?",
+      "options": [
+        "1",
+        "1/2",
+        "3/8",
+        "4/8"
+      ],
+      "answer": 0,
+      "explanation": "Penyebut sama: (3 + 1)/4 = 4/4 = 1."
+    },
+    {
+      "id": "school_5_1",
+      "category": "IPA",
+      "question": "Organ yang memompa darah ke seluruh tubuh adalah ...",
+      "options": [
+        "Paru-paru",
+        "Hati",
+        "Jantung",
+        "Lambung"
+      ],
+      "answer": 2,
+      "explanation": "Jantung memompa darah melalui pembuluh darah."
+    },
+    {
+      "id": "school_5_2",
+      "category": "Karakter",
+      "question": "Jika menemukan buku teman yang tertinggal, apa yang sebaiknya dilakukan?",
+      "options": [
+        "Menyembunyikannya",
+        "Mengembalikan kepada pemilik atau guru",
+        "Membuangnya",
+        "Membawanya tanpa izin"
+      ],
+      "answer": 1,
+      "explanation": "Mengembalikan barang yang ditemukan adalah sikap jujur."
+    }
+  ],
+  "6": [
+    {
+      "id": "school_6_0",
+      "category": "Matematika",
+      "question": "Berapakah 25% dari 80?",
+      "options": [
+        "15",
+        "20",
+        "25",
+        "40"
+      ],
+      "answer": 1,
+      "explanation": "25% = 1/4. 80 ÷ 4 = 20."
+    },
+    {
+      "id": "school_6_1",
+      "category": "IPA",
+      "question": "Benda yang umumnya dapat menghantarkan listrik dengan baik adalah ...",
+      "options": [
+        "Karet",
+        "Kayu kering",
+        "Plastik",
+        "Tembaga"
+      ],
+      "answer": 3,
+      "explanation": "Tembaga adalah logam yang menghantarkan listrik dengan baik."
+    },
+    {
+      "id": "school_6_2",
+      "category": "Pengetahuan umum",
+      "question": "Jika kamu menghadap utara, arah timur berada di ...",
+      "options": [
+        "Kanan",
+        "Kiri",
+        "Belakang",
+        "Depan"
+      ],
+      "answer": 0,
+      "explanation": "Pada arah mata angin, timur berada di sebelah kanan ketika menghadap utara."
+    }
+  ]
+}

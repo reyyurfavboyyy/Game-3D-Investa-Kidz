@@ -1,0 +1,476 @@
+{
+  "4": [
+    {
+      "id": "4-1",
+      "category": "Matematika",
+      "question": "Berapakah 7 × 8?",
+      "options": [
+        "48",
+        "54",
+        "56",
+        "64"
+      ],
+      "answer": 2,
+      "explanation": "7 × 8 = 56."
+    },
+    {
+      "id": "4-2",
+      "category": "IPA",
+      "question": "Bagian tumbuhan yang menyerap air dari tanah adalah ...",
+      "options": [
+        "Daun",
+        "Akar",
+        "Bunga",
+        "Buah"
+      ],
+      "answer": 1,
+      "explanation": "Akar menyerap air dan mineral dari tanah."
+    },
+    {
+      "id": "4-3",
+      "category": "Pengetahuan Umum",
+      "question": "Apa lambang negara Indonesia?",
+      "options": [
+        "Garuda Pancasila",
+        "Bendera Merah Putih",
+        "Pohon beringin",
+        "Monas"
+      ],
+      "answer": 0,
+      "explanation": "Lambang negara Indonesia adalah Garuda Pancasila."
+    },
+    {
+      "id": "4-4",
+      "category": "Matematika",
+      "question": "Berapakah 125 + 275?",
+      "options": [
+        "300",
+        "350",
+        "450",
+        "400"
+      ],
+      "answer": 3,
+      "explanation": "125 + 275 = 400."
+    },
+    {
+      "id": "4-5",
+      "category": "Matematika",
+      "question": "Berapakah 36 ÷ 6?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "36 dibagi 6 sama dengan 6."
+    },
+    {
+      "id": "4-6",
+      "category": "IPA",
+      "question": "Sumber energi utama Bumi adalah ...",
+      "options": [
+        "Bulan",
+        "Matahari",
+        "Awan",
+        "Tanah"
+      ],
+      "answer": 1,
+      "explanation": "Matahari memberi cahaya dan panas."
+    },
+    {
+      "id": "4-7",
+      "category": "Pengetahuan Umum",
+      "question": "Berapa jumlah sila Pancasila?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Pancasila mempunyai lima sila."
+    },
+    {
+      "id": "4-8",
+      "category": "Matematika",
+      "question": "Keliling persegi dengan sisi 6 cm adalah ...",
+      "options": [
+        "12 cm",
+        "18 cm",
+        "24 cm",
+        "36 cm"
+      ],
+      "answer": 2,
+      "explanation": "4 × 6 = 24 cm."
+    },
+    {
+      "id": "4-9",
+      "category": "IPA",
+      "question": "Hewan yang berkembang biak dengan bertelur adalah ...",
+      "options": [
+        "Kucing",
+        "Ayam",
+        "Sapi",
+        "Kambing"
+      ],
+      "answer": 1,
+      "explanation": "Ayam berkembang biak dengan bertelur."
+    },
+    {
+      "id": "4-10",
+      "category": "Pengetahuan Umum",
+      "question": "Apa yang sebaiknya dilakukan sebelum menyeberang jalan?",
+      "options": [
+        "Berlari tanpa melihat",
+        "Menutup mata",
+        "Lihat kanan-kiri dan gunakan zebra cross",
+        "Bermain di jalan"
+      ],
+      "answer": 2,
+      "explanation": "Perhatikan lalu lintas dan menyeberang di tempat aman."
+    },
+    {
+      "id": "4-11",
+      "category": "Matematika",
+      "question": "Berapakah 3 × 12?",
+      "options": [
+        "24",
+        "30",
+        "36",
+        "42"
+      ],
+      "answer": 2,
+      "explanation": "3 × 12 = 36."
+    },
+    {
+      "id": "4-12",
+      "category": "IPA",
+      "question": "Air yang berubah menjadi es mengalami ...",
+      "options": [
+        "Penguapan",
+        "Pembekuan",
+        "Peleburan",
+        "Pengembunan"
+      ],
+      "answer": 1,
+      "explanation": "Pembekuan mengubah air cair menjadi padat."
+    }
+  ],
+  "5": [
+    {
+      "id": "5-1",
+      "category": "Matematika",
+      "question": "Berapakah 3/4 dari 40?",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "35"
+      ],
+      "answer": 2,
+      "explanation": "40 dibagi 4 lalu dikali 3 = 30."
+    },
+    {
+      "id": "5-2",
+      "category": "IPA",
+      "question": "Perubahan air menjadi uap disebut ...",
+      "options": [
+        "Pembekuan",
+        "Penguapan",
+        "Pengembunan",
+        "Peleburan"
+      ],
+      "answer": 1,
+      "explanation": "Penguapan adalah perubahan zat cair menjadi gas."
+    },
+    {
+      "id": "5-3",
+      "category": "Pengetahuan Umum",
+      "question": "Tanggal berapa Hari Kemerdekaan Indonesia?",
+      "options": [
+        "17 Agustus",
+        "1 Juni",
+        "28 Oktober",
+        "10 November"
+      ],
+      "answer": 0,
+      "explanation": "Indonesia memproklamasikan kemerdekaan pada 17 Agustus 1945."
+    },
+    {
+      "id": "5-4",
+      "category": "Matematika",
+      "question": "Persegi panjang 12 cm × 5 cm memiliki luas ...",
+      "options": [
+        "17 cm²",
+        "34 cm²",
+        "50 cm²",
+        "60 cm²"
+      ],
+      "answer": 3,
+      "explanation": "Luas = panjang × lebar = 60 cm²."
+    },
+    {
+      "id": "5-5",
+      "category": "Matematika",
+      "question": "Berapakah 0,5 + 0,25?",
+      "options": [
+        "0,30",
+        "0,50",
+        "0,75",
+        "1,00"
+      ],
+      "answer": 2,
+      "explanation": "0,5 + 0,25 = 0,75."
+    },
+    {
+      "id": "5-6",
+      "category": "IPA",
+      "question": "Organ utama untuk bernapas pada manusia ialah ...",
+      "options": [
+        "Jantung",
+        "Paru-paru",
+        "Lambung",
+        "Hati"
+      ],
+      "answer": 1,
+      "explanation": "Paru-paru menjadi tempat pertukaran gas."
+    },
+    {
+      "id": "5-7",
+      "category": "Pengetahuan Umum",
+      "question": "Apa arti musyawarah?",
+      "options": [
+        "Memutuskan sendiri",
+        "Berdiskusi untuk mencapai kesepakatan",
+        "Bertengkar",
+        "Menolak semua pendapat"
+      ],
+      "answer": 1,
+      "explanation": "Musyawarah mencari keputusan bersama."
+    },
+    {
+      "id": "5-8",
+      "category": "Matematika",
+      "question": "Keliling persegi panjang 8 × 4 cm adalah ...",
+      "options": [
+        "12 cm",
+        "16 cm",
+        "24 cm",
+        "32 cm"
+      ],
+      "answer": 2,
+      "explanation": "2 × (8+4) = 24 cm."
+    },
+    {
+      "id": "5-9",
+      "category": "IPA",
+      "question": "Gaya yang menarik benda ke permukaan Bumi disebut ...",
+      "options": [
+        "Gaya gesek",
+        "Gaya magnet",
+        "Gravitasi",
+        "Gaya listrik"
+      ],
+      "answer": 2,
+      "explanation": "Gravitasi menarik benda ke Bumi."
+    },
+    {
+      "id": "5-10",
+      "category": "Pengetahuan Umum",
+      "question": "Sikap yang menjaga kebersihan taman adalah ...",
+      "options": [
+        "Membuang sampah sembarangan",
+        "Memetik semua bunga",
+        "Menggunakan tempat sampah",
+        "Merusak tanaman"
+      ],
+      "answer": 2,
+      "explanation": "Buang sampah pada tempatnya."
+    },
+    {
+      "id": "5-11",
+      "category": "Matematika",
+      "question": "KPK dari 4 dan 6 adalah ...",
+      "options": [
+        "2",
+        "6",
+        "12",
+        "24"
+      ],
+      "answer": 2,
+      "explanation": "12 adalah kelipatan persekutuan terkecil."
+    },
+    {
+      "id": "5-12",
+      "category": "IPA",
+      "question": "Di mana tumbuhan hijau terutama membuat makanan?",
+      "options": [
+        "Akar",
+        "Daun",
+        "Batang bawah",
+        "Biji"
+      ],
+      "answer": 1,
+      "explanation": "Daun melakukan fotosintesis."
+    }
+  ],
+  "6": [
+    {
+      "id": "6-1",
+      "category": "Matematika",
+      "question": "Berapakah 25% dari 240?",
+      "options": [
+        "25",
+        "40",
+        "60",
+        "120"
+      ],
+      "answer": 2,
+      "explanation": "25% sama dengan 1/4, sehingga 240 ÷ 4 = 60."
+    },
+    {
+      "id": "6-2",
+      "category": "IPA",
+      "question": "Planet terbesar di tata surya adalah ...",
+      "options": [
+        "Mars",
+        "Jupiter",
+        "Venus",
+        "Bumi"
+      ],
+      "answer": 1,
+      "explanation": "Jupiter adalah planet terbesar."
+    },
+    {
+      "id": "6-3",
+      "category": "Pengetahuan Umum",
+      "question": "Apa kepanjangan ASEAN?",
+      "options": [
+        "Association of Southeast Asian Nations",
+        "Asian Economic Social Association",
+        "Alliance of South European Nations",
+        "Association of South Asian Nations"
+      ],
+      "answer": 0,
+      "explanation": "ASEAN adalah perhimpunan bangsa-bangsa Asia Tenggara."
+    },
+    {
+      "id": "6-4",
+      "category": "Matematika",
+      "question": "Volume kubus dengan rusuk 5 cm adalah ...",
+      "options": [
+        "15 cm³",
+        "25 cm³",
+        "100 cm³",
+        "125 cm³"
+      ],
+      "answer": 3,
+      "explanation": "Volume kubus = 5 × 5 × 5 = 125 cm³."
+    },
+    {
+      "id": "6-5",
+      "category": "Matematika",
+      "question": "Hasil 2/3 + 1/6 adalah ...",
+      "options": [
+        "1/2",
+        "3/9",
+        "5/6",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "2/3 = 4/6, jadi hasilnya 5/6."
+    },
+    {
+      "id": "6-6",
+      "category": "IPA",
+      "question": "Mengapa siang dan malam terjadi?",
+      "options": [
+        "Bumi berputar pada porosnya",
+        "Bulan berputar",
+        "Matahari mengelilingi Bumi",
+        "Bumi berhenti"
+      ],
+      "answer": 0,
+      "explanation": "Rotasi Bumi menyebabkan siang dan malam."
+    },
+    {
+      "id": "6-7",
+      "category": "Pengetahuan Umum",
+      "question": "Apa manfaat bekerja sama?",
+      "options": [
+        "Pekerjaan lebih berat",
+        "Pekerjaan dapat lebih mudah dan cepat",
+        "Tidak perlu tanggung jawab",
+        "Tidak perlu menghormati orang lain"
+      ],
+      "answer": 1,
+      "explanation": "Kerja sama membagi tanggung jawab."
+    },
+    {
+      "id": "6-8",
+      "category": "Matematika",
+      "question": "Rata-rata 60, 80, dan 100 adalah ...",
+      "options": [
+        "60",
+        "70",
+        "80",
+        "90"
+      ],
+      "answer": 2,
+      "explanation": "(60+80+100) ÷ 3 = 80."
+    },
+    {
+      "id": "6-9",
+      "category": "IPA",
+      "question": "Benda yang dapat menghantarkan listrik dengan baik adalah ...",
+      "options": [
+        "Karet",
+        "Kayu kering",
+        "Tembaga",
+        "Plastik"
+      ],
+      "answer": 2,
+      "explanation": "Tembaga merupakan konduktor listrik."
+    },
+    {
+      "id": "6-10",
+      "category": "Pengetahuan Umum",
+      "question": "Salah satu cara menghemat energi ialah ...",
+      "options": [
+        "Menyalakan lampu saat siang",
+        "Mematikan lampu yang tidak digunakan",
+        "Membuka kulkas terus",
+        "Menyalakan TV tanpa ditonton"
+      ],
+      "answer": 1,
+      "explanation": "Gunakan energi hanya saat diperlukan."
+    },
+    {
+      "id": "6-11",
+      "category": "Matematika",
+      "question": "Jarak 120 km ditempuh 3 jam. Kecepatan rata-rata?",
+      "options": [
+        "30 km/jam",
+        "40 km/jam",
+        "60 km/jam",
+        "90 km/jam"
+      ],
+      "answer": 1,
+      "explanation": "Kecepatan = 120 ÷ 3 = 40 km/jam."
+    },
+    {
+      "id": "6-12",
+      "category": "IPA",
+      "question": "Urutan rantai makanan yang tepat adalah ...",
+      "options": [
+        "Elang → padi → tikus",
+        "Padi → tikus → ular",
+        "Ular → padi → tikus",
+        "Tikus → ular → padi"
+      ],
+      "answer": 1,
+      "explanation": "Padi produsen, tikus konsumen I, ular konsumen II."
+    }
+  ]
+}

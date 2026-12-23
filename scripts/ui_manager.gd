@@ -1,0 +1,430 @@
+extends CanvasLayer
+const HomeScreen=preload("res://scripts/home_screen.gd")
+## Kartu percakapan RPG: identitas NPC, jawaban bercabang, dan pilihan tindakan.
+signal grade_selected(grade:int)
+signal dialogue_selected(index:int)
+signal answer_selected(index:int)
+signal continue_pressed
+signal restart_pressed
+signal load_requested
+signal pause_action(index:int)
+signal pause_cancel
+signal free_roam_pressed
+signal journal_closed
+signal audio_levels_changed(music:float,sfx:float)
+signal sound_requested(key:String)
+var hud:PanelContainer
+var hud_label:Label
+var help_label:Label
+var side_tracker:Label
+var prompt:Label
+var overlay:ColorRect
+var panel:PanelContainer
+var title:Label
+var badge:Label
+var body:Label
+var feedback:Label
+var options:Array[Button]=[]
+var primary:Button
+var mode:=""
+var modal_active:=true
+var reveal:Tween
+var audio_controls:VBoxContainer
+var music_slider:HSlider
+var sfx_slider:HSlider
+var home:Control
+
+func _ready() -> void:
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	var root:=Control.new()
+	root.name="Root"
+	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud=PanelContainer.new()
+	hud.name="HUD"
+	hud.position=Vector2(18,18)
+	hud.custom_minimum_size=Vector2(315,0)
+	hud.add_theme_stylebox_override("panel",_style(Color(.06,.12,.19,.92),13,Color(.30,.44,.49,.8),1,12))
+	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(hud)
+	var info:=VBoxContainer.new()
+	hud.add_child(info)
+	hud_label=_label(21)
+	info.add_child(hud_label)
+	side_tracker=_label(15)
+	side_tracker.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	side_tracker.custom_minimum_size.x=310
+	side_tracker.modulate=Color(.35,.90,1)
+	info.add_child(side_tracker)
+	side_tracker.hide()
+	var help:=_label(15)
+	help_label=help
+	help.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  M: peta  |  J: jurnal  |  Esc: pause"
+	help.modulate=Color(.78,.86,.88)
+	info.add_child(help)
+	prompt=_label(20,true)
+	root.add_child(prompt)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.offset_left=-265
+	prompt.offset_right=265
+	prompt.offset_top=-80
+	prompt.offset_bottom=-24
+	prompt.add_theme_color_override("font_outline_color",Color(.08,.13,.18))
+	prompt.add_theme_constant_override("outline_size",9)
+	overlay=ColorRect.new()
+	overlay.name="Overlay"
+	root.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter=Control.MOUSE_FILTER_STOP
+	panel=PanelContainer.new()
+	panel.name="DialogueCard"
+	panel.add_theme_stylebox_override("panel",_style(Color(.075,.135,.205,.97),19,Color(.92,.76,.42,.92),2,20))
+	overlay.add_child(panel)
+	var column:=VBoxContainer.new()
+	column.add_theme_constant_override("separation",12)
+	panel.add_child(column)
+	var header:=HBoxContainer.new()
+	column.add_child(header)
+	title=_label(28)
+	title.modulate=Color(1,.89,.65)
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	badge=_label(15,true)
+	badge.modulate=Color(.90,.81,.64)
+	header.add_child(badge)
+	var divider:=HSeparator.new()
+	divider.modulate=Color(.84,.68,.36,.65)
+	column.add_child(divider)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",22)
+	column.add_child(row)
+	var words:=VBoxContainer.new()
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation",10)
+	row.add_child(words)
+	body=_label(22)
+	body.custom_minimum_size=Vector2(385,112)
+	body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(body)
+	feedback=_label(17)
+	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(feedback)
+	# Pengaturan audio tersedia dari menu awal dan pause tanpa membuka scene baru.
+	audio_controls=VBoxContainer.new()
+	audio_controls.add_theme_constant_override("separation",4)
+	words.add_child(audio_controls)
+	music_slider=_audio_slider("Musik",.65)
+	sfx_slider=_audio_slider("Efek suara",.80)
+	music_slider.value_changed.connect(_audio_changed)
+	sfx_slider.value_changed.connect(_audio_changed)
+	audio_controls.hide()
+	var actions:=VBoxContainer.new()
+	actions.custom_minimum_size=Vector2(390,0)
+	actions.add_theme_constant_override("separation",7)
+	row.add_child(actions)
+	for i in range(4):
+		var option:=_button()
+		option.name="Option%d"%(i+1)
+		option.pressed.connect(_on_option_pressed.bind(i))
+		actions.add_child(option)
+		options.append(option)
+	primary=_button()
+	primary.name="Primary"
+	primary.pressed.connect(_on_primary_pressed)
+	actions.add_child(primary)
+	home=HomeScreen.new()
+	home.name="HomeScreen"
+	root.add_child(home)
+	home.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	home.hide()
+	home.page_changed.connect(_home_page_changed)
+	home.grade_selected.connect(func(grade:int):grade_selected.emit(grade))
+	home.load_requested.connect(func():load_requested.emit())
+	home.sound_requested.connect(func(key:String):sound_requested.emit(key))
+	home.audio_changed.connect(_home_audio_changed)
+	home.quit_requested.connect(func():get_tree().quit())
+
+func _audio_slider(caption:String,initial:float) -> HSlider:
+	var line:=HBoxContainer.new()
+	var label:=_label(15)
+	label.text=caption
+	label.custom_minimum_size.x=100
+	line.add_child(label)
+	var slider:=HSlider.new()
+	slider.min_value=0
+	slider.max_value=1
+	slider.step=.05
+	slider.value=initial
+	slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size=Vector2(150,20)
+	line.add_child(slider)
+	audio_controls.add_child(line)
+	return slider
+
+func set_audio_levels(music:float,sfx:float) -> void:
+	music_slider.set_value_no_signal(music)
+	sfx_slider.set_value_no_signal(sfx)
+	if is_instance_valid(home):home.set_audio_levels(music,sfx)
+
+func _audio_changed(_value:float) -> void:
+	if is_instance_valid(home):home.set_audio_levels(music_slider.value,sfx_slider.value)
+	audio_levels_changed.emit(music_slider.value,sfx_slider.value)
+
+func _home_audio_changed(music:float,sfx:float) -> void:
+	music_slider.set_value_no_signal(music)
+	sfx_slider.set_value_no_signal(sfx)
+	audio_levels_changed.emit(music,sfx)
+
+func _home_page_changed(page:String) -> void:
+	mode=page
+	modal_active=true
+
+func _style(color:Color,radius:int,border:Color,width:int,padding:int) -> StyleBoxFlat:
+	var style:=StyleBoxFlat.new()
+	style.bg_color=color
+	style.set_corner_radius_all(radius)
+	style.set_border_width_all(width)
+	style.border_color=border
+	style.content_margin_left=padding
+	style.content_margin_right=padding
+	style.content_margin_top=padding*.65
+	style.content_margin_bottom=padding*.65
+	return style
+
+func _label(font_size:int,centered:bool=false) -> Label:
+	var l:=Label.new()
+	l.add_theme_font_size_override("font_size",font_size)
+	l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _button() -> Button:
+	var b:=Button.new()
+	b.custom_minimum_size=Vector2(0,42)
+	b.add_theme_font_size_override("font_size",18)
+	b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_stylebox_override("normal",_style(Color(.15,.23,.32),10,Color(.42,.52,.57,.75),1,12))
+	b.add_theme_stylebox_override("hover",_style(Color(.27,.39,.47),10,Color(.96,.81,.48),2,12))
+	b.add_theme_stylebox_override("pressed",_style(Color(.11,.18,.25),10,Color(.96,.81,.48),2,12))
+	b.add_theme_stylebox_override("disabled",_style(Color(.13,.16,.21),10,Color(.2,.25,.30),1,12))
+	b.focus_mode=Control.FOCUS_NONE
+	return b
+
+func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:bool,animate:bool=false) -> void:
+	mode=new_mode
+	home.hide()
+	audio_controls.visible=new_mode=="pause"
+	modal_active=true
+	hud.hide()
+	prompt.hide()
+	overlay.show()
+	overlay.color=Color(.025,.05,.085,.12) if cinematic else Color(.025,.05,.085,.78)
+	if cinematic:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		panel.offset_left=30
+		panel.offset_right=-30
+		panel.offset_top=-307
+		panel.offset_bottom=-24
+	else:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		panel.offset_left=-480
+		panel.offset_right=480
+		panel.offset_top=-145
+		panel.offset_bottom=145
+	title.text=heading
+	badge.text=tag
+	body.add_theme_font_size_override("font_size",22)
+	body.text=message
+	feedback.text=""
+	feedback.hide()
+	primary.hide()
+	for b in options:
+		b.hide()
+		b.disabled=false
+	if reveal and reveal.is_running():reveal.kill()
+	panel.modulate=Color.WHITE
+	if animate:
+		panel.modulate.a=0
+		reveal=create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		reveal.tween_property(panel,"modulate:a",1.0,.27)
+
+func _choices(labels:Array) -> void:
+	for i in range(labels.size()):
+		options[i].text=str(labels[i])
+		options[i].visible=options[i].text!=""
+		options[i].disabled=options[i].text==""
+
+func show_home(has_save:bool=false,summary:String="") -> void:
+	modal_active=true
+	overlay.hide()
+	hud.hide()
+	prompt.hide()
+	home.show()
+	home.update_save(has_save,summary)
+	home.show_page("home",false)
+
+func show_grade_selection(has_save:bool=false,summary:String="") -> void:
+	show_home(has_save,summary)
+	home.show_page("grade",false)
+
+func show_pause(has_save:bool,summary:String,notice:String="") -> void:
+	_modal("pause","Permainan dijeda","PAUSE  •  ESC","Dunia sedang dijeda: karakter, NPC, mobil dan lampu lalu lintas berhenti.\n\n"+summary,false)
+	_choices(["Lanjutkan permainan","Simpan game","Muat save terakhir","Kembali ke menu utama"])
+	options[2].disabled=not has_save
+	if notice!="":
+		feedback.text=notice
+		feedback.modulate=Color(.55,.96,.72)
+		feedback.show()
+
+func show_load_confirm(summary:String) -> void:
+	_modal("pause_load","Muat game terakhir?","KONFIRMASI","Progres yang belum disimpan dalam sesi ini akan diganti oleh save terakhir.\n\n"+summary,false)
+	_choices(["Ya, muat game","Batal"])
+
+func show_menu_confirm() -> void:
+	_modal("pause_menu","Kembali ke menu utama?","KONFIRMASI","Kamu bisa menyimpan progres dahulu, atau kembali tanpa menyimpan. Save lama tidak dihapus.",false)
+	_choices(["Simpan dan kembali","Kembali tanpa menyimpan","Batal"])
+
+func _input(event:InputEvent) -> void:
+	# UI harus tetap menerima input ketika SceneTree paused.
+	if mode in ["pause","pause_load","pause_menu"] and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_ESCAPE or event.physical_keycode==KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			pause_cancel.emit()
+
+
+func show_dialogue(npc:String,role:String,message:String,available:bool,completed:bool,animate:bool=false,side_option:String="",side_status:String="",read_topics:Array[int]=[],ordinary_hint:bool=false) -> void:
+	var status:="  •  QUEST UTAMA" if available else ("  •  SELESAI" if completed else "  •  DIALOG")
+	# Opsi tersembunyi tidak ditampilkan ulang; ID tiap tombol tetap stabil.
+	var choice:="Mulai tantangan belajar" if available else ""
+	if ordinary_hint and not read_topics.has(2):choice="Bagaimana cara menemukan quest?"
+	if side_status!="":
+		status="  •  SIDE QUEST / "+side_status.to_upper()
+		choice=side_option
+	_modal("dialogue",npc,role.to_upper()+status,message,true,animate)
+	_choices(["Siapa kamu?" if not read_topics.has(0) else "","Ceritakan tempat ini" if not read_topics.has(1) else "",choice,"Akhiri percakapan"])
+	feedback.text="Tidak ada topik baru  •  Esc untuk kembali" if not options[0].visible and not options[1].visible and not options[2].visible else "Pilih topik di sebelah kanan  •  Esc untuk kembali"
+	feedback.modulate=Color(.74,.84,.88)
+	feedback.show()
+
+
+func show_school_dialogue(npc:String,role:String,message:String,choices:Array,animate:bool=false) -> void:
+	_modal("dialogue",npc,role.to_upper()+"  •  SD INVESTA",message,true,animate)
+	_choices(choices)
+	feedback.text="Pilih tindakan  |  Esc untuk kembali"
+	feedback.modulate=Color(.76,.84,.89)
+	feedback.show()
+
+func show_school_feedback(result:Dictionary) -> void:
+	show_feedback(result)
+	body.text=("Hebat! Latihanmu benar." if result["correct"] else "Belum tepat. Coba lagi, ya!")+"\n\n"+str(result["explanation"])
+	feedback.text="Latihan sekolah terpisah dari skor kota. Kamu bisa mencoba lagi."
+
+func show_school_journal(message:String,done:int,is_map:bool) -> void:
+	_modal("journal","Denah Sekolah" if is_map else "Jurnal Tugas Sekolah","BAB 1  •  %d / 5"%done,message,false,true)
+	body.add_theme_font_size_override("font_size",17)
+	panel.offset_top=-218
+	panel.offset_bottom=218
+	feedback.text="Bel pulang berbunyi dan gerbang terbuka otomatis setelah semua tugas selesai."
+	feedback.modulate=Color(.50,.86,1)
+	feedback.show()
+	primary.text="Kembali (Esc / J / M)"
+	primary.show()
+
+func show_city_intro() -> void:
+	_modal("city_intro","Sepulang sekolah","BAB 2  •  KOTA ILMU","Semua tugas sekolah selesai! Kamu boleh menjelajahi sembilan distrik. Temui warga, selesaikan kuis dan misi sampingan. Petualanganmu baru saja dimulai.",false,true)
+	primary.text="Jelajahi Kota Ilmu"
+	primary.show()
+
+func update_school_hud(grade:int,done:int,objective:String) -> void:
+	hud_label.text="BAB 1  •  SD INVESTA\nKelas %d  |  Tugas: %d / 5"%[grade,done]
+	side_tracker.text=objective
+	side_tracker.show()
+	help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: ngobrol / ambil  |  M: denah sekolah\nJ: tugas  |  Esc: pause"
+
+func show_question(question:Dictionary,npc:String) -> void:
+	_modal("quiz",npc,"TANTANGAN  •  "+str(question.get("category","")).to_upper(),str(question["question"]),true)
+	var labels:Array=[]
+	for i in range(4):labels.append("%s. %s"%[char(65+i),question["options"][i]])
+	_choices(labels)
+	feedback.text="Pilih jawaban yang paling tepat.  |  Esc: batal"
+	feedback.modulate=Color(.76,.84,.89)
+	feedback.show()
+
+func show_feedback(result:Dictionary) -> void:
+	var correct_text:=options[result["correct_index"]].text
+	mode="feedback"
+	body.text=("Hebat! Jawabanmu benar. +10 poin" if result["correct"] else "Belum tepat. Jawaban benar: "+correct_text)+"\n\n"+str(result["explanation"])
+	feedback.text="Tantangan selesai. Terus semangat belajar!"
+	feedback.modulate=Color(.57,1,.69) if result["correct"] else Color(1,.84,.48)
+	feedback.show()
+	badge.text="HASIL TANTANGAN"
+	for b in options:b.hide()
+	primary.text="Lanjutkan percakapan"
+	primary.show()
+
+func show_finish(score:int,maximum:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
+	_modal("finish","Quest utama selesai!","12 QUEST UTAMA SELESAI","Skor akademik: %d / %d\nSide quest: %d / %d  |  XP: %d\nKamu masih bisa menjelajahi kota dan menyelesaikan misi sampingan."%[score,maximum,side_done,side_total,xp],false,true)
+	_choices(["Main lagi (reset semua misi)"])
+	primary.text="Lanjut eksplorasi"
+	primary.show()
+
+func show_journal(message:String,done:int,total:int,xp:int) -> void:
+	_modal("journal","Jurnal Side Quest","%d / %d  |  XP %d"%[done,total,xp],message,false,true)
+	body.add_theme_font_size_override("font_size",17)
+	panel.offset_top=-228
+	panel.offset_bottom=228
+	feedback.text="Terima misi dari NPC bertanda tanya biru. Tujuan aktif muncul di peta."
+	feedback.modulate=Color(.50,.86,1)
+	feedback.show()
+	primary.text="Kembali (J / Esc)"
+	primary.show()
+
+
+func begin_return() -> void:
+	mode="transition"
+	modal_active=true
+	overlay.hide()
+
+func close_modal() -> void:
+	home.hide()
+	overlay.hide()
+	modal_active=false
+	mode=""
+	hud.show()
+	prompt.show()
+
+func update_hud(grade:int,score:int,collected:int,total:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
+	help_label.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  M: peta  |  J: jurnal  |  Esc: pause"
+	hud_label.text="Kelas %s  |  Skor: %d\nUtama: %d / %d   Side: %d / %d\nXP: %d"%[str(grade) if grade>0 else "-",score,collected,total,side_done,side_total,xp]
+
+func set_side_tracker(target:String) -> void:
+	side_tracker.text="Side quest → "+target
+	side_tracker.visible=target!=""
+
+func set_interact_hint(npc:String) -> void:
+	prompt.text="F  |  Bicara dengan "+npc if npc!="" else ""
+
+func show_error(message:String) -> void:
+	if home.visible:
+		home.show_error(message)
+		return
+	feedback.text=message
+	feedback.modulate=Color(1,.8,.5)
+	feedback.show()
+
+func _on_option_pressed(index:int) -> void:
+	if index<0 or index>=options.size() or not options[index].visible or options[index].disabled:return
+	if mode!="quiz":sound_requested.emit("ui_click")
+	match mode:
+		"dialogue":dialogue_selected.emit(index)
+		"quiz":answer_selected.emit(index)
+		"finish":restart_pressed.emit()
+		"pause","pause_load","pause_menu":pause_action.emit(index)
+
+func _on_primary_pressed() -> void:
+	sound_requested.emit("ui_click")
+	if mode in ["feedback","city_intro"]:continue_pressed.emit()
+	elif mode=="finish":free_roam_pressed.emit()
+	elif mode=="journal":journal_closed.emit()

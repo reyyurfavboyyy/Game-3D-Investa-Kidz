@@ -1,0 +1,25 @@
+extends Node3D
+## Mobil dekoratif bergerak pelan di rute lingkar luar; tidak memberi damage.
+@export var route: PackedVector3Array = PackedVector3Array()
+@export var speed: float = 4.0
+@export var paint: Color = Color(0.9, 0.35, 0.22)
+var target_index: int = 1
+
+func _ready() -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = paint
+	$Body.material_override = material
+	$Hood.material_override = material
+	if not route.is_empty():
+		position = route[0]
+
+func _physics_process(delta: float) -> void:
+	if route.size() < 2:
+		return
+	var direction: Vector3 = route[target_index] - position
+	if direction.length() < 0.15:
+		target_index = (target_index + 1) % route.size()
+		return
+	var step := direction.normalized()
+	position += step * minf(speed * delta, direction.length())
+	rotation.y = lerp_angle(rotation.y, atan2(-step.x, -step.z), 1.0 - exp(-6.0 * delta))

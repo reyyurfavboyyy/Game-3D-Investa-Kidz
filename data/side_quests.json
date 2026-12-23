@@ -1,0 +1,134 @@
+[
+  {
+    "id": 0,
+    "title": "Catatan Bukit",
+    "name": "Kak Bayu",
+    "role": "Pemandu Bukit",
+    "greeting": "Aku mencatat keadaan taman bukit. Boleh minta bantuanmu?",
+    "about": "Aku membantu pengunjung mengenal tanaman dan menjaga jalur taman.",
+    "district": "Bukit Hijau punya jalur taman dan kolam.",
+    "kind": "talk",
+    "target_quest": 5,
+    "target_label": "Bu Sari • Kampus Ilmu",
+    "task": "Sampaikan catatan tanaman kepada Bu Sari di Kampus Ilmu. Setelah diterima, kembali kepadaku.",
+    "return_text": "Catatan tanaman akhirnya sampai. Terima kasih sudah membantu!",
+    "reward": 15
+  },
+  {
+    "id": 1,
+    "title": "Jelajah Kolam",
+    "name": "Kak Wulan",
+    "role": "Relawan Taman",
+    "greeting": "Coba lihat fasilitas kolam di Taman Raya. Aku ingin tahu apakah jalurnya mudah ditemukan.",
+    "about": "Aku merawat lingkungan taman agar nyaman untuk semua pengunjung.",
+    "district": "Taman Raya punya kolam, bangku dan pepohonan.",
+    "kind": "visit",
+    "target": [
+      -113.5,
+      -18.5
+    ],
+    "target_label": "Trotoar sisi kolam Taman Raya",
+    "task": "Datangi titik pengamatan di sisi barat kolam Taman Raya, lalu kembali untuk melapor.",
+    "return_text": "Bagus! Kamu berhasil menemukan jalur pengamatan tanpa menginjak kolam.",
+    "reward": 15
+  },
+  {
+    "id": 2,
+    "title": "Ajakan Olahraga",
+    "name": "Kak Dimas",
+    "role": "Relawan Arena",
+    "greeting": "Pelatih Nanda sedang menyiapkan kegiatan. Bisa sampaikan kabar dariku?",
+    "about": "Aku membantu kegiatan olahraga dan mengajak warga bermain dengan aman.",
+    "district": "Arena Olahraga punya lapangan dan tribun.",
+    "kind": "talk",
+    "target_quest": 8,
+    "target_label": "Kak Nanda • Arena Olahraga",
+    "task": "Temui Kak Nanda di sisi selatan Arena Olahraga, sampaikan ajakan kegiatan, lalu kembali.",
+    "return_text": "Kak Nanda sudah menerima kabar kita. Terima kasih!",
+    "reward": 15
+  },
+  {
+    "id": 3,
+    "title": "Daftar Belanja",
+    "name": "Bu Nining",
+    "role": "Pengelola Terminal",
+    "greeting": "Pak Joko sedang menunggu daftar barang. Bisakah kamu mengantarkannya?",
+    "about": "Aku membantu mencatat barang yang masuk ke terminal.",
+    "district": "Pasar dan terminal menghubungkan warga dari berbagai tempat.",
+    "kind": "talk",
+    "target_quest": 10,
+    "target_label": "Pak Joko • Pasar & Terminal",
+    "task": "Bicara dengan Pak Joko di sisi selatan Pasar & Terminal, lalu kembali membawa kabar bahwa daftar sudah diterima.",
+    "return_text": "Daftar diterima! Kamu sangat membantu kegiatan pasar.",
+    "reward": 15
+  },
+  {
+    "id": 4,
+    "title": "Air Bersih",
+    "name": "Kak Rini",
+    "role": "Relawan Danau",
+    "greeting": "Aku ingin kamu mengenali area danau yang perlu dijaga kebersihannya.",
+    "about": "Aku mengajak warga menjaga air dan tidak membuang sampah sembarangan.",
+    "district": "Danau Kreatif punya dermaga dan area pengamatan.",
+    "kind": "visit",
+    "target": [
+      46.5,
+      66
+    ],
+    "target_label": "Trotoar dekat dermaga Danau",
+    "task": "Datangi titik pengamatan di sisi barat dermaga, lihat lingkungan dari trotoar, lalu kembali.",
+    "return_text": "Hebat! Ingat, air bersih penting bagi semua makhluk hidup.",
+    "reward": 15
+  },
+  {
+    "id": 5,
+    "title": "Tur Sekolah",
+    "name": "Pak Rio",
+    "role": "Pemandu Kota",
+    "greeting": "Mari kita kenali fasilitas pendidikan di Kota Ilmu.",
+    "about": "Aku membantu pendatang mengenali lokasi penting di kota.",
+    "district": "Kota Ilmu memiliki plaza, sekolah, perpustakaan dan museum.",
+    "kind": "visit",
+    "target": [
+      5.1,
+      -18
+    ],
+    "target_label": "Trotoar depan sekolah Kota Ilmu",
+    "task": "Kunjungi titik di dekat sekolah di sisi utara plaza dan kembali untuk melapor.",
+    "return_text": "Kamu sudah bisa menemukan sekolah. Bagus sekali!",
+    "reward": 15
+  },
+  {
+    "id": 6,
+    "title": "Pesan Buku",
+    "name": "Kak Rafi",
+    "role": "Kurir Perpustakaan",
+    "greeting": "Aku membawa pesan untuk pustakawan kampus. Bisa bantu sampaikan?",
+    "about": "Aku membantu pertukaran buku antardistrik.",
+    "district": "Jalur ini menghubungkan Bukit Hijau dengan Kampus Ilmu.",
+    "kind": "talk",
+    "target_quest": 1,
+    "target_label": "Pak Budi • Kampus Ilmu",
+    "task": "Temui Pak Budi di sisi utara Kampus Ilmu, sampaikan pesan buku, lalu kembali.",
+    "return_text": "Pesan buku sudah sampai. Terima kasih atas bantuanmu!",
+    "reward": 15
+  },
+  {
+    "id": 7,
+    "title": "Kenali Terminal",
+    "name": "Kak Sinta",
+    "role": "Pemandu Transportasi",
+    "greeting": "Ayo belajar mengenali jalur pejalan kaki menuju terminal.",
+    "about": "Aku ingin warga selalu menyeberang di zebra cross dan berjalan di trotoar.",
+    "district": "Jalan penghubung ini menuju Pasar & Terminal.",
+    "kind": "visit",
+    "target": [
+      5.1,
+      62
+    ],
+    "target_label": "Trotoar utara Pasar & Terminal",
+    "task": "Datangi titik pengamatan di zona terminal. Gunakan trotoar atau zebra cross, kemudian kembali.",
+    "return_text": "Bagus! Kamu sudah mengenali jalur menuju terminal dengan aman.",
+    "reward": 15
+  }
+]

@@ -1,0 +1,164 @@
+{
+  "4": [
+    {
+      "id": "4-1",
+      "category": "Matematika",
+      "question": "Berapakah 7 × 8?",
+      "options": [
+        "48",
+        "54",
+        "56",
+        "64"
+      ],
+      "answer": 2,
+      "explanation": "7 × 8 = 56."
+    },
+    {
+      "id": "4-2",
+      "category": "IPA",
+      "question": "Bagian tumbuhan yang menyerap air dari tanah adalah ...",
+      "options": [
+        "Daun",
+        "Akar",
+        "Bunga",
+        "Buah"
+      ],
+      "answer": 1,
+      "explanation": "Akar menyerap air dan mineral dari tanah."
+    },
+    {
+      "id": "4-3",
+      "category": "Pengetahuan Umum",
+      "question": "Apa lambang negara Indonesia?",
+      "options": [
+        "Garuda Pancasila",
+        "Bendera Merah Putih",
+        "Pohon beringin",
+        "Monas"
+      ],
+      "answer": 0,
+      "explanation": "Lambang negara Indonesia adalah Garuda Pancasila."
+    },
+    {
+      "id": "4-4",
+      "category": "Matematika",
+      "question": "Berapakah 125 + 275?",
+      "options": [
+        "300",
+        "350",
+        "450",
+        "400"
+      ],
+      "answer": 3,
+      "explanation": "125 + 275 = 400."
+    }
+  ],
+  "5": [
+    {
+      "id": "5-1",
+      "category": "Matematika",
+      "question": "Berapakah 3/4 dari 40?",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "35"
+      ],
+      "answer": 2,
+      "explanation": "40 dibagi 4 lalu dikali 3 = 30."
+    },
+    {
+      "id": "5-2",
+      "category": "IPA",
+      "question": "Perubahan air menjadi uap disebut ...",
+      "options": [
+        "Pembekuan",
+        "Penguapan",
+        "Pengembunan",
+        "Peleburan"
+      ],
+      "answer": 1,
+      "explanation": "Penguapan adalah perubahan zat cair menjadi gas."
+    },
+    {
+      "id": "5-3",
+      "category": "Pengetahuan Umum",
+      "question": "Tanggal berapa Hari Kemerdekaan Indonesia?",
+      "options": [
+        "17 Agustus",
+        "1 Juni",
+        "28 Oktober",
+        "10 November"
+      ],
+      "answer": 0,
+      "explanation": "Indonesia memproklamasikan kemerdekaan pada 17 Agustus 1945."
+    },
+    {
+      "id": "5-4",
+      "category": "Matematika",
+      "question": "Persegi panjang 12 cm × 5 cm memiliki luas ...",
+      "options": [
+        "17 cm²",
+        "34 cm²",
+        "50 cm²",
+        "60 cm²"
+      ],
+      "answer": 3,
+      "explanation": "Luas = panjang × lebar = 60 cm²."
+    }
+  ],
+  "6": [
+    {
+      "id": "6-1",
+      "category": "Matematika",
+      "question": "Berapakah 25% dari 240?",
+      "options": [
+        "25",
+        "40",
+        "60",
+        "120"
+      ],
+      "answer": 2,
+      "explanation": "25% sama dengan 1/4, sehingga 240 ÷ 4 = 60."
+    },
+    {
+      "id": "6-2",
+      "category": "IPA",
+      "question": "Planet terbesar di tata surya adalah ...",
+      "options": [
+        "Mars",
+        "Jupiter",
+        "Venus",
+        "Bumi"
+      ],
+      "answer": 1,
+      "explanation": "Jupiter adalah planet terbesar."
+    },
+    {
+      "id": "6-3",
+      "category": "Pengetahuan Umum",
+      "question": "Apa kepanjangan ASEAN?",
+      "options": [
+        "Association of Southeast Asian Nations",
+        "Asian Economic Social Association",
+        "Alliance of South European Nations",
+        "Association of South Asian Nations"
+      ],
+      "answer": 0,
+      "explanation": "ASEAN adalah perhimpunan bangsa-bangsa Asia Tenggara."
+    },
+    {
+      "id": "6-4",
+      "category": "Matematika",
+      "question": "Volume kubus dengan rusuk 5 cm adalah ...",
+      "options": [
+        "15 cm³",
+        "25 cm³",
+        "100 cm³",
+        "125 cm³"
+      ],
+      "answer": 3,
+      "explanation": "Volume kubus = 5 × 5 × 5 = 125 cm³."
+    }
+  ]
+}
