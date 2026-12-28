@@ -12,6 +12,8 @@ var recipients:Array[Node]=[]
 var selected:int=-1
 var xp:int=0
 var completed:int=0
+var suspended:=false
+var suspend_reason:="Misi kota ditutup pukul 21.00. Progres tersimpan; lanjutkan besok."
 
 func configure(npcs:Array[Node],main_npcs:Array[Node],data:Array) -> void:
 	givers=npcs
@@ -40,6 +42,7 @@ func status_text(id:int) -> String:
 	return ""
 
 func option(id:int) -> String:
+	if suspended:return ""
 	match state(id):
 		AVAILABLE:return "Terima misi: "+title(id)
 		ACTIVE:return ""
@@ -53,6 +56,7 @@ func _set_state(id:int,to:int) -> void:
 	changed.emit(id)
 
 func interact(id:int) -> String:
+	if suspended:return suspend_reason
 	if id<0 or id>=states.size():return ""
 	var q:Dictionary=definitions[id]
 	match state(id):
@@ -74,6 +78,7 @@ func interact(id:int) -> String:
 	return ""
 
 func on_npc_talk(npc:Node) -> String:
+	if suspended:return ""
 	var notices:Array[String]=[]
 	for i in range(states.size()):
 		var q:Dictionary=definitions[i]
@@ -83,6 +88,7 @@ func on_npc_talk(npc:Node) -> String:
 	return "\n".join(notices)
 
 func check_visit(pos:Vector3) -> void:
+	if suspended:return
 	for i in range(states.size()):
 		var q:Dictionary=definitions[i]
 		if states[i]!=ACTIVE or q["kind"]!="visit":continue
@@ -111,6 +117,7 @@ func active_objectives() -> Array[Dictionary]:
 
 func journal_text() -> String:
 	var lines:Array[String]=[]
+	if suspended:lines.append(suspend_reason+"\n")
 	for i in range(states.size()):
 		var line:="%s  |  %s"%[title(i),status_text(i)]
 		if state(i)==ACTIVE or state(i)==READY:

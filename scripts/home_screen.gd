@@ -87,7 +87,7 @@ func _ready() -> void:
 	footer.offset_top=-38
 	footer.offset_right=420
 	footer.offset_bottom=-12
-	version_text=_label("v18   •   GAME INVESTA",13,PAPER,true)
+	version_text=_label("v24   •   GAME INVESTA",13,PAPER,true)
 	version_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(version_text)
 	version_text.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)

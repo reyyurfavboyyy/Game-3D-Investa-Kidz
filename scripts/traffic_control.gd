@@ -105,6 +105,7 @@ func approach_for(pos:Vector3,direction:Vector3)->Dictionary:
 func pedestrian_at(rect:Rect2)->bool:
 	for person in pedestrians:
 		if not is_instance_valid(person):continue
+		if person is CharacterBody3D and person.collision_layer==0:continue
 		var p:Vector3=person.global_position
 		if p.y<1.65 and rect.grow(.22).has_point(Vector2(p.x,p.z)):return true
 	return false

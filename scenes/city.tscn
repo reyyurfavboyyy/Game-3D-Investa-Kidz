@@ -1188,7 +1188,7 @@ mesh = SubResource("R51")
 
 [node name="Sign" type="Label3D" parent="Buildings/School"]
 position = Vector3(0, 5.33, -4.3)
-text = "SD KOTA ILMU"
+text = "PUSAT BELAJAR"
 font_size = 48
 pixel_size = 0.011
 outline_size = 8

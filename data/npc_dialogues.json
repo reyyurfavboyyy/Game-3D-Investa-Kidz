@@ -75,7 +75,7 @@
     "id": 9,
     "name": "Bu Intan",
     "role": "Warga Permukiman",
-    "greeting": "Hai! Punya waktu sebentar untuk belajar menjaga lingkungan?",
+    "greeting": "Hai! Ayo latihan menyeberang dengan aman. Perhatikan zebra cross dan lampu lalu lintas.",
     "about": "Aku tinggal di sini bersama keluarga. Aku peduli keselamatan jalan dan lingkungan.",
     "district": "Di permukiman, perhatikan zebra cross, hemat energi, dan jagalah kebersihan."
   },
@@ -83,7 +83,7 @@
     "id": 10,
     "name": "Pak Joko",
     "role": "Pedagang Pasar",
-    "greeting": "Halo! Aku butuh teman berhitung untuk kegiatan pasar.",
+    "greeting": "Halo! Bantu aku belanja sesuai daftar dan hitung kembaliannya, ya.",
     "about": "Aku mengurus stok, harga, dan pengiriman. Matematika sangat berguna sehari-hari.",
     "district": "Pasar dan terminal menghubungkan warga dari berbagai distrik."
   },

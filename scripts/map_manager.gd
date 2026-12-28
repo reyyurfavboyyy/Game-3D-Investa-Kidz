@@ -84,7 +84,7 @@ func _ready() -> void:
 	big.offset_bottom=270
 	big.destination_selected.connect(_set_waypoint)
 	big_info=Label.new()
-	big_info.text="! Emas: utama  |  ? Biru: sampingan  |  Ungu: lapor  |  Hijau: selesai"
+	big_info.text="! Utama  |  ? Sampingan  |  H Rumah  |  Hijau Selesai"
 	big_info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	big_info.add_theme_font_size_override("font_size",19)
 	screen.add_child(big_info)
@@ -106,7 +106,7 @@ func _ready() -> void:
 	marker.hide()
 
 func _process(_delta:float) -> void:
-	if main.school_active:
+	if main.school_active or (is_instance_valid(main.daily) and main.daily.home_active):
 		mini.hide()
 		location_label.hide()
 		return
@@ -121,15 +121,17 @@ func _process(_delta:float) -> void:
 	mini.visible=show_mini
 	location_label.visible=show_mini
 	if show_mini:
-		var text: String=world.district_at(player.global_position)+"\n[M] Peta  [J] Jurnal"
+		var text: String=world.district_at(player.global_position)+("\n[M] Peta  [H] Rumah" if main.daily.return_home_required() else "\n[M] Peta  [H] Rumah  [G] Sekolah")
 		if waypoint_active:
 			var d:float=Vector2(waypoint.x-player.global_position.x,waypoint.z-player.global_position.z).length()
-			text+="\nTujuan: %d m"%roundi(d)
-			if d<3.0 and tracked_side<0: _clear_waypoint()
+			text+=("\nPulang: %d m" if main.daily.return_home_required() else "\nTujuan: %d m")%roundi(d)
+			if main.daily.commute:marker.visible=d>=12.0
+			elif main.daily.return_home_required():marker.visible=d>=2.0
+			if d<3.0 and tracked_side<0 and not main.daily.commute and not main.daily.return_home_required(): _clear_waypoint()
 		location_label.text=text
 
 func _unhandled_input(event:InputEvent) -> void:
-	if main.school_active:return
+	if main.school_active or (is_instance_valid(main.daily) and main.daily.home_active):return
 	if event.is_action_pressed("open_map") and not event.is_echo() and not ui.modal_active:
 		_toggle_map()
 		get_viewport().set_input_as_handled()
@@ -146,6 +148,9 @@ func _toggle_map() -> void:
 		player.velocity.z=0
 
 func _set_waypoint(p:Vector3) -> void:
+	if is_instance_valid(main.daily) and main.daily.return_home_required():
+		main.daily.track_house()
+		return
 	tracked_side=-1
 	tracked_npc=null
 	var nearest_dist:=6.0
@@ -161,6 +166,9 @@ func _set_waypoint(p:Vector3) -> void:
 	big_info.text="Tujuan: "+tracked_npc.citizen_name+" | M untuk kembali" if tracked_npc!=null else "Tujuan ditandai. Tekan M untuk kembali."
 
 func track_side(id:int) -> void:
+	if is_instance_valid(main.daily) and main.daily.return_home_required():
+		if not main.daily.home_active:main.daily.track_house()
+		return
 	if id<0:
 		if tracked_side>=0:_clear_waypoint()
 		return

@@ -13,10 +13,10 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _scale() -> float:
-	return minf(size.x,size.y)/260.0 if full_map else minf(size.x,size.y)/84.0
+	return minf(size.x,size.y)/312.0 if full_map else minf(size.x,size.y)/84.0
 
 func _center_world() -> Vector2:
-	if full_map: return Vector2.ZERO
+	if full_map: return Vector2(0,-24)
 	return Vector2(manager.player.global_position.x,manager.player.global_position.z)
 
 func _to_map(p:Vector2) -> Vector2:
@@ -38,6 +38,11 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color(.08,.14,.19,.98))
 	_box_on_map(Rect2(-126,-126,252,252),Color(.24,.39,.27))
+	_box_on_map(Rect2(-24,-173,48,48),Color("#68885e"))
+	_box_on_map(Rect2(-17.8,-168,35.6,15),Color("#e3b991"))
+	var sp:=_to_map(Vector2(0,-141))
+	if Rect2(Vector2(12,12),size-Vector2(24,24)).has_point(sp):
+		draw_string(ThemeDB.fallback_font,sp+Vector2(-21,3),"SEKOLAH",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color.WHITE)
 	for d in manager.world.DISTRICTS:
 		var c:Vector2=d["center"]
 		_box_on_map(Rect2(c-Vector2(38,38),Vector2(76,76)),d["color"].darkened(.45))
@@ -54,26 +59,34 @@ func _draw() -> void:
 			var tw := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
 			draw_rect(Rect2(p-Vector2(tw/2+5,13),Vector2(tw+10,20)),Color(.04,.10,.15,.85))
 			draw_string(font,p-Vector2(tw/2,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
-	for npc in manager.quest_npcs:
-		var cp:Vector3=npc.global_position
-		_point(Vector2(cp.x,cp.z),4.8 if full_map else 4.3,Color(.32,.9,.45) if npc.quest_completed else Color(1,.76,.2))
-		var target:=_to_map(Vector2(cp.x,cp.z))
-		if Rect2(Vector2(7,7),size-Vector2(14,14)).has_point(target):
-			draw_string(ThemeDB.fallback_font,target+Vector2(-2.1,3.7),"V" if npc.quest_completed else "!",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(.07,.12,.17))
-	for npc in manager.side_npcs:
-		var cp:Vector3=npc.global_position
-		var color:=Color(.32,.9,.45) if npc.side_state==3 else (Color(.78,.49,1) if npc.side_state==2 else Color(.34,.86,1))
-		var target:=_to_map(Vector2(cp.x,cp.z))
-		_point(Vector2(cp.x,cp.z),5.0 if full_map else 4.2,color)
-		if Rect2(Vector2(7,7),size-Vector2(14,14)).has_point(target):
-			draw_string(ThemeDB.fallback_font,target+Vector2(-2.5,3.5),"V" if npc.side_state==3 else ("!" if npc.side_state==2 else "?"),HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(.07,.12,.17))
-	if manager.main.side_manager!=null:
-		for obj in manager.main.side_manager.active_objectives():
-			var op:Vector3=obj["position"]
-			var point:=_to_map(Vector2(op.x,op.z))
-			if Rect2(Vector2(8,8),size-Vector2(16,16)).has_point(point):
-				draw_arc(point,8,0,TAU,20,Color(.79,.55,1) if obj["ready"] else Color(.36,.92,1),2)
+	if not is_instance_valid(manager.main.daily) or not manager.main.daily.return_home_required():
+		for npc in manager.quest_npcs:
+			var cp:Vector3=npc.global_position
+			_point(Vector2(cp.x,cp.z),4.8 if full_map else 4.3,Color(.32,.9,.45) if npc.quest_completed else Color(1,.76,.2))
+			var target:=_to_map(Vector2(cp.x,cp.z))
+			if Rect2(Vector2(7,7),size-Vector2(14,14)).has_point(target):
+				draw_string(ThemeDB.fallback_font,target+Vector2(-2.1,3.7),"V" if npc.quest_completed else "!",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(.07,.12,.17))
+		for npc in manager.side_npcs:
+			var cp:Vector3=npc.global_position
+			var color:=Color(.32,.9,.45) if npc.side_state==3 else (Color(.78,.49,1) if npc.side_state==2 else Color(.34,.86,1))
+			var target:=_to_map(Vector2(cp.x,cp.z))
+			_point(Vector2(cp.x,cp.z),5.0 if full_map else 4.2,color)
+			if Rect2(Vector2(7,7),size-Vector2(14,14)).has_point(target):
+				draw_string(ThemeDB.fallback_font,target+Vector2(-2.5,3.5),"V" if npc.side_state==3 else ("!" if npc.side_state==2 else "?"),HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color(.07,.12,.17))
+		if manager.main.side_manager!=null:
+			for obj in manager.main.side_manager.active_objectives():
+				var op:Vector3=obj["position"]
+				var point:=_to_map(Vector2(op.x,op.z))
+				if Rect2(Vector2(8,8),size-Vector2(16,16)).has_point(point):
+					draw_arc(point,8,0,TAU,20,Color(.79,.55,1) if obj["ready"] else Color(.36,.92,1),2)
 
+	if is_instance_valid(manager.main.daily):
+		var h:Vector3=manager.main.daily.home_entrance
+		var hp:=_to_map(Vector2(h.x,h.z))
+		if Rect2(Vector2(10,10),size-Vector2(20,20)).has_point(hp):
+			draw_circle(hp,7.5,Color("#ffe19b"))
+			draw_arc(hp,8.5,0,TAU,20,Color("#fff5d4"),1.5)
+			draw_string(ThemeDB.fallback_font,hp+Vector2(-4,4),"H",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#203743"))
 	if manager.waypoint_active:
 		var wp:Vector3=manager.waypoint
 		var target := _to_map(Vector2(wp.x,wp.z))
@@ -96,6 +109,7 @@ func _draw() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if full_map and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		var p: Vector2 = (event.position-size/2)/_scale()+_center_world()
-		p=p.clamp(Vector2(-124,-124),Vector2(124,124))
+		p=p.clamp(Vector2(-124,-172),Vector2(124,124))
+		if p.y< -125:p.x=clampf(p.x,-23,23)
 		destination_selected.emit(Vector3(p.x,0,p.y))
 		accept_event()

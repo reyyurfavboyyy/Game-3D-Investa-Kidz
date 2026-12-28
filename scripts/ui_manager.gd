@@ -1,5 +1,6 @@
 extends CanvasLayer
 const HomeScreen=preload("res://scripts/home_screen.gd")
+const LearningIllustrations=preload("res://scripts/learning_illustrations.gd")
 ## Kartu percakapan RPG: identitas NPC, jawaban bercabang, dan pilihan tindakan.
 signal grade_selected(grade:int)
 signal dialogue_selected(index:int)
@@ -13,8 +14,12 @@ signal free_roam_pressed
 signal journal_closed
 signal audio_levels_changed(music:float,sfx:float)
 signal sound_requested(key:String)
+signal day_rest_selected(index:int)
+signal report_confirmed
+signal wardrobe_selected(index:int)
 var hud:PanelContainer
 var hud_label:Label
+var day_label:Label
 var help_label:Label
 var side_tracker:Label
 var prompt:Label
@@ -23,6 +28,7 @@ var panel:PanelContainer
 var title:Label
 var badge:Label
 var body:Label
+var quiz_illustration:TextureRect
 var feedback:Label
 var options:Array[Button]=[]
 var primary:Button
@@ -52,6 +58,10 @@ func _ready() -> void:
 	hud.add_child(info)
 	hud_label=_label(21)
 	info.add_child(hud_label)
+	day_label=_label(15)
+	day_label.modulate=Color("#ffe09a")
+	day_label.hide()
+	info.add_child(day_label)
 	side_tracker=_label(15)
 	side_tracker.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	side_tracker.custom_minimum_size.x=310
@@ -60,7 +70,7 @@ func _ready() -> void:
 	side_tracker.hide()
 	var help:=_label(15)
 	help_label=help
-	help.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  M: peta  |  J: jurnal  |  Esc: pause"
+	help.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  H: rumah  |  G: sekolah  |  M: peta\nJ: jurnal  |  Esc: pause"
 	help.modulate=Color(.78,.86,.88)
 	info.add_child(help)
 	prompt=_label(20,true)
@@ -103,10 +113,21 @@ func _ready() -> void:
 	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override("separation",10)
 	row.add_child(words)
+	var story_row:=HBoxContainer.new()
+	story_row.add_theme_constant_override("separation",10)
+	words.add_child(story_row)
+	quiz_illustration=TextureRect.new()
+	quiz_illustration.custom_minimum_size=Vector2(86,86)
+	quiz_illustration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	quiz_illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	quiz_illustration.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	story_row.add_child(quiz_illustration)
+	quiz_illustration.hide()
 	body=_label(22)
-	body.custom_minimum_size=Vector2(385,112)
+	body.custom_minimum_size=Vector2(320,112)
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(body)
+	story_row.add_child(body)
 	feedback=_label(17)
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(feedback)
@@ -237,6 +258,7 @@ func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:b
 	badge.text=tag
 	body.add_theme_font_size_override("font_size",22)
 	body.text=message
+	quiz_illustration.hide()
 	feedback.text=""
 	feedback.hide()
 	primary.hide()
@@ -321,30 +343,47 @@ func show_school_feedback(result:Dictionary) -> void:
 	body.text=("Hebat! Latihanmu benar." if result["correct"] else "Belum tepat. Coba lagi, ya!")+"\n\n"+str(result["explanation"])
 	feedback.text="Latihan sekolah terpisah dari skor kota. Kamu bisa mencoba lagi."
 
-func show_school_journal(message:String,done:int,is_map:bool) -> void:
-	_modal("journal","Denah Sekolah" if is_map else "Jurnal Tugas Sekolah","BAB 1  •  %d / 5"%done,message,false,true)
+func show_school_journal(message:String,done:int,is_map:bool,total:int=8) -> void:
+	_modal("journal","Denah Sekolah" if is_map else "Jurnal Tugas Sekolah","BAB 1 | %d / %d"%[done,total],message,false,true)
 	body.add_theme_font_size_override("font_size",17)
 	panel.offset_top=-218
 	panel.offset_bottom=218
-	feedback.text="Bel pulang berbunyi dan gerbang terbuka otomatis setelah semua tugas selesai."
+	feedback.text="Bantuan teman tersedia saat istirahat. Gerbang terbuka setelah dua sesi pelajaran selesai."
 	feedback.modulate=Color(.50,.86,1)
 	feedback.show()
 	primary.text="Kembali (Esc / J / M)"
 	primary.show()
 
-func show_city_intro() -> void:
-	_modal("city_intro","Sepulang sekolah","BAB 2  •  KOTA ILMU","Semua tugas sekolah selesai! Kamu boleh menjelajahi sembilan distrik. Temui warga, selesaikan kuis dan misi sampingan. Petualanganmu baru saja dimulai.",false,true)
-	primary.text="Jelajahi Kota Ilmu"
+func set_day_status(status:String) -> void:
+	day_label.text=status
+	day_label.visible=not status.is_empty()
+
+func show_day_rest(day:int,clock:String,can_sleep:bool) -> void:
+	var msg:="Sudah sore. Tidur untuk memulai Hari %d. Nilai hari ini dicatat. Besok ada kuis baru; XP dan misi sampingan tetap tersimpan."%(day+1) if can_sleep else "Masih siang. Beristirahat sampai pukul 17:30, atau kembali menjelajahi kota."
+	_modal("daily_rest","Rumahmu","HARI %d  |  %s"%[day,clock],msg,false,true)
+	_choices(["Tidur sampai besok" if can_sleep else "Istirahat sampai sore","Kembali bermain"])
+
+func show_day_sleep(next_day:int) -> void:
+	_modal("daily_sleep","Selamat malam","ISTIRAHAT","Tidur cukup membuat kita siap belajar.\n\nEsok: Hari %d, pukul 07:00."%next_day,false,true)
+
+func show_city_intro(day:int=1) -> void:
+	_modal("city_intro","Sepulang sekolah","BAB 2  •  KOTA ILMU","Semua pelajaran selesai! Pulanglah ke rumah, simpan tas sekolah dan ganti baju santai di lemari sebelum memulai petualangan kota.",false,true)
+	if day>1:
+		badge.text="HARI %d | SIANG"%day
+		body.text="Sekolah hari ini selesai. Pulang dan ganti baju santai di rumah. Penunjuk arah menuju rumah sudah aktif; misi kota terbuka setelah berganti baju."
+	primary.text="Pulang ke rumah"
 	primary.show()
 
-func update_school_hud(grade:int,done:int,objective:String) -> void:
-	hud_label.text="BAB 1  •  SD INVESTA\nKelas %d  |  Tugas: %d / 5"%[grade,done]
+func update_school_hud(grade:int,done:int,objective:String,period:String="PELAJARAN PAGI",side_done:int=0,total:int=8) -> void:
+	hud_label.text="SD INVESTA | %s\nKelas %d | Pelajaran: %d / %d\nBantuan teman: %d / 2"%( [period,grade,done,total,side_done])
 	side_tracker.text=objective
 	side_tracker.show()
-	help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: ngobrol / ambil  |  M: denah sekolah\nJ: tugas  |  Esc: pause"
+	help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: duduk / ngobrol / ambil  |  M: denah\nJ: tugas  |  Esc: pause"
 
 func show_question(question:Dictionary,npc:String) -> void:
 	_modal("quiz",npc,"TANTANGAN  •  "+str(question.get("category","")).to_upper(),str(question["question"]),true)
+	quiz_illustration.texture=LearningIllustrations.subject_icon(str(question.get("category","Pengetahuan Umum")))
+	quiz_illustration.show()
 	var labels:Array=[]
 	for i in range(4):labels.append("%s. %s"%[char(65+i),question["options"][i]])
 	_choices(labels)
@@ -365,9 +404,9 @@ func show_feedback(result:Dictionary) -> void:
 	primary.show()
 
 func show_finish(score:int,maximum:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
-	_modal("finish","Quest utama selesai!","12 QUEST UTAMA SELESAI","Skor akademik: %d / %d\nSide quest: %d / %d  |  XP: %d\nKamu masih bisa menjelajahi kota dan menyelesaikan misi sampingan."%[score,maximum,side_done,side_total,xp],false,true)
-	_choices(["Main lagi (reset semua misi)"])
-	primary.text="Lanjut eksplorasi"
+	_modal("finish","Tantangan hari ini selesai!","12 TANTANGAN HARI INI SELESAI","Skor akademik: %d / %d\nSide quest: %d / %d  |  XP: %d\nKamu masih bisa menjelajahi kota dan menyelesaikan misi sampingan. Pulang dan tidur untuk tantangan hari berikutnya."%[score,maximum,side_done,side_total,xp],false,true)
+	_choices([])
+	primary.text="Lanjut eksplorasi / pulang"
 	primary.show()
 
 func show_journal(message:String,done:int,total:int,xp:int) -> void:
@@ -396,7 +435,7 @@ func close_modal() -> void:
 	prompt.show()
 
 func update_hud(grade:int,score:int,collected:int,total:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
-	help_label.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  M: peta  |  J: jurnal  |  Esc: pause"
+	help_label.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  H: rumah  |  M: peta\nJ: jurnal  |  Esc: pause"
 	hud_label.text="Kelas %s  |  Skor: %d\nUtama: %d / %d   Side: %d / %d\nXP: %d"%[str(grade) if grade>0 else "-",score,collected,total,side_done,side_total,xp]
 
 func set_side_tracker(target:String) -> void:
@@ -420,11 +459,48 @@ func _on_option_pressed(index:int) -> void:
 	match mode:
 		"dialogue":dialogue_selected.emit(index)
 		"quiz":answer_selected.emit(index)
+		"daily_rest":day_rest_selected.emit(index)
+		"wardrobe":wardrobe_selected.emit(index)
 		"finish":restart_pressed.emit()
 		"pause","pause_load","pause_menu":pause_action.emit(index)
 
 func _on_primary_pressed() -> void:
 	sound_requested.emit("ui_click")
-	if mode in ["feedback","city_intro"]:continue_pressed.emit()
+	if mode in ["feedback","city_intro","learning_report"]:continue_pressed.emit()
+	elif mode=="daily_report":report_confirmed.emit()
 	elif mode=="finish":free_roam_pressed.emit()
 	elif mode=="journal":journal_closed.emit()
+
+func show_learning_feedback(heading:String,words:String,at_school:bool,certificate:bool) -> void:
+	_modal("feedback",heading,"PENGHARGAAN" if certificate else "HASIL PRAKTIK",words,true,true)
+	feedback.text="Sertifikat tercatat di rapor harian." if certificate else ("Satu latihan sekolah selesai." if at_school else "+10 poin akademik")
+	feedback.modulate=Color("#a4f0c3")
+	feedback.show()
+	primary.text="Lanjutkan"
+	primary.show()
+
+func show_learning_report(row:Dictionary,words:String,for_sleep:bool) -> void:
+	_modal("daily_report" if for_sleep else "learning_report","Rapor Harian","HARI %d  |  KELAS %d"%[int(row.get("day",1)),int(row.get("grade",4))],words,false,true)
+	body.add_theme_font_size_override("font_size",19)
+	panel.offset_top=-235
+	panel.offset_bottom=235
+	feedback.text="Waktunya beristirahat. Besok kamu bisa belajar lagi!" if for_sleep else "Jurnal belajar tersimpan bersama save game."
+	feedback.modulate=Color("#a4f0c3")
+	feedback.show()
+	primary.text="Tidur sampai pagi" if for_sleep else "Kembali (J / Esc)"
+	primary.show()
+
+func show_class_question(question:Dictionary,index:int,period:String) -> void:
+	show_question(question,"Bu Mirna")
+	badge.text="%s | %d/4 | %s"%[period,posmod(index,4)+1,str(question.get("category",""))]
+	feedback.text="Pilih jawaban. Jika belum tepat, coba lagi. | Esc: berdiri"
+
+func show_wardrobe_menu(morning:bool,attire:String,pending:bool) -> void:
+	var words:="Pakai seragam merah putih dan ambil tas sebelum berangkat sekolah." if morning else "Simpan tas sekolah dan ganti seragam dengan kaus serta celana santai."
+	if not pending and attire==("uniform_bag" if morning else "casual"):words="Pakaianmu sudah sesuai kegiatan hari ini."
+	_modal("wardrobe","Lemari Pakaian","PERSIAPAN SEKOLAH" if morning else "SELESAI SEKOLAH",words,false,true)
+	_choices(["Pakai seragam + tas" if morning else "Ganti baju santai","Kembali"])
+
+func show_wardrobe_transition(morning:bool) -> void:
+	_modal("wardrobe_transition","Sebentar...","BERGANTI PAKAIAN","Menyiapkan seragam dan tas." if morning else "Menyimpan tas dan memakai pakaian santai.",false)
+	overlay.color=Color(.025,.05,.085,1.0)

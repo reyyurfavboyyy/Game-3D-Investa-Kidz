@@ -1,0 +1,377 @@
+{
+  "2": {
+    "4": [
+      {
+        "id": "daily_2_4_0",
+        "category": "Matematika",
+        "question": "Raka membeli 3 buku tulis seharga Rp4.000 per buku. Berapa total harganya?",
+        "options": [
+          "Rp7.000",
+          "Rp12.000",
+          "Rp10.000",
+          "Rp16.000"
+        ],
+        "answer": 1,
+        "explanation": "3 × Rp4.000 = Rp12.000."
+      },
+      {
+        "id": "daily_2_4_1",
+        "category": "IPA",
+        "question": "Air yang dipanaskan hingga berubah menjadi uap mengalami proses apa?",
+        "options": [
+          "Pembekuan",
+          "Pengembunan",
+          "Penguapan",
+          "Pencairan"
+        ],
+        "answer": 2,
+        "explanation": "Penguapan adalah perubahan zat cair menjadi gas."
+      },
+      {
+        "id": "daily_2_4_2",
+        "category": "Karakter",
+        "question": "Apa yang harus dilakukan sebelum meminjam atlas milik perpustakaan?",
+        "options": [
+          "Meminta izin dan mencatat peminjaman",
+          "Membawanya diam-diam",
+          "Mencoret atlas",
+          "Menyimpan di rumah selamanya"
+        ],
+        "answer": 0,
+        "explanation": "Meminjam dengan izin menjaga kepercayaan dan barang bersama."
+      }
+    ],
+    "5": [
+      {
+        "id": "daily_2_5_0",
+        "category": "Matematika",
+        "question": "Ibu membawa 2,5 liter air dan menambah 1,25 liter. Berapa jumlahnya?",
+        "options": [
+          "3,25 liter",
+          "2,75 liter",
+          "3,50 liter",
+          "3,75 liter"
+        ],
+        "answer": 3,
+        "explanation": "2,50 + 1,25 = 3,75 liter."
+      },
+      {
+        "id": "daily_2_5_1",
+        "category": "IPA",
+        "question": "Perubahan air menjadi titik-titik air pada luar gelas dingin disebut ...",
+        "options": [
+          "Penguapan",
+          "Pengembunan",
+          "Pembekuan",
+          "Penyubliman"
+        ],
+        "answer": 1,
+        "explanation": "Uap air di udara mengembun ketika bersentuhan dengan permukaan dingin."
+      },
+      {
+        "id": "daily_2_5_2",
+        "category": "Karakter",
+        "question": "Ketika bekerja kelompok, temanmu punya ide berbeda. Sikap terbaik adalah ...",
+        "options": [
+          "Mendengarkan dan berdiskusi",
+          "Memaksanya setuju",
+          "Mengabaikan tugas",
+          "Mengejek idenya"
+        ],
+        "answer": 0,
+        "explanation": "Diskusi saling menghormati membantu kelompok menemukan solusi."
+      }
+    ],
+    "6": [
+      {
+        "id": "daily_2_6_0",
+        "category": "Matematika",
+        "question": "Harga buku Rp40.000 mendapat potongan 15%. Berapa harga setelah potongan?",
+        "options": [
+          "Rp6.000",
+          "Rp36.000",
+          "Rp34.000",
+          "Rp25.000"
+        ],
+        "answer": 2,
+        "explanation": "15% × 40.000 = 6.000; 40.000 − 6.000 = 34.000."
+      },
+      {
+        "id": "daily_2_6_1",
+        "category": "IPA",
+        "question": "Mengapa tumbuhan hijau memerlukan cahaya matahari?",
+        "options": [
+          "Untuk mempercepat pembekuan",
+          "Untuk melakukan fotosintesis",
+          "Untuk mengubah tanah menjadi batu",
+          "Untuk menghentikan pertumbuhan"
+        ],
+        "answer": 1,
+        "explanation": "Energi cahaya membantu tumbuhan menghasilkan makanan melalui fotosintesis."
+      },
+      {
+        "id": "daily_2_6_2",
+        "category": "Pengetahuan umum",
+        "question": "Pada peta dengan skala 1:100.000, jarak 2 cm mewakili ...",
+        "options": [
+          "200 m",
+          "20 km",
+          "2 km",
+          "100 m"
+        ],
+        "answer": 2,
+        "explanation": "2 cm × 100.000 = 200.000 cm = 2 km."
+      }
+    ]
+  },
+  "3": {
+    "4": [
+      {
+        "id": "daily_3_4_0",
+        "category": "Matematika",
+        "question": "Ada 24 pensil dibagi rata kepada 6 murid. Berapa pensil setiap murid?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "answer": 1,
+        "explanation": "24 ÷ 6 = 4 pensil."
+      },
+      {
+        "id": "daily_3_4_1",
+        "category": "IPA",
+        "question": "Benda padat yang berubah menjadi cair saat dipanaskan adalah ...",
+        "options": [
+          "Batu di meja",
+          "Gelas kosong",
+          "Es batu",
+          "Kertas kering"
+        ],
+        "answer": 2,
+        "explanation": "Es menerima panas dan mencair menjadi air."
+      },
+      {
+        "id": "daily_3_4_2",
+        "category": "Karakter",
+        "question": "Di halaman sekolah ada tiga sampah kertas. Apa tindakan yang baik?",
+        "options": [
+          "Meninggalkannya",
+          "Menginjaknya",
+          "Menaruhnya di pot bunga",
+          "Mengambil dan membuangnya di tempat yang tepat"
+        ],
+        "answer": 3,
+        "explanation": "Menjaga kebersihan merupakan tanggung jawab bersama."
+      }
+    ],
+    "5": [
+      {
+        "id": "daily_3_5_0",
+        "category": "Matematika",
+        "question": "Sebuah persegi panjang memiliki panjang 12 cm dan lebar 5 cm. Luasnya adalah ...",
+        "options": [
+          "17 cm²",
+          "34 cm²",
+          "60 cm²",
+          "120 cm²"
+        ],
+        "answer": 2,
+        "explanation": "Luas = panjang × lebar = 12 × 5 = 60 cm²."
+      },
+      {
+        "id": "daily_3_5_1",
+        "category": "IPA",
+        "question": "Dalam rantai makanan rumput → belalang → katak, produsen adalah ...",
+        "options": [
+          "Katak",
+          "Rumput",
+          "Belalang",
+          "Semua hewan"
+        ],
+        "answer": 1,
+        "explanation": "Rumput menghasilkan makanan sendiri sehingga menjadi produsen."
+      },
+      {
+        "id": "daily_3_5_2",
+        "category": "Karakter",
+        "question": "Jika kamu melakukan kesalahan saat piket, kamu sebaiknya ...",
+        "options": [
+          "Mengakui dan memperbaiki kesalahan",
+          "Menyalahkan teman",
+          "Bersembunyi",
+          "Berpura-pura tidak tahu"
+        ],
+        "answer": 0,
+        "explanation": "Mengakui kesalahan menunjukkan kejujuran dan tanggung jawab."
+      }
+    ],
+    "6": [
+      {
+        "id": "daily_3_6_0",
+        "category": "Matematika",
+        "question": "Jarak 12 km ditempuh dalam 3 jam. Berapa kecepatan rata-ratanya?",
+        "options": [
+          "36 km/jam",
+          "9 km/jam",
+          "3 km/jam",
+          "4 km/jam"
+        ],
+        "answer": 3,
+        "explanation": "Kecepatan = jarak ÷ waktu = 12 ÷ 3 = 4 km/jam."
+      },
+      {
+        "id": "daily_3_6_1",
+        "category": "IPA",
+        "question": "Pada rangkaian listrik seri sederhana dengan dua lampu, satu lampu putus. Apa yang terjadi?",
+        "options": [
+          "Lampu lain tetap menyala lebih terang",
+          "Kedua lampu padam",
+          "Baterai berubah menjadi lampu",
+          "Tidak terjadi apa-apa"
+        ],
+        "answer": 1,
+        "explanation": "Satu sambungan terputus menghentikan aliran arus pada rangkaian seri."
+      },
+      {
+        "id": "daily_3_6_2",
+        "category": "Pengetahuan umum",
+        "question": "Apa arti musyawarah?",
+        "options": [
+          "Memutuskan sendiri tanpa mendengar orang lain",
+          "Berlomba untuk menang",
+          "Berdiskusi bersama untuk mencapai keputusan",
+          "Melarang orang lain berbicara"
+        ],
+        "answer": 2,
+        "explanation": "Musyawarah memprioritaskan pertimbangan bersama."
+      }
+    ]
+  },
+  "4": {
+    "4": [
+      {
+        "id": "daily_4_4_0",
+        "category": "Matematika",
+        "question": "Jam sekolah menunjukkan 09.15. Setelah 45 menit, pukul berapa?",
+        "options": [
+          "09.45",
+          "10.15",
+          "10.00",
+          "09.50"
+        ],
+        "answer": 2,
+        "explanation": "15 + 45 menit = 60 menit, jadi pukul 10.00."
+      },
+      {
+        "id": "daily_4_4_1",
+        "category": "IPA",
+        "question": "Hewan yang berkembang biak dengan bertelur adalah ...",
+        "options": [
+          "Kucing",
+          "Ayam",
+          "Sapi",
+          "Kambing"
+        ],
+        "answer": 1,
+        "explanation": "Ayam berkembang biak dengan bertelur."
+      },
+      {
+        "id": "daily_4_4_2",
+        "category": "Karakter",
+        "question": "Jika ingin menyeberang jalan, tempat yang tepat adalah ...",
+        "options": [
+          "Di tikungan tanpa melihat",
+          "Di tengah lalu lintas",
+          "Di antara mobil yang bergerak",
+          "Zebra cross dengan memastikan aman"
+        ],
+        "answer": 3,
+        "explanation": "Gunakan tempat penyeberangan dan pastikan kendaraan berhenti."
+      }
+    ],
+    "5": [
+      {
+        "id": "daily_4_5_0",
+        "category": "Matematika",
+        "question": "Sebuah kotak berisi 40 kelereng. Sebanyak 1/5 berwarna hijau. Berapa jumlah kelereng hijau?",
+        "options": [
+          "8",
+          "10",
+          "15",
+          "20"
+        ],
+        "answer": 0,
+        "explanation": "40 ÷ 5 = 8 kelereng."
+      },
+      {
+        "id": "daily_4_5_1",
+        "category": "IPA",
+        "question": "Gaya yang membuat benda jatuh ke permukaan bumi disebut ...",
+        "options": [
+          "Magnet listrik",
+          "Gravitasi",
+          "Gaya otot",
+          "Gaya pegas"
+        ],
+        "answer": 1,
+        "explanation": "Gravitasi bumi menarik benda ke arah bumi."
+      },
+      {
+        "id": "daily_4_5_2",
+        "category": "Karakter",
+        "question": "Apa manfaat menyusun jadwal harian?",
+        "options": [
+          "Membuat tugas hilang",
+          "Tidak perlu istirahat",
+          "Membantu mengatur waktu belajar dan istirahat",
+          "Membuat orang selalu terlambat"
+        ],
+        "answer": 2,
+        "explanation": "Jadwal membantu menyeimbangkan kewajiban dengan istirahat."
+      }
+    ],
+    "6": [
+      {
+        "id": "daily_4_6_0",
+        "category": "Matematika",
+        "question": "Sisi sebuah kubus 5 cm. Volume kubus adalah ...",
+        "options": [
+          "25 cm³",
+          "75 cm³",
+          "100 cm³",
+          "125 cm³"
+        ],
+        "answer": 3,
+        "explanation": "Volume kubus = 5 × 5 × 5 = 125 cm³."
+      },
+      {
+        "id": "daily_4_6_1",
+        "category": "IPA",
+        "question": "Sumber energi listrik yang menggunakan cahaya matahari adalah ...",
+        "options": [
+          "Panel surya",
+          "Baterai kering tanpa pengisian",
+          "Generator diesel",
+          "Kabel tembaga"
+        ],
+        "answer": 0,
+        "explanation": "Panel surya mengubah energi cahaya menjadi energi listrik."
+      },
+      {
+        "id": "daily_4_6_2",
+        "category": "Pengetahuan umum",
+        "question": "Mengapa menghemat listrik bermanfaat bagi lingkungan?",
+        "options": [
+          "Membuat semua lampu rusak",
+          "Mengurangi kebutuhan produksi energi",
+          "Memperbanyak penggunaan bahan bakar",
+          "Membuat air berubah menjadi minyak"
+        ],
+        "answer": 1,
+        "explanation": "Penghematan energi dapat mengurangi kebutuhan pembangkit dan penggunaan sumber daya."
+      }
+    ]
+  }
+}

@@ -3,10 +3,16 @@ extends Node3D
 const NPC=preload("res://scenes/npc.tscn")
 const Characters=preload("res://scripts/school_characters.gd")
 const Dismissal=preload("res://scripts/school_dismissal.gd")
+const ClassroomSeating=preload("res://scripts/classroom_seating.gd")
+const SchoolBackpacks=preload("res://scripts/school_backpacks.gd")
+const SchoolCanteen=preload("res://scripts/school_canteen.gd")
 const AssetKit=preload("res://scripts/asset_kit.gd")
-const ORIGIN:=Vector3(800,0,0)
+const ORIGIN:=Vector3(0,0,-149)
+const ENTRANCE:=Vector3(0,.05,-124)
+var awaiting_arrival:=false
 const SPAWN:=Vector3(-10,.05,-10.4)
-const TOTAL:=5
+const TOTAL:=8
+const PERIOD_SIZE:=4
 const NAVY:=Color("#375b73")
 const CREAM:=Color("#f1e5cd")
 const BRICK:=Color("#c67856")
@@ -19,7 +25,17 @@ var litter_nodes:Array[Node3D]=[]
 var gate:StaticBody3D
 var gate_visual:Node3D
 var gate_label:Label3D
+var gate_label_inside:Label3D
 var grade:=4
+var day_number:=1
+var routine:=0
+var book_title:="buku bacaan"
+var errand_name:="Buku Raka"
+var collect_name:="Piket Siti"
+var item_name:="kertas sampah"
+var errand_place:="perpustakaan"
+var friend_name:="Raka"
+var helper_name:="Pak Deni"
 var correct:Array[int]=[]
 var book_state:=0 # 0 belum, 1 ambil dari perpustakaan, 2 bawa, 3 selesai
 var clean_state:=0 # 0 belum, 1 bersihkan, 2 selesai
@@ -35,22 +51,79 @@ var walking_students:Array[CharacterBody3D]=[]
 var school_audience:AudioStreamPlayer
 var school_bell:AudioStreamPlayer
 var dismissal:Node3D
+var classroom:Node
+var backpacks:Node3D
+var canteen:Node3D
+var period:="morning"
+var legacy_completed:=false
 
-func configure(selected_grade:int,visual_style:Node) -> void:
+func configure(selected_grade:int,visual_style:Node,current_day:int=1) -> void:
 	position=ORIGIN
 	grade=selected_grade
+	day_number=current_day
+	routine=posmod(day_number-1,4)
+	book_title=["buku bacaan","atlas Indonesia","kotak alat prakarya","papan permainan Matematika"][routine]
+	errand_name=["Buku Raka","Atlas Nisa","Alat Prakarya Raka","Permainan Nisa"][routine]
+	collect_name=["Piket Siti","Temukan Pensil","Pilah Botol Plastik","Kumpulkan Alat Olahraga"][routine]
+	item_name=["kertas sampah","pensil yang hilang","botol plastik","bola latihan"][routine]
+	friend_name=["Raka","Nisa","Raka","Nisa"][routine]
+	helper_name=["Pak Deni","Pak Deni","Pak Arif","Pak Arif"][routine]
+	errand_place="perpustakaan" if routine<2 else "dekat gerbang"
 	style=visual_style
-	var f:=FileAccess.open("res://data/school_questions.json",FileAccess.READ)
+	var f:=FileAccess.open("res://data/scheduled_school_questions.json",FileAccess.READ)
 	if f:
 		var parsed=JSON.parse_string(f.get_as_text())
-		if parsed is Dictionary:bank=parsed
+		if parsed is Dictionary:bank=parsed.get(str(routine+1),{})
+	if bank.is_empty():push_error("Bank soal jadwal sekolah tidak tersedia.")
+	if day_number>4:_renew_math()
 	_build_campus()
+	backpacks=SchoolBackpacks.new()
+	backpacks.name="ClassmateBackpacks"
+	add_child(backpacks)
+	backpacks.configure(self)
+	canteen=SchoolCanteen.new()
+	canteen.name="SchoolCanteen"
+	add_child(canteen)
+	canteen.configure(self)
 	_setup_school_audio()
 	dismissal=Dismissal.new()
 	dismissal.name="SchoolDismissal"
 	add_child(dismissal)
 	dismissal.configure(self)
+	classroom=ClassroomSeating.new()
+	classroom.name="ClassroomSeating"
+	add_child(classroom)
+	classroom.configure(self)
 	_refresh()
+
+func _renew_math() -> void:
+	# Sesudah modul empat hari, matematika memakai angka baru yang dihitung otomatis.
+	var q:Dictionary=bank[str(grade)][0].duplicate(true)
+	var a:=4+posmod(day_number*7,8)
+	var b:=3+posmod(day_number*11,9)
+	var result:=0
+	q["category"]="Matematika"
+	if grade==4:
+		result=a*b
+		q["question"]="Ada %d kelompok, masing-masing %d pensil. Berapa semuanya?"%[a,b]
+		q["explanation"]="%d × %d = %d pensil."%[a,b,result]
+	elif grade==5:
+		result=a*10+b*5
+		q["question"]="Raka membaca %d halaman pagi dan %d halaman sore. Berapa total halaman?"%[a*10,b*5]
+		q["explanation"]="%d + %d = %d halaman."%[a*10,b*5,result]
+	else:
+		var total:=a*20
+		var percent:=b*5
+		result=total*percent/100
+		q["question"]="Berapa %d%% dari %d?"%[percent,total]
+		q["explanation"]="%d%% × %d = %d."%[percent,total,result]
+	var options:Array[String]=[str(result+3),str(result+9),str(maxi(0,result-2))]
+	var index:=posmod(day_number,4)
+	options.insert(index,str(result))
+	q["id"]="daily_%d_%d_math"%[day_number,grade]
+	q["options"]=options
+	q["answer"]=index
+	bank[str(grade)][0]=q
 
 func _mat(color:Color) -> StandardMaterial3D:
 	if not material_cache.has(color):
@@ -96,8 +169,8 @@ func _sign(parent:Node3D,text:String,p:Vector3,scale:float=.016,billboard:bool=f
 func _build_campus() -> void:
 	var ground:=_box(self,"SchoolGround",Vector3(0,-.5,0),Vector3(48,1,48),GRASS)
 	if is_instance_valid(style):ground.get_node("Visual").material_override=style._get_surface(0,Color(.34,.52,.28))
-	var surrounding:=_box(self,"Surrounding",Vector3(0,-1.0,0),Vector3(140,.3,140),GRASS,false)
-	if is_instance_valid(style):surrounding.get_node("Visual").material_override=style._get_surface(0,Color(.32,.47,.27))
+	# Kampus sekarang benar-benar terhubung ke trotoar utara kota.
+	_box(self,"EntranceWalk",Vector3(0,.038,24.5),Vector3(6.0,.045,5.5),GRAY,false)
 	var yard:=_box(self,"SchoolYard",Vector3(0,.013,5),Vector3(28,.026,33),GRAY,false)
 	if is_instance_valid(style):yard.get_node("Visual").material_override=style._get_surface(2,Color(.62,.63,.58))
 	# Batas kampus solid. Celah 6 unit hanya pada gerbang depan.
@@ -110,7 +183,7 @@ func _build_campus() -> void:
 	for x in [-3.3,3.3]:
 		_box(self,"GatePillar",Vector3(x,2.0,21),Vector3(.7,4.0,.8),NAVY)
 	_box(self,"GateArch",Vector3(0,4.15,21),Vector3(7.2,.65,.85),NAVY)
-	_sign(self,"SD INVESTA",Vector3(0,4.16,20.48),.015,false,Color("#f9d28b")).rotation.y=PI
+	_sign(self,"SD INVESTA",Vector3(0,4.16,21.48),.015,false,Color("#f9d28b"))
 	gate=StaticBody3D.new()
 	gate.name="LockedSchoolGate"
 	add_child(gate)
@@ -127,23 +200,12 @@ func _build_campus() -> void:
 		_box(gate_visual,"GateBar",Vector3(x*.54,0,0),Vector3(.10,3.2,.17),NAVY,false)
 	for y in [-1.4,0.0,1.4]:
 		_box(gate_visual,"GateRail",Vector3(0,y,0),Vector3(6,.14,.25),NAVY,false)
-	gate_label=_sign(self,"GERBANG TERKUNCI",Vector3(0,2.5,20.30),.012,true,Color("#ffd06c"))
-	# Vista lingkungan luar gerbang, sehingga transisi ke Bab 2 tampak terhubung.
-	# Pemain ditransfer setelah melewati gerbang, tidak menjelajah stage dekorasi ini.
-	var outside:=_box(self,"OutsideGround",Vector3(0,-.5,47),Vector3(55,1,48),GRASS,false)
-	if is_instance_valid(style):outside.get_node("Visual").material_override=style._get_surface(0,Color(.34,.52,.28))
-	var road:=_box(self,"OutsideRoad",Vector3(0,.018,45),Vector3(7.5,.036,44),NAVY,false)
-	if is_instance_valid(style):road.get_node("Visual").material_override=style._get_surface(1,Color(.17,.20,.23))
-	for x in [-5.3,5.3]:
-		var walk:=_box(self,"OutsideSidewalk",Vector3(x,.035,45),Vector3(2.0,.04,44),GRAY,false)
-		if is_instance_valid(style):walk.get_node("Visual").material_override=style._get_surface(2,Color(.55,.56,.52))
-	for z in [25,30,35,40,45,50,55,60]:
-		_box(self,"OutsideRoadMark",Vector3(0,.045,z),Vector3(.13,.015,2.5),Color("#e8c752"),false)
-	for i in range(4):
-		var x:float=-11.0 if i%2==0 else 11.0
-		var z:float=31.0+floori(i/2.0)*12.0
-		AssetKit.place(self,AssetKit.building_name(i+3),Vector3(x,0,z),Vector3(8.5,6,8.5),i%3,false,true,PI/2 if x<0 else -PI/2)
-		AssetKit.place(self,"tree-small",Vector3(x*.72,0,z+4.6),Vector3(1.8,3.7,1.8),0,false,false)
+	gate_label=_sign(self,"GERBANG TERKUNCI",Vector3(0,3.62,21.47),.0065,false,Color("#ffd06c"))
+	gate_label_inside=_sign(self,"GERBANG TERKUNCI",Vector3(0,3.62,20.53),.0065,false,Color("#ffd06c"))
+	gate_label_inside.rotation.y=PI
+	gate_label.double_sided=false
+	gate_label_inside.double_sided=false
+	_box(self,"GateStatusBoard",Vector3(0,3.62,21),Vector3(4.7,.35,.82),NAVY,false)
 	# Gedung dua ruang aktif: kelas kiri, perpustakaan kanan. Atap tinggi menjaga kamera.
 	var classroom_floor:=_box(self,"SchoolFoundation",Vector3(0,.015,-12),Vector3(35,.03,15),CREAM,false)
 	if is_instance_valid(style):classroom_floor.get_node("Visual").material_override=style._get_surface(3,Color(.71,.66,.55))
@@ -209,7 +271,7 @@ func _build_campus() -> void:
 	for x in [-16.1,-3.8,3.8,16.1]:
 		_box(self,"PosterFrame",Vector3(x,2.5,-18.62),Vector3(1.25,1.25,.12),NAVY,false)
 		_box(self,"Poster",Vector3(x,2.5,-18.53),Vector3(1.08,1.08,.04),[Color("#f1c67b"),Color("#96c3a4"),Color("#a2c8d9"),Color("#f0ad94")][posmod(roundi(x),4)],false)
-	_sign(self,"7 × 8",Vector3(-16.1,2.5,-18.45),.008,false,Color("#344f58"))
+	_sign(self,"7 × 8" if routine==0 and day_number==1 else "MTK",Vector3(-16.1,2.5,-18.45),.008,false,Color("#344f58"))
 	_sign(self,"IPA",Vector3(-3.8,2.5,-18.45),.008,false,Color("#344f58"))
 	_sign(self,"BUKU",Vector3(3.8,2.5,-18.45),.008,false,Color("#344f58"))
 	_sign(self,"BACA",Vector3(16.1,2.5,-18.45),.008,false,Color("#344f58"))
@@ -229,11 +291,11 @@ func _build_campus() -> void:
 			_box(self,"RackDivider",Vector3(x,.28+row*.53,-17.4),Vector3(1.4,.08,.62),NAVY,false)
 			for k in range(4):_box(self,"LibraryBook",Vector3(x-.50+k*.30,.53+row*.53,-17.22),Vector3(.20,.34,.35),[BRICK,NAVY,Color("#e6b755"),GRASS][(row+k)%4],false)
 	# Papan jadwal terpasang di lorong, bukan teks mengambang.
-	_box(self,"NoticeBoard",Vector3(-3,1.80,-4.57),Vector3(2.8,1.50,.13),WOOD,false)
-	_sign(self,"JADWAL HARI INI",Vector3(-3,2.22,-4.43),.008,false,Color("#fff0ca"))
-	for i in range(3):
-		_box(self,"NoticePaper",Vector3(-3,1.15+.40*i,-4.47),Vector3(2.22,.32,.05),Color("#f3e4bd"),false)
-		_sign(self,["PIKET & PULANG","ISTIRAHAT","07.00 • BELAJAR"][i],Vector3(-3,1.15+.40*i,-4.39),.006,false,Color("#394e5c"))
+	_box(self,"NoticeBoard",Vector3(-3,1.82,-4.57),Vector3(2.8,1.76,.13),WOOD,false)
+	_sign(self,"JADWAL HARI INI",Vector3(-3,2.48,-4.43),.008,false,Color("#fff0ca"))
+	for i in range(4):
+		_box(self,"NoticePaper",Vector3(-3,1.12+.34*i,-4.47),Vector3(2.22,.28,.05),Color("#f3e4bd"),false)
+		_sign(self,["12.00 PULANG","10.00 BELAJAR 2","09.00 ISTIRAHAT","07.00 BELAJAR 1"][i],Vector3(-3,1.12+.34*i,-4.39),.0054,false,Color("#394e5c"))
 	for x in [-12,12]:
 		for z in [3,12]:
 			AssetKit.place(self,"tree-small",Vector3(x+(-4 if x<0 else 4),0,z),Vector3(2.4,4.8,2.4),0,true,false)
@@ -271,16 +333,35 @@ func _build_campus() -> void:
 	_walker("Ari",Vector3(-1.8,.05,-2),[Vector3(-1.8,.05,-2),Vector3(-7,.05,-2)],.91)
 	_walker("Tari",Vector3(15,.05,5),[Vector3(15,.05,5),Vector3(15,.05,8.3)],.85)
 	_npc("teacher","Bu Mirna","Guru kelas",Vector3(-10,.05,-15),Color("#8b645a"),false)
-	_npc("friend","Raka","Teman sekelas",Vector3(-11,.05,2),Color("#ce5256"),true)
+	_npc("friend",friend_name,"Teman sekelas",Vector3(-11,.05,2),Color("#ce5256"),true)
 	_npc("librarian","Pak Deni","Pustakawan",Vector3(7,.05,-12.2),Color("#437f8a"),false)
 	_npc("clean","Siti","Teman piket",Vector3(11,.05,11),Color("#bd626f"),true)
 	_npc("guard","Pak Arif","Penjaga sekolah",Vector3(-4.5,.05,18),Color("#557555"),false)
-	_npc("friend2","Nisa","Teman sekolah",Vector3(-5,.05,10),Color("#df9d43"),true)
+	_npc("friend2","Nisa" if friend_name=="Raka" else "Raka","Teman sekolah",Vector3(-5,.05,10),Color("#df9d43"),true)
 	for i in range(3):
-		var pos:Vector3=[Vector3(-7,.08,6),Vector3(7,.08,4),Vector3(14,.08,14)][i]
-		var paper:=_box(self,"SampahKertas"+str(i),pos,Vector3(.43,.035,.33),Color("#faf6e7"),false)
+		var patterns:Array=[[Vector3(-7,.08,6),Vector3(7,.08,4),Vector3(14,.08,14)],[Vector3(-8,.08,3.5),Vector3(3,.08,10),Vector3(12,.08,15)],[Vector3(-9,.08,7),Vector3(1,.08,7),Vector3(10,.08,16.5)],[Vector3(-3,.08,5),Vector3(5,.08,12),Vector3(12,.08,3.5)]]
+		var pos:Vector3=patterns[routine][i]
+		var sizes:Array=[Vector3(.43,.035,.33),Vector3(.38,.045,.055),Vector3(.13,.17,.13),Vector3(.24,.24,.24)]
+		var colors:Array=[Color("#faf6e7"),Color("#f9bf53"),Color("#72c5de"),Color("#e28c52")]
+		var paper:=_box(self,"BarangMisi"+str(i),pos,sizes[routine],colors[routine],false)
+		if routine==2:
+			var bottle:=CylinderMesh.new()
+			bottle.top_radius=.058
+			bottle.bottom_radius=.066
+			bottle.height=.23
+			bottle.material=_mat(colors[routine])
+			paper.get_node("Visual").mesh=bottle
+			paper.position.y=.123
+			_box(paper,"BottleCap",Vector3(0,.125,0),Vector3(.06,.04,.06),NAVY,false)
+		if routine==3:
+			var ball:=SphereMesh.new()
+			ball.radius=.15
+			ball.height=.30
+			ball.material=_mat(colors[routine])
+			paper.get_node("Visual").mesh=ball
+			paper.position.y=.17
 		paper.rotation.y=.6+i*.7
-		_sign(paper,"KERTAS",Vector3(0,.60,0),.008,true,Color("#80e5c0"))
+		_sign(paper,["KERTAS","PENSIL","BOTOL","BOLA"][routine],Vector3(0,.60,0),.008,true,Color("#80e5c0"))
 		litter_nodes.append(paper)
 
 func _facade_section(a:float,b:float) -> void:
@@ -408,73 +489,91 @@ func _npc(id:String,nm:String,role:String,p:Vector3,color:Color,child:bool) -> v
 	if id in ["teacher","librarian"]:npc.visual.rotation.y=PI
 	if child:
 		npc.get_node("Visual").scale=Vector3.ONE*.88
-		npc.use_school_avatar(.89 if id=="clean" else .94,40+["friend","clean","friend2"].find(id),id!="friend")
+		npc.use_school_avatar(.89 if id=="clean" else .94,40+["friend","clean","friend2"].find(id),nm!="Raka")
 	elif id=="teacher":Characters.teacher(npc)
 	npc.get_node("Hint").hide()
 	npcs.append(npc)
 	npc_ids[npc]=id
 
 func tasks_done() -> int:
-	return correct.size()+(1 if book_state==3 else 0)+(1 if clean_state==2 else 0)
+	# Tugas sosial saat istirahat tidak menghambat jam pulang.
+	return 5 if legacy_completed else correct.size()
+
+func task_total() -> int:
+	return 5 if legacy_completed else TOTAL
+
+func side_done() -> int:
+	return (1 if book_state==3 else 0)+(1 if clean_state==2 else 0)
 
 func all_done() -> bool:
-	return tasks_done()==TOTAL
+	return legacy_completed or correct.size()==TOTAL
 
 func next_question() -> int:
-	for i in range(3):
+	if legacy_completed or period not in ["morning","afternoon"]:return -1
+	var first:=0 if period=="morning" else PERIOD_SIZE
+	for i in range(first,first+PERIOD_SIZE):
 		if not correct.has(i):return i
 	return -1
 
+func period_finished() -> bool:
+	return period in ["morning","afternoon"] and next_question()<0
+
+func period_name() -> String:
+	match period:
+		"morning":return "PELAJARAN PAGI"
+		"recess":return "ISTIRAHAT"
+		"afternoon":return "PELAJARAN 2"
+		_:return "PULANG SEKOLAH"
+
+func begin_question() -> Dictionary:
+	question_index=next_question()
+	var questions:Array=bank.get(str(grade),[])
+	if question_index<0 or question_index>=questions.size():return {}
+	return questions[question_index]
+
 func greeting(npc:CharacterBody3D) -> String:
-	match npc_ids.get(npc,""):
-		"teacher":return "Selamat pagi! Sebelum istirahat, mari jawab tiga pertanyaan. Kalau belum benar, kamu bisa mencoba lagi." if next_question()>=0 else "Hebat! Ketiga latihan sudah benar. Bantu temanmu; setelah semua tugas selesai, bel pulang akan berbunyi."
-		"friend":
-			match book_state:
-				0:return "Hei, aku lupa mengambil buku bacaan di perpustakaan. Bisa bantu ambilkan dari Pak Deni?"
-				1:return "Pak Deni ada di ruangan perpustakaan sebelah kanan kelas."
-				2:return "Wah, apa kamu sudah membawa bukunya?"
-				_:return "Terima kasih sudah membantuku mengambil buku!"
-		"librarian":return "Selamat datang di perpustakaan. Buku yang dibutuhkan Raka sudah tersedia." if book_state==1 else "Buku boleh dipinjam dengan izin. Jika Raka membutuhkan bantuan, temui dia di halaman."
-		"clean":
-			if clean_state==0:return "Ada tiga kertas berserakan di halaman. Bantu aku membersihkannya, yuk!"
-			if clean_state==2:return "Terima kasih! Halaman kita jadi bersih."
-			return "Kertas terkumpul %d dari 3. Kembali padaku setelah semuanya diambil."%collected_litter.size()
-		"guard":return "Selamat jalan! Hati-hati di jalan dan patuhi aturan lalu lintas." if all_done() else "Belum waktunya keluar. Bel pulang akan berbunyi setelah semua tugas selesai."
-	return str(npc.profile.get("greeting","Selamat pagi! Belajar bersama teman selalu lebih menyenangkan. Semangat!"))
+	var id:String=npc_ids.get(npc,"")
+	if id=="teacher":
+		return "Selamat istirahat! Kamu boleh membantu teman. Kalau sudah siap, kembali ke bangku untuk pelajaran kedua." if period=="recess" else "Silakan duduk di bangkumu untuk belajar bersama."
+	if period!="recess" and id!="guard":return "Kita bisa mengobrol saat istirahat, ya!"
+	if id=="friend":
+		match book_state:
+			0:return "Hei, hari ini aku perlu %s. Bisa ambilkan dari %s?"%[book_title,helper_name]
+			1:return "Temui %s di %s."%[helper_name,errand_place]
+			2:return "Apa kamu sudah membawa %s?"%book_title
+			_:return "Terima kasih sudah membantuku!"
+	if id==("librarian" if routine<2 else "guard") and book_state==1:return "%s sudah tersedia. Silakan ambil untuk %s."%[book_title,friend_name]
+	if id=="clean":
+		if clean_state==0:return "Misi hari ini: %s. Ada tiga %s di halaman. Bantu kumpulkan, yuk!"%[collect_name,item_name]
+		if clean_state==2:return "Terima kasih! Tugas kita selesai."
+		return "%s terkumpul %d dari 3. Kembali padaku setelah semuanya diambil."%[item_name.capitalize(),collected_litter.size()]
+	if id=="guard":return "Selamat jalan! Hati-hati di jalan dan patuhi aturan lalu lintas." if all_done() else "Belum waktunya keluar. Gerbang terbuka setelah pelajaran kedua selesai."
+	return "Selamat pagi! Semangat belajar."
 
 func choices(npc:CharacterBody3D) -> Array:
 	var action:=""
-	match npc_ids.get(npc,""):
-		"teacher":
-			var i:=next_question()
-			if i>=0:action="Latihan %d / 3"%(i+1)
-		"friend":
-			if book_state==0:action="Bantu ambil buku"
-			elif book_state==2:action="Serahkan buku"
-		"librarian":
-			if book_state==1:action="Pinjam buku untuk Raka"
-		"clean":
-			if clean_state==0:action="Bantu piket"
-			elif clean_state==1 and collected_litter.size()==3:action="Laporkan selesai"
-		"guard":
-			if not all_done():action="Lihat tugas yang tersisa"
+	var id:String=npc_ids.get(npc,"")
+	if period=="recess":
+		match id:
+			"friend":
+				if book_state==0:action="Bantu: "+errand_name
+				elif book_state==2:action="Serahkan "+book_title
+			"clean":
+				if clean_state==0:action=collect_name
+				elif clean_state==1 and collected_litter.size()==3:action="Laporkan selesai"
+		if id==("librarian" if routine<2 else "guard") and book_state==1:action="Ambil "+book_title
 	return [action,"","","Akhiri percakapan"]
 
 func interact(npc:CharacterBody3D,index:int) -> Dictionary:
-	if index!=0:return {}
+	if index!=0 or period!="recess":return {"message":greeting(npc)}
 	var id:String=npc_ids.get(npc,"")
-	if id=="teacher":
-		question_index=next_question()
-		if question_index>=0:
-			var questions:Array=bank.get(str(grade),[])
-			if question_index<questions.size():return {"question":questions[question_index]}
-	elif id=="friend":
+	if id=="friend":
 		if book_state==0:book_state=1
 		elif book_state==2:book_state=3
-	elif id=="librarian" and book_state==1:
+	elif id==("librarian" if routine<2 else "guard") and book_state==1:
 		book_state=2
 		_refresh()
-		return {"message":"Ini buku bacaannya. Bawa kembali kepada Raka di halaman, ya."}
+		return {"message":"Ini %s. Bawa kembali kepada %s di halaman, ya."%[book_title,friend_name]}
 	elif id=="clean":
 		if clean_state==0:clean_state=1
 		elif clean_state==1 and collected_litter.size()==3:clean_state=2
@@ -482,7 +581,7 @@ func interact(npc:CharacterBody3D,index:int) -> Dictionary:
 	return {"message":greeting(npc)}
 
 func submit(index:int) -> Dictionary:
-	if question_index<0 or question_index>=3:return {}
+	if question_index<0 or question_index>=TOTAL or index<0 or index>3:return {}
 	var q:Dictionary=bank[str(grade)][question_index]
 	var right:bool=index==int(q["answer"])
 	if right and not correct.has(question_index):correct.append(question_index)
@@ -491,7 +590,7 @@ func submit(index:int) -> Dictionary:
 	return {"correct":right,"correct_index":q["answer"],"explanation":q["explanation"]}
 
 func nearest_litter(p:Vector3) -> int:
-	if clean_state!=1:return -1
+	if period!="recess" or clean_state!=1:return -1
 	var best:=2.05
 	var found:=-1
 	for i in range(litter_nodes.size()):
@@ -501,7 +600,7 @@ func nearest_litter(p:Vector3) -> int:
 	return found
 
 func collect_litter(i:int) -> bool:
-	if clean_state!=1 or i<0 or i>=3 or collected_litter.has(i):return false
+	if period!="recess" or clean_state!=1 or i<0 or i>=3 or collected_litter.has(i):return false
 	collected_litter.append(i)
 	_refresh()
 	return true
@@ -537,17 +636,48 @@ func _process(_delta:float) -> void:
 	if is_instance_valid(school_audience):
 		var main:Node=get_parent()
 		var quiet:bool=main.ui.modal_active
-		school_audience.volume_db=linear_to_db(maxf(.0001,main.audio.effects_level*(.027 if quiet else .085)))
+		var nearby:bool=main.school_active or main.player.global_position.distance_to(to_global(Vector3(0,0,10)))<30.0
+		school_audience.volume_db=linear_to_db(maxf(.0001,main.audio.effects_level*(.027 if quiet else .085) if nearby else .0001))
 
 func _refresh() -> void:
-	for i in range(litter_nodes.size()):litter_nodes[i].visible=clean_state==1 and not collected_litter.has(i)
+	if is_instance_valid(canteen):canteen.set_open(period=="recess" and not awaiting_arrival and not all_done())
+	if is_instance_valid(classroom):classroom.set_seat_available(not awaiting_arrival and not all_done() and not classroom.seated and not get_parent().class_transition and period in ["morning","recess","afternoon"])
+	for i in range(litter_nodes.size()):litter_nodes[i].visible=period=="recess" and clean_state==1 and not collected_litter.has(i)
 	for npc in npcs:
 		var action:Array=choices(npc)
 		var marker:Label3D=npc.marker
 		marker.visible=not npc.talking and action[0]!=""
 		marker.text="!" if action[0]!="" else ""
 		marker.modulate=Color("#ffd070") if npc_ids[npc]=="teacher" else Color("#8ce6cf")
-	if gate_label:gate_label.text="GERBANG TERBUKA" if gate_open else ("WAKTUNYA PULANG" if all_done() else "GERBANG TERKUNCI")
+	if gate_label:
+		gate_label.text="MASUK SEKOLAH" if awaiting_arrival else ("GERBANG TERBUKA" if gate_open else ("WAKTUNYA PULANG" if all_done() else "GERBANG TERKUNCI"))
+		gate_label_inside.text=gate_label.text
+
+func open_for_arrival() -> void:
+	period="morning"
+	awaiting_arrival=true
+	gate_open=true
+	gate_visual.position.x=6.2
+	gate.get_node("Collision").set_deferred("disabled",true)
+	_refresh()
+
+func lock_for_class() -> void:
+	awaiting_arrival=false
+	gate_open=false
+	gate_visual.position.x=0
+	gate.get_node("Collision").set_deferred("disabled",false)
+	_refresh()
+	play_bell()
+
+func open_after_school() -> void:
+	period="dismissed"
+	awaiting_arrival=false
+	gate_open=true
+	gate_visual.position.x=6.2
+	gate.get_node("Collision").set_deferred("disabled",true)
+	dismissal.restore_dismissed()
+	_refresh()
+
 
 func _open_gate() -> void:
 	if not is_instance_valid(gate) or gate_open:return
@@ -565,24 +695,23 @@ func can_exit(p:Vector3) -> bool:
 	return all_done() and gate_open and q.z>21.5 and absf(q.x)<3.0
 
 func objective() -> String:
-	if next_question()>=0:return "Temui Bu Mirna di ruang kelas."
-	if book_state==0:return "Temui Raka di halaman."
-	if book_state==1:return "Pinjam buku dari Pak Deni di perpustakaan."
-	if book_state==2:return "Serahkan buku kepada Raka."
-	if clean_state==0:return "Temui Siti di lapangan."
-	if clean_state==1:return "Ambil kertas %d/3, lalu lapor Siti."%collected_litter.size()
-	if not gate_open:return "Semua tugas selesai! Bel pulang berbunyi."
-	return "Waktunya pulang! Ikuti teman keluar gerbang."
+	if all_done():return "Waktunya pulang! Ikuti teman keluar gerbang." if gate_open else "Semua pelajaran selesai! Bel pulang berbunyi."
+	if period=="recess":
+		if book_state==1:return "Istirahat: ambil %s dari %s. Atau kembali ke bangku."%[book_title,helper_name]
+		if book_state==2:return "Istirahat: serahkan %s kepada %s. Atau kembali ke bangku."%[book_title,friend_name]
+		if clean_state==1:return "Istirahat: kumpulkan %s %d/3 atau lanjut belajar."%[item_name,collected_litter.size()]
+		return "Istirahat: jajan di kantin, bantu teman, atau F di bangku untuk belajar lagi."
+	return "Ke bangkumu di kelas. Tekan F untuk duduk dan belajar."
 
 func journal() -> String:
-	return "LATIHAN KELAS: %d/3 benar\nBUKU RAKA: %s\nPIKET SITI: %s (%d/3 kertas)\n\n%s"%[correct.size(),["Belum diterima","Cari Pak Deni","Kembali ke Raka","Selesai"][book_state],["Belum diterima","Sedang berlangsung","Selesai"][clean_state],collected_litter.size(),objective()]
+	return "%s\nPelajaran: %d/%d\nBantuan teman (opsional): %d/2\n%s: %s\n%s: %s (%d/3)\n\n%s"%[period_name(),tasks_done(),task_total(),side_done(),errand_name,["Belum diterima","Cari "+helper_name,"Kembali ke "+friend_name,"Selesai"][book_state],collect_name,["Belum diterima","Sedang berlangsung","Selesai"][clean_state],collected_litter.size(),objective()]
 
 func map_text() -> String:
-	return "UTARA • GEDUNG SEKOLAH\nKiri: ruang kelas (Bu Mirna)\nKanan: perpustakaan (Pak Deni)\n\nTENGAH • HALAMAN / LAPANGAN\nRaka di kiri, Siti di kanan\n\nSELATAN • GERBANG\nPak Arif di dekat gerbang"
+	return "UTARA | GEDUNG SEKOLAH\nKiri: kelas dan bangku pemain\nKanan: perpustakaan (Pak Deni)\n\nTENGAH | HALAMAN / LAPANGAN\nKiri: kantin (F untuk jajan)\nKanan: lapangan bola\nBantuan teman tersedia saat istirahat.\n\nSELATAN | GERBANG\nTerbuka setelah dua sesi belajar selesai."
 
 func snapshot(global_pos:Vector3) -> Dictionary:
 	var p:Vector3=to_local(global_pos)
-	return {"correct":correct.duplicate(),"book_state":book_state,"clean_state":clean_state,"litter":collected_litter.duplicate(),"gate_open":gate_open,"position":[clampf(p.x,-20,20),clampf(p.y,.05,4),clampf(p.z,-20,21.2)]}
+	return {"schedule_version":1,"period":period,"legacy_completed":legacy_completed,"correct":correct.duplicate(),"book_state":book_state,"clean_state":clean_state,"litter":collected_litter.duplicate(),"gate_open":gate_open,"position":[clampf(p.x,-20,20),clampf(p.y,.05,4),clampf(p.z,-20,21.2)]}
 
 func restore(data:Dictionary) -> Vector3:
 	correct.clear()
@@ -591,11 +720,27 @@ func restore(data:Dictionary) -> Vector3:
 	clean_state=int(data.get("clean_state",0))
 	collected_litter.clear()
 	for v in data.get("litter",[]):collected_litter.append(int(v))
+	if int(data.get("schedule_version",0))==1:
+		period=str(data.get("period","morning"))
+		legacy_completed=bool(data.get("legacy_completed",false))
+	else:
+		# Beri pengakuan hari lama yang sudah selesai tanpa mengarang delapan jawaban baru.
+		legacy_completed=correct.size()==3 and book_state==3 and clean_state==2
+		period="dismissed" if legacy_completed else "morning"
 	gate_open=bool(data.get("gate_open",false)) and all_done()
 	if gate_open:
 		gate.get_node("Collision").set_deferred("disabled",true)
 		gate_visual.position.x=6.2
 		dismissal.restore_dismissed()
+	elif period=="recess":
+		classroom.restore_recess()
 	_refresh()
-	var p:Array=data.get("position",[SPAWN.x,SPAWN.y,SPAWN.z])
-	return to_global(Vector3(float(p[0]),maxf(.05,float(p[1])),float(p[2])))
+	var pos:Array=data.get("position",[SPAWN.x,SPAWN.y,SPAWN.z])
+	return to_global(Vector3(float(pos[0]),maxf(.05,float(pos[1])),float(pos[2])))
+
+func complete_practice() -> bool:
+	if question_index<0 or question_index>=TOTAL or correct.has(question_index):return false
+	correct.append(question_index)
+	question_index=-1
+	_refresh()
+	return true

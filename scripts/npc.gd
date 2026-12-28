@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Warga berjalan, berpaling ke pemain dan memberi gestur saat dialog.
 @export var citizen_name:String="Warga"
 @export var dialogue:String="Selamat datang di Kota Ilmu!"
@@ -28,6 +29,17 @@ var marker:Label3D
 var school_avatar:Node3D
 var school_animation:AnimationPlayer
 var school_clip:String=""
+# Hanya warga kota memakai state jadwal ini: 0 patroli, 1 pulang, 2 di rumah.
+var city_life:Node
+var city_home_state:=0
+var quest_accessible:=true
+var city_day_anchor:=Vector3.ZERO
+var city_route:=PackedVector3Array()
+var city_route_index:=0
+var city_door:=Vector3.ZERO
+var city_blocked:=0.0
+var city_saved_layer:=4
+var city_saved_mask:=15
 
 func _ready() -> void:
 	add_to_group("npc_citizens")
@@ -86,9 +98,20 @@ func configure_profile(data:Dictionary) -> void:
 	citizen_name=str(data.get("name",citizen_name))
 	$NameLabel.text=citizen_name
 
+func configure_city_avatar() -> void:
+	var female_names:Array=["Bu Rani","Dina","Bu Sari","Kak Maya","Bu Intan","Kak Lestari","Kak Wulan","Bu Nining","Kak Rini","Kak Sinta","Bu Tia","Kak Rere"]
+	if citizen_name in ["Dina","Raka"]:
+		use_school_avatar(.94,61 if citizen_name=="Dina" else 62,citizen_name=="Dina")
+		# Saat ditemui di kota, kedua sahabat belajar sudah memakai pakaian santai.
+		preload("res://scripts/school_characters.gd").set_student_outfit(school_avatar,"casual")
+	elif citizen_name in female_names:
+		preload("res://scripts/school_characters.gd").teacher(self,shirt_color,absi(citizen_name.hash())%7)
+		visual.set_meta("city_gender","female")
+	else:visual.set_meta("city_gender","male")
+
 func _refresh_marker() -> void:
 	if marker==null:return
-	marker.visible=(quest_index>=0 or side_index>=0) and not talking
+	marker.visible=(quest_index>=0 or side_index>=0) and not talking and city_home_state==0 and quest_accessible
 	if quest_index>=0:
 		marker.text="V" if quest_completed else "!"
 		marker.modulate=Color(.46,1.0,.63) if quest_completed else Color(1,.80,.28)
@@ -103,11 +126,77 @@ func set_side_state(value:int) -> void:
 func relocate(point:Vector2,patrol:float=2.2) -> void:
 	# Posisi global, tetapi waypoint NPC tetap dalam koordinat parent.
 	global_position=Vector3(point.x,.025,point.y)
+	city_day_anchor=global_position
 	velocity=Vector3.ZERO
 	index=0
 	wait_time=0
 	var parent_node:=get_parent() as Node3D
 	waypoints=PackedVector3Array([parent_node.to_local(Vector3(point.x,0,point.y-patrol)),parent_node.to_local(Vector3(point.x,0,point.y+patrol))])
+func begin_city_return(route:PackedVector3Array,door:Vector3) -> void:
+	if city_home_state==2:return
+	if city_home_state==0:
+		city_saved_layer=collision_layer
+		city_saved_mask=collision_mask
+	city_home_state=1
+	if is_instance_valid(city_life):city_life.suppress(self)
+	city_door=door
+	city_route=route
+	city_route_index=0
+	city_blocked=0
+	talking=false
+	$Hint.hide()
+	_refresh_marker()
+
+func enter_city_home() -> void:
+	city_home_state=2
+	velocity=Vector3.ZERO
+	$Hint.hide()
+	_refresh_marker()
+	hide()
+	# NPC di dalam rumah tidak menjadi collider tak terlihat atau memakai CPU.
+	collision_layer=0
+	collision_mask=0
+	set_physics_process(false)
+	if is_instance_valid(school_animation): school_animation.stop()
+
+func reset_city_schedule() -> void:
+	if city_home_state==0:return
+	city_home_state=0
+	city_route.clear()
+	city_route_index=0
+	city_blocked=0
+	global_position=city_day_anchor
+	collision_layer=city_saved_layer
+	collision_mask=city_saved_mask
+	velocity=Vector3.ZERO
+	index=0
+	wait_time=0
+	talking=false
+	show()
+	$NameLabel.show()
+	$Hint.hide()
+	school_clip=""
+	_school_play("Idle")
+	set_physics_process(true)
+	_refresh_marker()
+
+func _walk_home(delta:float) -> void:
+	# Langkah nyata lewat CharacterBody3D; cukup dekat pintu untuk masuk ke rumah.
+	while city_route_index<city_route.size():
+		var goal:=city_route[city_route_index]
+		var toward:=goal-global_position
+		toward.y=0
+		if toward.length()>.22:
+			var step:=toward.normalized()
+			var v:=minf(2.45,toward.length()/maxf(delta,.001))
+			if not NPCHeading.turn_for_step(visual,step,delta,true):return
+			velocity.x=step.x*v
+			velocity.z=step.z*v
+			return
+		city_route_index+=1
+	if not city_route.is_empty():enter_city_home()
+	else:city_blocked+=delta
+
 func complete_quest() -> void:
 	quest_completed=true
 	_refresh_marker()
@@ -136,6 +225,7 @@ func _school_play(clip:String) -> void:
 		school_clip=clip
 
 func begin_talk(target:Vector3) -> void:
+	if is_instance_valid(city_life):city_life.suppress(self)
 	talking=true
 	talk_target=target
 	talk_phase=0
@@ -156,9 +246,13 @@ func _physics_process(delta:float) -> void:
 	velocity.z=0
 	if not is_on_floor():velocity.y-=9.8*delta
 	elif velocity.y<0:velocity.y=0
-	if talking:
+	if city_home_state==1:
+		_walk_home(delta)
+		if city_home_state==2:return
+	elif talking:
 		var toward:=talk_target-global_position
 		visual.rotation.y=lerp_angle(visual.rotation.y,atan2(-toward.x,-toward.z),1.0-exp(-9.0*delta))
+	elif is_instance_valid(city_life):city_life.advance(self,delta)
 	elif wait_time>0:wait_time-=delta
 	elif not waypoints.is_empty():
 		var direction:Vector3=waypoints[index]-position
@@ -168,14 +262,26 @@ func _physics_process(delta:float) -> void:
 			wait_time=.55
 		else:
 			var step:=direction.normalized()
-			velocity.x=step.x*speed
-			velocity.z=step.z*speed
-			visual.rotation.y=lerp_angle(visual.rotation.y,atan2(-step.x,-step.z),1.0-exp(-9.0*delta))
+			if NPCHeading.turn_for_step(visual,step,delta):
+				velocity.x=step.x*speed
+				velocity.z=step.z*speed
+	var before:=global_position
+	var wanted_moving:=Vector2(velocity.x,velocity.z).length()>.15
 	move_and_slide()
+	var actual_step:=global_position-before
+	if not talking and Vector2(actual_step.x,actual_step.z).length()>delta*.15:
+		NPCHeading.follow_displacement(visual,actual_step)
+	if city_home_state==1 and city_route_index<city_route.size():
+		var goal:=city_route[city_route_index]
+		var b:=Vector2(before.x-goal.x,before.z-goal.z).length()
+		var a:=Vector2(global_position.x-goal.x,global_position.z-goal.z).length()
+		if b-a<delta*.16 and wanted_moving:city_blocked+=delta
+		else:city_blocked=maxf(0,city_blocked-delta*2)
 	phase+=delta*7.5
 	var moving:=Vector2(get_real_velocity().x,get_real_velocity().z).length()>.15
 	if is_instance_valid(school_animation):
-		_school_play("Talk" if talking else ("Walk" if moving else "Idle"))
+		var idle_clip:String=city_life.avatar_clip(self) if is_instance_valid(city_life) and city_home_state==0 else "Idle"
+		_school_play("Talk" if talking else ("Walk" if moving else idle_clip))
 		if moving:school_animation.speed_scale=.83
 		else:school_animation.speed_scale=1.0
 	var swing:=sin(phase) if moving else 0.0
@@ -183,16 +289,26 @@ func _physics_process(delta:float) -> void:
 	if talking:talk_phase+=delta
 	var wave:=sin(talk_phase*3.2)
 	var gesture_amount:float=clampf(1.0-talk_phase/3.5,0.0,1.0) if talking else 0
+	var activity_pose:bool=is_instance_valid(city_life) and city_life.pose_active(self,moving)
 	for i in range(2):
 		var sign_value:float=1 if i==0 else -1
 		var arm_target:float=-sign_value*swing*.50
 		if talking and i==1:arm_target=(-.65-.30*wave)*gesture_amount
-		arms[i].rotation.x=lerpf(arms[i].rotation.x,arm_target,mix)
-		arms[i].rotation.z=lerpf(arms[i].rotation.z,.12*wave*gesture_amount if talking and i==1 else 0,mix)
+		if not activity_pose:
+			arms[i].rotation.x=lerpf(arms[i].rotation.x,arm_target,mix)
+			arms[i].rotation.z=lerpf(arms[i].rotation.z,.12*wave*gesture_amount if talking and i==1 else 0,mix)
 		legs[i].rotation.x=lerpf(legs[i].rotation.x,sign_value*swing*.48,mix)
 	visual.position.y=lerpf(visual.position.y,absf(swing)*.035 if moving else .004*sin(phase*.4),mix)
-	head_pivot.rotation.x=lerpf(head_pivot.rotation.x,.07*wave if talking else 0,mix)
+	if not activity_pose:
+		head_pivot.rotation.x=lerpf(head_pivot.rotation.x,.07*wave if talking else 0,mix)
+		head_pivot.rotation.y=lerpf(head_pivot.rotation.y,0,mix)
 	mouth.scale.y=lerpf(mouth.scale.y,1+.8*absf(sin(talk_phase*12))*gesture_amount if talking else 1,mix)
+	if is_instance_valid(city_life):city_life.decorate(self,delta,moving)
 
 func set_hint(active:bool) -> void:
-	$Hint.visible=active and not talking
+	$Hint.visible=active and not talking and city_home_state==0 and quest_accessible
+
+func set_quest_accessible(available:bool) -> void:
+	quest_accessible=available
+	_refresh_marker()
+	if not available:$Hint.hide()

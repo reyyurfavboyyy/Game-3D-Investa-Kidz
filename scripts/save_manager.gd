@@ -37,7 +37,8 @@ func validate(data:Variant)->bool:
 		if not topics is Array or topics.size()>3:return false
 		for topic in topics:
 			if not _integer(topic) or int(topic)<0 or int(topic)>2:return false
-	if not _vector(data.get("position"),125):return false
+	if not _vector(data.get("position"),173):return false
+	if absf(float(data["position"][0]))>125 or float(data["position"][2])>125 or (float(data["position"][2])< -125 and absf(float(data["position"][0]))>24.5):return false
 	if float(data["position"][1])<0 or float(data["position"][1])>18:return false
 	for field in ["yaw","pitch","facing"]:
 		var v:Variant=data.get(field)
@@ -46,23 +47,72 @@ func validate(data:Variant)->bool:
 	var waypoint:Dictionary=data["waypoint"]
 	if not waypoint.get("active") is bool:return false
 	if waypoint["active"]:
-		if not _vector(waypoint.get("position"),126):return false
+		if not _vector(waypoint.get("position"),174):return false
 		if not _integer(waypoint.get("side")) or int(waypoint["side"])<-1 or int(waypoint["side"])>7:return false
 		if not waypoint.get("npc","") is String:return false
 	if not data.get("finished_announced") is bool:return false
+	if data.has("wardrobe"):
+		var w:Variant=data["wardrobe"]
+		if not w is Dictionary or w.get("attire") not in ["uniform_bag","uniform","casual"] or not w.get("school_bag_left") is bool or not w.get("change_pending") is bool:return false
+	var day_number:=1
+	if data.has("daily"):
+		var d=data["daily"]
+		if not d is Dictionary:return false
+		if not _integer(d.get("day")) or int(d["day"])<1 or int(d["day"])>100000:return false
+		day_number=int(d["day"])
+		if d.has("commute") and not d["commute"] is bool:return false
+		if d.get("commute",false) and data.has("school"):return false
+		var minute:Variant=d.get("minute")
+		if not (minute is float or minute is int) or not is_finite(float(minute)) or float(minute)<420.0 or float(minute)>1410.0:return false
+		var location:Variant=d.get("location")
+		if not location is String or location not in ["school","city","home"]:return false
+		if (location=="school")!=data.has("school"):return false
+		if location=="home":
+			if not _vector(d.get("home_pos"),4.5):return false
+			if absf(float(d["home_pos"][2]))>3.25 or float(d["home_pos"][1])<0 or float(d["home_pos"][1])>2.5:return false
+	if data.has("canteen"):
+		var wallet:Variant=data["canteen"]
+		if not wallet is Dictionary or not _integer(wallet.get("day")) or int(wallet["day"])!=day_number:return false
+		if not _integer(wallet.get("balance")) or int(wallet["balance"])<0 or int(wallet["balance"])>10000 or not wallet.get("purchases") is Dictionary:return false
+		var prices:Dictionary={"roti":3000,"susu":4000,"air":2000,"pisang":2500}
+		var spent:=0
+		for item in wallet["purchases"]:
+			var qty:Variant=wallet["purchases"][item]
+			if not prices.has(item) or not _integer(qty) or int(qty)<1 or int(qty)>5:return false
+			spent+=int(prices[item])*int(qty)
+		if spent+int(wallet["balance"])!=10000:return false
+	if data.has("city_round"):
+		if not _integer(data["city_round"]) or int(data["city_round"])<1 or int(data["city_round"])>day_number:return false
+	if data.has("city_history"):
+		var history=data["city_history"]
+		if not history is Array or history.size()>100000:return false
+		for entry in history:
+			if not entry is Dictionary or not _integer(entry.get("round")) or not _integer(entry.get("score")) or not entry.get("completed") is Array:return false
+			if int(entry["round"])<1 or int(entry["round"])>day_number or int(entry["score"])<0 or int(entry["score"])>120:return false
+			if entry["completed"].size()>12:return false
 	if data.has("school"):
 		var school=data["school"]
 		if not school is Dictionary:return false
-		if seen.size()!=0 or int(data["score"])!=0:return false
-		for state in data["side_states"]:
-			if int(state)!=0:return false
+		if day_number==1:
+			if seen.size()!=0 or int(data["score"])!=0:return false
+			for state in data["side_states"]:
+				if int(state)!=0:return false
 		var answered=school.get("correct")
 		var litter=school.get("litter")
-		for arr in [answered,litter]:
-			if not arr is Array or arr.size()>3:return false
+		var scheduled:bool=school.has("schedule_version")
+		if scheduled and (not _integer(school.get("schedule_version")) or int(school["schedule_version"])!=1):return false
+		var legacy:bool=false
+		if scheduled:
+			if school.get("period") not in ["morning","recess","afternoon","dismissed"] or not school.get("legacy_completed") is bool:return false
+			legacy=school["legacy_completed"]
+		var limit:int=8 if scheduled and not legacy else 3
+		for list_info in [[answered,limit],[litter,3]]:
+			var arr:Variant=list_info[0]
+			var maximum:int=list_info[1]
+			if not arr is Array or arr.size()>maximum:return false
 			var unique:Dictionary={}
 			for item in arr:
-				if not _integer(item) or int(item)<0 or int(item)>2 or unique.has(int(item)):return false
+				if not _integer(item) or int(item)<0 or int(item)>=maximum or unique.has(int(item)):return false
 				unique[int(item)]=true
 		var book=school.get("book_state")
 		var clean=school.get("clean_state")
@@ -71,7 +121,18 @@ func validate(data:Variant)->bool:
 		if int(clean)==0 and not litter.is_empty():return false
 		if int(clean)==2 and litter.size()!=3:return false
 		if not school.get("gate_open") is bool:return false
-		if school["gate_open"] and (answered.size()!=3 or int(book)!=3 or int(clean)!=2):return false
+		if scheduled and not legacy:
+			var phase:String=school["period"]
+			if phase in ["recess","afternoon","dismissed"]:
+				for i in range(4):
+					if not answered.any(func(value):return int(value)==i):return false
+			if phase in ["morning","recess"]:
+				for value in answered:
+					if int(value)>=4:return false
+			if phase=="dismissed" and answered.size()!=8:return false
+			if school["gate_open"] and (answered.size()!=8 or phase!="dismissed"):return false
+		else:
+			if (school["gate_open"] or legacy) and (answered.size()!=3 or int(book)!=3 or int(clean)!=2):return false
 		if not _vector(school.get("position"),22):return false
 		if float(school["position"][1])<0 or float(school["position"][1])>4:return false
 	return true
@@ -106,10 +167,15 @@ func summary()->String:
 	for state in saved["side_states"]:
 		if int(state)==3:done+=1;xp_estimate+=15
 	var prefix:="Cadangan save" if recovered else "Save terakhir"
+	if saved.has("daily"):
+		var d:Dictionary=saved["daily"]
+		var minute:=int(d["minute"])
+		prefix+=" | Hari %d %02d:%02d"%[int(d["day"]),minute/60,minute%60]
 	if saved.has("school"):
 		var sp:Dictionary=saved["school"]
-		var count:int=sp["correct"].size()+(1 if int(sp["book_state"])==3 else 0)+(1 if int(sp["clean_state"])==2 else 0)
-		return "%s: Kelas %d | Sekolah %d/5\n%s"%[prefix,int(saved["grade"]),count,str(saved.get("saved_at",""))]
+		var scheduled:bool=sp.get("schedule_version",0)==1 and not sp.get("legacy_completed",false)
+		var count:int=sp["correct"].size() if scheduled else sp["correct"].size()+(1 if int(sp["book_state"])==3 else 0)+(1 if int(sp["clean_state"])==2 else 0)
+		return "%s: Kelas %d | Sekolah %d/%d\n%s"%[prefix,int(saved["grade"]),count,8 if scheduled else 5,str(saved.get("saved_at",""))]
 	return "%s: Kelas %d | Skor %d | Utama %d/12 | Side %d/8 | XP %d\n%s"%[prefix,int(saved["grade"]),int(saved["score"]),saved["completed_main"].size(),done,xp_estimate,str(saved.get("saved_at",""))]
 
 func write(data:Dictionary)->bool:

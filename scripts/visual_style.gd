@@ -3,6 +3,7 @@ extends Node
 const SKY=preload("res://shaders/sky_daylight.gdshader")
 const SURFACE=preload("res://shaders/city_surface.gdshader")
 const WATER=preload("res://shaders/stylized_water.gdshader")
+const SkinStyle=preload("res://scripts/skin_style.gd")
 var surfaces:Dictionary={}
 var water_mat:ShaderMaterial
 var env:Environment
@@ -26,15 +27,22 @@ func configure(main:Node3D) -> void:
 	sun.directional_shadow_split_3=.58
 	sun.directional_shadow_blend_splits=true
 	sun.shadow_normal_bias=.9
-	sun.light_angular_distance=.55
-	sun.shadow_blur=1.25
+	sun.light_angular_distance=1.1
+	sun.shadow_blur=1.8
 	fill.rotation_degrees=Vector3(-27,-35,0)
-	fill.light_color=Color(.70,.83,1.0)
+	fill.light_color=Color(.85,.86,.94)
 	fill.light_energy=.18
-	var shader_mat:=env.sky.sky_material as ShaderMaterial
+	# Pastikan langit memakai shader yang juga dibutuhkan siklus siang-malam.
+	if env.sky == null:
+		env.sky = Sky.new()
+	var shader_mat := env.sky.sky_material as ShaderMaterial
+	if shader_mat == null or shader_mat.shader != SKY:
+		shader_mat = ShaderMaterial.new()
+		shader_mat.shader = SKY
+		env.sky.sky_material = shader_mat
 	shader_mat.set_shader_parameter("sun_direction",sun.global_transform.basis.z.normalized())
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color(.82,.89,1.0)
+	env.ambient_light_color=Color(.89,.90,.96)
 	env.ambient_light_energy=.44
 	env.fog_enabled=true
 	env.fog_density=.0014
@@ -96,10 +104,7 @@ func configure(main:Node3D) -> void:
 		for index in range(mesh.mesh.get_surface_count()):
 			var material=mesh.get_active_material(index)
 			if material is StandardMaterial3D:
-				var copy:=material.duplicate() as StandardMaterial3D
-				copy.roughness=.77
-				copy.metallic_specular=.35
-				mesh.set_surface_override_material(index,copy)
+				mesh.set_surface_override_material(index,SkinStyle.uniform_material(material))
 
 func _get_surface(kind:int,color:Color) -> ShaderMaterial:
 	var key:=str(kind)+str(color)

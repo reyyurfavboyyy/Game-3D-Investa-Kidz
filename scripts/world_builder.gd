@@ -45,10 +45,13 @@ func _ready() -> void:
 	_box(self, "SurroundingLand", Vector3(0,-1.0,0), Vector3(690,0.3,690), Color(0.29,0.48,0.28), false, 450)
 	# Pagar fisik memperjelas batas dunia; boundary tinggi tetap menjadi pengaman.
 	for side in [-1.0,1.0]:
-		_box(self,"PagarUtaraSelatan",Vector3(0,.70,side*125.5),Vector3(251,.26,.22),ROOF,true,220)
+		if side<0:
+			for x in [-75.25,75.25]:
+				_box(self,"PagarUtaraSelatan",Vector3(x,.70,-125.5),Vector3(100.5,.26,.22),ROOF,true,220)
+		else:_box(self,"PagarUtaraSelatan",Vector3(0,.70,side*125.5),Vector3(251,.26,.22),ROOF,true,220)
 		_box(self,"PagarTimurBarat",Vector3(side*125.5,.70,0),Vector3(.22,.26,251),ROOF,true,220)
 		for t in range(-120,121,12):
-			_box(self,"TiangBatas",Vector3(t,.65,side*125.5),Vector3(.28,1.3,.28),TRIM,true,145)
+			if side>0 or abs(t)>=25:_box(self,"TiangBatas",Vector3(t,.65,side*125.5),Vector3(.28,1.3,.28),TRIM,true,145)
 			_box(self,"TiangBatas",Vector3(side*125.5,.65,t),Vector3(.28,1.3,.28),TRIM,true,145)
 	# Satu mesh jaringan jalan, dipakai juga oleh minimap.
 	var network := RoadNetwork.new()
@@ -60,6 +63,7 @@ func _ready() -> void:
 			_make_district(district)
 
 func district_at(pos: Vector3) -> String:
+	if pos.z< -125 and absf(pos.x)<25:return "SD Investa"
 	var nearest_dist: float = INF
 	var result := ""
 	for d in DISTRICTS:
@@ -237,6 +241,7 @@ func _make_district(info:Dictionary) -> void:
 func _building(parent:Node3D,p:Vector3,dimensions:Vector3,color:Color,tag:String,turn:bool) -> void:
 	var group := Node3D.new()
 	group.name = "Gedung_" + str(building_count+1)
+	group.set_meta("building_purpose",tag)
 	parent.add_child(group)
 	group.position = p
 	group.rotation.y = PI if turn else 0.0

@@ -94,9 +94,14 @@ func _run():
 			await key(KEY_F)
 			check(ui.options[0].visible and ui.options[1].visible,"NPC baru memiliki topiknya sendiri")
 			ui.options[2].pressed.emit()
-		check(ui.mode=="quiz" and not quiz.current_question.is_empty(),"quest %d membuka kuis"%i)
-		var correct:int=int(quiz.current_question["answer"])
-		ui.options[correct if i!=1 else (correct+1)%4].pressed.emit()
+		var correct:int=0
+		if i in [9,10]:
+			check(main.learning.active,"quest %d membuka praktik"%i)
+			await preload("res://tests/learning_test_helper.gd").solve(main.learning,self)
+		else:
+			check(ui.mode=="quiz" and not quiz.current_question.is_empty(),"quest %d membuka kuis"%i)
+			correct=int(quiz.current_question["answer"])
+			ui.options[correct if i!=1 else (correct+1)%4].pressed.emit()
 		var count:int=quiz.collected
 		check(npc.quest_completed and ui.mode=="feedback" and npc.marker.text=="V","quest %d ditandai selesai"%i)
 		ui.options[correct].pressed.emit()

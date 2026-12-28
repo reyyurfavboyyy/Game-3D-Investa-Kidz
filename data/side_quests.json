@@ -90,11 +90,11 @@
     "district": "Kota Ilmu memiliki plaza, sekolah, perpustakaan dan museum.",
     "kind": "visit",
     "target": [
-      5.1,
-      -18
+      0,
+      -124
     ],
-    "target_label": "Trotoar depan sekolah Kota Ilmu",
-    "task": "Kunjungi titik di dekat sekolah di sisi utara plaza dan kembali untuk melapor.",
+    "target_label": "Gerbang SD Investa (utara kota)",
+    "task": "Kunjungi gerbang SD Investa di ujung utara Kampus Ilmu, lalu kembali untuk melapor.",
     "return_text": "Kamu sudah bisa menemukan sekolah. Bagus sekali!",
     "reward": 15
   },

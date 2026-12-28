@@ -1,0 +1,1430 @@
+{
+  "2": {
+    "4": [
+      {
+        "id": "city_2_4_1",
+        "category": "Matematika",
+        "question": "Ada 10 kotak berisi 4 buku. Berapa jumlah buku?",
+        "options": [
+          "44",
+          "38",
+          "40",
+          "42"
+        ],
+        "answer": 2,
+        "explanation": "10 × 4 = 40."
+      },
+      {
+        "id": "city_2_4_2",
+        "category": "IPA",
+        "question": "Apa yang membuat es batu di luar kulkas mencair?",
+        "options": [
+          "Bayangan",
+          "Panas dari lingkungan",
+          "Angin dingin",
+          "Bunyi"
+        ],
+        "answer": 1,
+        "explanation": "Es menerima panas sehingga berubah menjadi air."
+      },
+      {
+        "id": "city_2_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Di mana kita sebaiknya membuang bungkus makanan?",
+        "options": [
+          "Tempat sampah",
+          "Sungai",
+          "Trotoar",
+          "Selokan"
+        ],
+        "answer": 0,
+        "explanation": "Tempat sampah menjaga lingkungan bersih."
+      },
+      {
+        "id": "city_2_4_4",
+        "category": "Matematika",
+        "question": "Raka memiliki 275 kelereng dan menerima 50 lagi. Berapa jumlahnya?",
+        "options": [
+          "335",
+          "345",
+          "315",
+          "325"
+        ],
+        "answer": 3,
+        "explanation": "275 + 50 = 325."
+      },
+      {
+        "id": "city_2_4_5",
+        "category": "Matematika",
+        "question": "72 bibit dibagikan sama rata kepada 6 kelompok. Berapa bibit per kelompok?",
+        "options": [
+          "16",
+          "10",
+          "12",
+          "14"
+        ],
+        "answer": 2,
+        "explanation": "72 ÷ 6 = 12."
+      },
+      {
+        "id": "city_2_4_6",
+        "category": "IPA",
+        "question": "Hewan mana yang berkembang biak dengan bertelur?",
+        "options": [
+          "Kambing",
+          "Ayam",
+          "Kucing",
+          "Sapi"
+        ],
+        "answer": 1,
+        "explanation": "Ayam bertelur."
+      },
+      {
+        "id": "city_2_4_7",
+        "category": "Pengetahuan Umum",
+        "question": "Saat teman berbeda pendapat, apa sikap yang baik?",
+        "options": [
+          "Mendengarkan dengan sopan",
+          "Mengejek",
+          "Memaksa setuju",
+          "Membentak"
+        ],
+        "answer": 0,
+        "explanation": "Menghargai pendapat membuat kerja sama lebih baik."
+      },
+      {
+        "id": "city_2_4_8",
+        "category": "Matematika",
+        "question": "Berapa keliling persegi panjang dengan panjang 13 m dan lebar 7 m?",
+        "options": [
+          "42",
+          "44",
+          "38",
+          "40"
+        ],
+        "answer": 3,
+        "explanation": "2 × (13+7) = 40 m."
+      },
+      {
+        "id": "city_2_4_9",
+        "category": "IPA",
+        "question": "Apa alat indra untuk mendengar?",
+        "options": [
+          "Mata",
+          "Lidah",
+          "Telinga",
+          "Hidung"
+        ],
+        "answer": 2,
+        "explanation": "Telinga menerima bunyi."
+      },
+      {
+        "id": "city_2_4_10",
+        "category": "Pengetahuan Umum",
+        "question": "Sebelum menyeberang jalan, apa yang sebaiknya dilakukan?",
+        "options": [
+          "Mendorong teman",
+          "Melihat kiri dan kanan",
+          "Berlari sambil menutup mata",
+          "Bermain di jalan"
+        ],
+        "answer": 1,
+        "explanation": "Pastikan kendaraan berhenti dan jalan aman."
+      },
+      {
+        "id": "city_2_4_11",
+        "category": "Matematika",
+        "question": "Dari Rp14000, belanja Rp800. Berapa uang kembali?",
+        "options": [
+          "13200",
+          "13300",
+          "13400",
+          "13100"
+        ],
+        "answer": 0,
+        "explanation": "14000 − 800 = 13200."
+      },
+      {
+        "id": "city_2_4_12",
+        "category": "IPA",
+        "question": "Benda apa yang paling mudah ditarik magnet?",
+        "options": [
+          "Kertas",
+          "Kayu",
+          "Kaca",
+          "Paku besi"
+        ],
+        "answer": 3,
+        "explanation": "Besi bersifat magnetik."
+      }
+    ],
+    "5": [
+      {
+        "id": "city_2_5_1",
+        "category": "Matematika",
+        "question": "176 siswa. Seperempatnya mengikuti pramuka. Berapa siswa?",
+        "options": [
+          "42",
+          "44",
+          "46",
+          "48"
+        ],
+        "answer": 1,
+        "explanation": "176 ÷ 4 = 44."
+      },
+      {
+        "id": "city_2_5_2",
+        "category": "IPA",
+        "question": "Organ apakah yang memompa darah ke seluruh tubuh?",
+        "options": [
+          "Jantung",
+          "Paru-paru",
+          "Lambung",
+          "Ginjal"
+        ],
+        "answer": 0,
+        "explanation": "Jantung memompa darah melalui pembuluh."
+      },
+      {
+        "id": "city_2_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Bagaimana cara mengambil keputusan bersama dengan baik?",
+        "options": [
+          "Memaksa kehendak",
+          "Bertengkar",
+          "Mengabaikan teman",
+          "Musyawarah"
+        ],
+        "answer": 3,
+        "explanation": "Musyawarah menghargai pendapat bersama."
+      },
+      {
+        "id": "city_2_5_4",
+        "category": "Matematika",
+        "question": "Berapa luas persegi panjang 12 m × 5 m?",
+        "options": [
+          "64",
+          "58",
+          "60",
+          "62"
+        ],
+        "answer": 2,
+        "explanation": "12 × 5 = 60 m²."
+      },
+      {
+        "id": "city_2_5_5",
+        "category": "Matematika",
+        "question": "Kotak 13 cm × 6 cm × 3 cm. Berapa volume dalam cm³?",
+        "options": [
+          "224",
+          "234",
+          "244",
+          "254"
+        ],
+        "answer": 1,
+        "explanation": "13 × 6 × 3 = 234."
+      },
+      {
+        "id": "city_2_5_6",
+        "category": "IPA",
+        "question": "Perubahan uap air menjadi titik air disebut ...",
+        "options": [
+          "Pengembunan",
+          "Pencairan",
+          "Pembekuan",
+          "Penyubliman"
+        ],
+        "answer": 0,
+        "explanation": "Uap mendingin menjadi air cair."
+      },
+      {
+        "id": "city_2_5_7",
+        "category": "Pengetahuan Umum",
+        "question": "Benda apa yang dapat dipakai kembali untuk mengurangi sampah?",
+        "options": [
+          "Sedotan sekali pakai",
+          "Tisu bekas",
+          "Plastik kotor",
+          "Botol minum isi ulang"
+        ],
+        "answer": 3,
+        "explanation": "Botol isi ulang mengurangi barang sekali pakai."
+      },
+      {
+        "id": "city_2_5_8",
+        "category": "Matematika",
+        "question": "Nilai tiga latihan adalah 12, 14, 16. Berapa rata-ratanya?",
+        "options": [
+          "18",
+          "12",
+          "14",
+          "16"
+        ],
+        "answer": 2,
+        "explanation": "(12+14+16) ÷ 3 = 14."
+      },
+      {
+        "id": "city_2_5_9",
+        "category": "IPA",
+        "question": "Pada rantai makanan, rumput berperan sebagai ...",
+        "options": [
+          "Pengurai",
+          "Produsen",
+          "Konsumen puncak",
+          "Pemangsa"
+        ],
+        "answer": 1,
+        "explanation": "Rumput membuat makanannya sendiri."
+      },
+      {
+        "id": "city_2_5_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa yang seharusnya dilakukan sebelum membeli barang?",
+        "options": [
+          "Membedakan kebutuhan dan keinginan",
+          "Menghabiskan uang sekaligus",
+          "Membeli semua barang",
+          "Tidak melihat harga"
+        ],
+        "answer": 0,
+        "explanation": "Memprioritaskan kebutuhan membantu mengelola uang."
+      },
+      {
+        "id": "city_2_5_11",
+        "category": "Matematika",
+        "question": "Berapa 25% dari Rp15000?",
+        "options": [
+          "3850",
+          "3950",
+          "3650",
+          "3750"
+        ],
+        "answer": 3,
+        "explanation": "15000 ÷ 4 = 3750."
+      },
+      {
+        "id": "city_2_5_12",
+        "category": "IPA",
+        "question": "Alat yang mengukur suhu adalah ...",
+        "options": [
+          "Kompas",
+          "Stopwatch",
+          "Termometer",
+          "Penggaris"
+        ],
+        "answer": 2,
+        "explanation": "Termometer mengukur suhu."
+      }
+    ],
+    "6": [
+      {
+        "id": "city_2_6_1",
+        "category": "Matematika",
+        "question": "Perbandingan buku IPA dan Matematika 1:4. Jika buku IPA 12, berapa buku Matematika?",
+        "options": [
+          "48",
+          "50",
+          "52",
+          "46"
+        ],
+        "answer": 0,
+        "explanation": "12 × 4 = 48."
+      },
+      {
+        "id": "city_2_6_2",
+        "category": "IPA",
+        "question": "Mengapa terjadi siang dan malam?",
+        "options": [
+          "Bulan berhenti",
+          "Matahari mengelilingi Bumi setiap hari",
+          "Awan menutup semua cahaya",
+          "Bumi berotasi"
+        ],
+        "answer": 3,
+        "explanation": "Rotasi Bumi membuat bagian yang menghadap Matahari mengalami siang."
+      },
+      {
+        "id": "city_2_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Mengapa kerja sama antarwilayah penting?",
+        "options": [
+          "Menghapus semua budaya",
+          "Menghambat perdagangan",
+          "Saling memenuhi kebutuhan",
+          "Membuat semua daerah terisolasi"
+        ],
+        "answer": 2,
+        "explanation": "Wilayah memiliki sumber daya yang berbeda."
+      },
+      {
+        "id": "city_2_6_4",
+        "category": "Matematika",
+        "question": "Pada peta, 1 cm mewakili 5 m. Jarak 13 cm berarti berapa meter?",
+        "options": [
+          "63",
+          "65",
+          "67",
+          "69"
+        ],
+        "answer": 1,
+        "explanation": "13 × 5 = 65."
+      },
+      {
+        "id": "city_2_6_5",
+        "category": "Matematika",
+        "question": "Berapa hasil 1680 × 5%?",
+        "options": [
+          "84",
+          "86",
+          "88",
+          "82"
+        ],
+        "answer": 0,
+        "explanation": "1680 ÷ 20 = 84."
+      },
+      {
+        "id": "city_2_6_6",
+        "category": "IPA",
+        "question": "Pada rangkaian seri, jika satu lampu putus, lampu lain biasanya ...",
+        "options": [
+          "Menyala lebih terang",
+          "Menjadi baterai",
+          "Berubah warna",
+          "Ikut padam"
+        ],
+        "answer": 3,
+        "explanation": "Jalur arus terputus pada rangkaian seri."
+      },
+      {
+        "id": "city_2_6_7",
+        "category": "Pengetahuan Umum",
+        "question": "Ketika menerima berita yang belum jelas, sebaiknya ...",
+        "options": [
+          "Mengubah judul sesuka hati",
+          "Mengabaikan semua fakta",
+          "Memeriksa sumbernya",
+          "Menyebarkannya langsung"
+        ],
+        "answer": 2,
+        "explanation": "Memeriksa sumber membantu mencegah informasi keliru."
+      },
+      {
+        "id": "city_2_6_8",
+        "category": "Matematika",
+        "question": "Jarak 105 km ditempuh 7 jam. Berapa kecepatan rata-rata dalam km/jam?",
+        "options": [
+          "13",
+          "15",
+          "17",
+          "19"
+        ],
+        "answer": 1,
+        "explanation": "105 ÷ 7 = 15."
+      },
+      {
+        "id": "city_2_6_9",
+        "category": "IPA",
+        "question": "Contoh adaptasi bentuk tubuh pada bebek adalah ...",
+        "options": [
+          "Kaki berselaput",
+          "Sayap berwarna biru",
+          "Gigi tajam",
+          "Akar panjang"
+        ],
+        "answer": 0,
+        "explanation": "Selaput kaki membantu bebek berenang."
+      },
+      {
+        "id": "city_2_6_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa contoh keputusan bertanggung jawab terhadap uang?",
+        "options": [
+          "Menghabiskan seluruh uang",
+          "Membeli tanpa melihat harga",
+          "Meminjam tanpa rencana bayar",
+          "Menyusun anggaran"
+        ],
+        "answer": 3,
+        "explanation": "Anggaran membantu merencanakan pengeluaran."
+      },
+      {
+        "id": "city_2_6_11",
+        "category": "Matematika",
+        "question": "Harga barang Rp16000, diskon 20%. Berapa harga setelah diskon?",
+        "options": [
+          "13000",
+          "12700",
+          "12800",
+          "12900"
+        ],
+        "answer": 2,
+        "explanation": "80% × 16000 = 12800."
+      },
+      {
+        "id": "city_2_6_12",
+        "category": "IPA",
+        "question": "Apa fungsi akar bakau di daerah berlumpur?",
+        "options": [
+          "Menghambat semua pertumbuhan",
+          "Membantu memperoleh oksigen",
+          "Menghasilkan api",
+          "Mengubah air menjadi garam"
+        ],
+        "answer": 1,
+        "explanation": "Akar napas membantu pertukaran gas di lingkungan berlumpur."
+      }
+    ]
+  },
+  "3": {
+    "4": [
+      {
+        "id": "city_3_4_1",
+        "category": "Matematika",
+        "question": "Ada 13 kotak berisi 5 buku. Berapa jumlah buku?",
+        "options": [
+          "63",
+          "65",
+          "67",
+          "69"
+        ],
+        "answer": 1,
+        "explanation": "13 × 5 = 65."
+      },
+      {
+        "id": "city_3_4_2",
+        "category": "IPA",
+        "question": "Bagian tumbuhan yang biasanya membuat makanan adalah ...",
+        "options": [
+          "Daun",
+          "Akar",
+          "Biji",
+          "Buah"
+        ],
+        "answer": 0,
+        "explanation": "Daun menangkap cahaya untuk fotosintesis."
+      },
+      {
+        "id": "city_3_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa warna bagian atas bendera Merah Putih?",
+        "options": [
+          "Putih",
+          "Biru",
+          "Hijau",
+          "Merah"
+        ],
+        "answer": 3,
+        "explanation": "Merah di atas dan putih di bawah."
+      },
+      {
+        "id": "city_3_4_4",
+        "category": "Matematika",
+        "question": "Raka memiliki 350 kelereng dan menerima 60 lagi. Berapa jumlahnya?",
+        "options": [
+          "430",
+          "400",
+          "410",
+          "420"
+        ],
+        "answer": 2,
+        "explanation": "350 + 60 = 410."
+      },
+      {
+        "id": "city_3_4_5",
+        "category": "Matematika",
+        "question": "105 bibit dibagikan sama rata kepada 7 kelompok. Berapa bibit per kelompok?",
+        "options": [
+          "13",
+          "15",
+          "17",
+          "19"
+        ],
+        "answer": 1,
+        "explanation": "105 ÷ 7 = 15."
+      },
+      {
+        "id": "city_3_4_6",
+        "category": "IPA",
+        "question": "Air yang dipanaskan hingga menguap berubah menjadi ...",
+        "options": [
+          "Gas",
+          "Es",
+          "Pasir",
+          "Logam"
+        ],
+        "answer": 0,
+        "explanation": "Penguapan mengubah air cair menjadi uap."
+      },
+      {
+        "id": "city_3_4_7",
+        "category": "Pengetahuan Umum",
+        "question": "Apa yang disebut gotong royong?",
+        "options": [
+          "Bekerja melawan teman",
+          "Bermain sendiri",
+          "Menolak membantu",
+          "Bekerja bersama"
+        ],
+        "answer": 3,
+        "explanation": "Gotong royong berarti saling membantu."
+      },
+      {
+        "id": "city_3_4_8",
+        "category": "Matematika",
+        "question": "Berapa keliling persegi panjang dengan panjang 16 m dan lebar 8 m?",
+        "options": [
+          "52",
+          "46",
+          "48",
+          "50"
+        ],
+        "answer": 2,
+        "explanation": "2 × (16+8) = 48 m."
+      },
+      {
+        "id": "city_3_4_9",
+        "category": "IPA",
+        "question": "Apa fungsi rangka manusia?",
+        "options": [
+          "Menyerap suara",
+          "Menopang tubuh",
+          "Mencerna nasi",
+          "Menghasilkan cahaya"
+        ],
+        "answer": 1,
+        "explanation": "Rangka membantu tubuh berdiri dan melindungi organ."
+      },
+      {
+        "id": "city_3_4_10",
+        "category": "Pengetahuan Umum",
+        "question": "Kendaraan berhenti ketika lampu lalu lintas berwarna ...",
+        "options": [
+          "Merah",
+          "Hijau",
+          "Biru",
+          "Putih"
+        ],
+        "answer": 0,
+        "explanation": "Lampu merah menandakan berhenti."
+      },
+      {
+        "id": "city_3_4_11",
+        "category": "Matematika",
+        "question": "Dari Rp17000, belanja Rp900. Berapa uang kembali?",
+        "options": [
+          "16200",
+          "16300",
+          "16000",
+          "16100"
+        ],
+        "answer": 3,
+        "explanation": "17000 − 900 = 16100."
+      },
+      {
+        "id": "city_3_4_12",
+        "category": "IPA",
+        "question": "Contoh benda bening adalah ...",
+        "options": [
+          "Papan kayu",
+          "Karton",
+          "Kaca jendela",
+          "Batu bata"
+        ],
+        "answer": 2,
+        "explanation": "Cahaya dapat melalui kaca bening."
+      }
+    ],
+    "5": [
+      {
+        "id": "city_3_5_1",
+        "category": "Matematika",
+        "question": "280 siswa. Seperempatnya mengikuti pramuka. Berapa siswa?",
+        "options": [
+          "70",
+          "72",
+          "74",
+          "68"
+        ],
+        "answer": 0,
+        "explanation": "280 ÷ 4 = 70."
+      },
+      {
+        "id": "city_3_5_2",
+        "category": "IPA",
+        "question": "Di mana pertukaran oksigen dan karbon dioksida terjadi pada paru-paru?",
+        "options": [
+          "Kerongkongan",
+          "Lambung",
+          "Tenggorokan",
+          "Alveolus"
+        ],
+        "answer": 3,
+        "explanation": "Alveolus merupakan kantung udara tempat pertukaran gas."
+      },
+      {
+        "id": "city_3_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa tujuan menjaga kerukunan dalam keberagaman?",
+        "options": [
+          "Agar kelompok saling menjauh",
+          "Agar perbedaan dilarang",
+          "Agar hidup damai",
+          "Agar semua harus sama"
+        ],
+        "answer": 2,
+        "explanation": "Perbedaan dapat dihargai dalam kehidupan damai."
+      },
+      {
+        "id": "city_3_5_4",
+        "category": "Matematika",
+        "question": "Berapa luas persegi panjang 15 m × 6 m?",
+        "options": [
+          "88",
+          "90",
+          "92",
+          "94"
+        ],
+        "answer": 1,
+        "explanation": "15 × 6 = 90 m²."
+      },
+      {
+        "id": "city_3_5_5",
+        "category": "Matematika",
+        "question": "Kotak 16 cm × 7 cm × 3 cm. Berapa volume dalam cm³?",
+        "options": [
+          "336",
+          "346",
+          "356",
+          "326"
+        ],
+        "answer": 0,
+        "explanation": "16 × 7 × 3 = 336."
+      },
+      {
+        "id": "city_3_5_6",
+        "category": "IPA",
+        "question": "Tumbuhan menggunakan gas apa saat fotosintesis?",
+        "options": [
+          "Helium",
+          "Nitrogen murni",
+          "Hidrogen murni",
+          "Karbon dioksida"
+        ],
+        "answer": 3,
+        "explanation": "Tumbuhan memakai karbon dioksida dan air dengan bantuan cahaya."
+      },
+      {
+        "id": "city_3_5_7",
+        "category": "Pengetahuan Umum",
+        "question": "Sumber informasi untuk mengetahui arah mata angin adalah ...",
+        "options": [
+          "Termometer",
+          "Jam pasir",
+          "Kompas",
+          "Timbangan"
+        ],
+        "answer": 2,
+        "explanation": "Kompas membantu menentukan arah."
+      },
+      {
+        "id": "city_3_5_8",
+        "category": "Matematika",
+        "question": "Nilai tiga latihan adalah 15, 17, 19. Berapa rata-ratanya?",
+        "options": [
+          "15",
+          "17",
+          "19",
+          "21"
+        ],
+        "answer": 1,
+        "explanation": "(15+17+19) ÷ 3 = 17."
+      },
+      {
+        "id": "city_3_5_9",
+        "category": "IPA",
+        "question": "Benda yang menghantarkan panas dengan baik disebut ...",
+        "options": [
+          "Konduktor",
+          "Isolator",
+          "Transparan",
+          "Elastis"
+        ],
+        "answer": 0,
+        "explanation": "Konduktor mudah menghantarkan panas."
+      },
+      {
+        "id": "city_3_5_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa manfaat menabung sebagian uang jajan?",
+        "options": [
+          "Menambah sampah",
+          "Membuat harga barang naik",
+          "Menghilangkan kewajiban belajar",
+          "Menyiapkan kebutuhan mendatang"
+        ],
+        "answer": 3,
+        "explanation": "Tabungan membantu memenuhi kebutuhan masa depan."
+      },
+      {
+        "id": "city_3_5_11",
+        "category": "Matematika",
+        "question": "Berapa 25% dari Rp18000?",
+        "options": [
+          "4700",
+          "4400",
+          "4500",
+          "4600"
+        ],
+        "answer": 2,
+        "explanation": "18000 ÷ 4 = 4500."
+      },
+      {
+        "id": "city_3_5_12",
+        "category": "IPA",
+        "question": "Benda langit yang mengelilingi Bumi adalah ...",
+        "options": [
+          "Jupiter",
+          "Bulan",
+          "Matahari",
+          "Mars"
+        ],
+        "answer": 1,
+        "explanation": "Bulan adalah satelit alami Bumi."
+      }
+    ],
+    "6": [
+      {
+        "id": "city_3_6_1",
+        "category": "Matematika",
+        "question": "Perbandingan buku IPA dan Matematika 1:5. Jika buku IPA 15, berapa buku Matematika?",
+        "options": [
+          "77",
+          "79",
+          "73",
+          "75"
+        ],
+        "answer": 3,
+        "explanation": "15 × 5 = 75."
+      },
+      {
+        "id": "city_3_6_2",
+        "category": "IPA",
+        "question": "Apa yang menyebabkan terjadinya satu tahun di Bumi?",
+        "options": [
+          "Rotasi Bumi sekali saja",
+          "Gerak awan",
+          "Revolusi Bumi mengelilingi Matahari",
+          "Rotasi Bulan"
+        ],
+        "answer": 2,
+        "explanation": "Satu revolusi Bumi berlangsung sekitar satu tahun."
+      },
+      {
+        "id": "city_3_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa manfaat melestarikan bahasa daerah?",
+        "options": [
+          "Mencegah komunikasi",
+          "Menjaga keragaman budaya",
+          "Melarang bahasa Indonesia",
+          "Menghapus sejarah"
+        ],
+        "answer": 1,
+        "explanation": "Bahasa daerah adalah bagian kekayaan budaya."
+      },
+      {
+        "id": "city_3_6_4",
+        "category": "Matematika",
+        "question": "Pada peta, 1 cm mewakili 5 m. Jarak 16 cm berarti berapa meter?",
+        "options": [
+          "80",
+          "82",
+          "84",
+          "78"
+        ],
+        "answer": 0,
+        "explanation": "16 × 5 = 80."
+      },
+      {
+        "id": "city_3_6_5",
+        "category": "Matematika",
+        "question": "Berapa hasil 2380 × 5%?",
+        "options": [
+          "129",
+          "139",
+          "109",
+          "119"
+        ],
+        "answer": 3,
+        "explanation": "2380 ÷ 20 = 119."
+      },
+      {
+        "id": "city_3_6_6",
+        "category": "IPA",
+        "question": "Mengapa burung memiliki paruh yang berbeda-beda?",
+        "options": [
+          "Karena semua burung berenang",
+          "Agar tidak dapat terbang",
+          "Menyesuaikan jenis makanan",
+          "Agar tidak perlu makan"
+        ],
+        "answer": 2,
+        "explanation": "Bentuk paruh membantu memperoleh makanan tertentu."
+      },
+      {
+        "id": "city_3_6_7",
+        "category": "Pengetahuan Umum",
+        "question": "Kegiatan ekonomi yang menghasilkan barang disebut ...",
+        "options": [
+          "Tabungan",
+          "Produksi",
+          "Konsumsi",
+          "Distribusi"
+        ],
+        "answer": 1,
+        "explanation": "Produksi menghasilkan barang atau jasa."
+      },
+      {
+        "id": "city_3_6_8",
+        "category": "Matematika",
+        "question": "Jarak 144 km ditempuh 8 jam. Berapa kecepatan rata-rata dalam km/jam?",
+        "options": [
+          "18",
+          "20",
+          "22",
+          "16"
+        ],
+        "answer": 0,
+        "explanation": "144 ÷ 8 = 18."
+      },
+      {
+        "id": "city_3_6_9",
+        "category": "IPA",
+        "question": "Apa kelebihan rangkaian paralel pada lampu rumah?",
+        "options": [
+          "Semua pasti padam bersama",
+          "Tidak membutuhkan listrik",
+          "Tidak memiliki kabel",
+          "Cabang lain tetap dapat menyala jika satu putus"
+        ],
+        "answer": 3,
+        "explanation": "Setiap cabang memiliki jalur arus sendiri."
+      },
+      {
+        "id": "city_3_6_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa yang dapat mengurangi pencemaran udara di kota?",
+        "options": [
+          "Membiarkan mesin menyala",
+          "Membakar plastik",
+          "Berjalan kaki untuk jarak dekat",
+          "Membakar sampah"
+        ],
+        "answer": 2,
+        "explanation": "Berjalan kaki tidak menghasilkan emisi kendaraan secara langsung."
+      },
+      {
+        "id": "city_3_6_11",
+        "category": "Matematika",
+        "question": "Harga barang Rp19000, diskon 20%. Berapa harga setelah diskon?",
+        "options": [
+          "15100",
+          "15200",
+          "15300",
+          "15400"
+        ],
+        "answer": 1,
+        "explanation": "80% × 19000 = 15200."
+      },
+      {
+        "id": "city_3_6_12",
+        "category": "IPA",
+        "question": "Sumber energi terbarukan adalah ...",
+        "options": [
+          "Sinar Matahari",
+          "Batu bara",
+          "Minyak bumi",
+          "Gas alam"
+        ],
+        "answer": 0,
+        "explanation": "Sinar Matahari terbarukan secara alami."
+      }
+    ]
+  },
+  "4": {
+    "4": [
+      {
+        "id": "city_4_4_1",
+        "category": "Matematika",
+        "question": "Ada 16 kotak berisi 6 buku. Berapa jumlah buku?",
+        "options": [
+          "96",
+          "98",
+          "100",
+          "94"
+        ],
+        "answer": 0,
+        "explanation": "16 × 6 = 96."
+      },
+      {
+        "id": "city_4_4_2",
+        "category": "IPA",
+        "question": "Apa yang terjadi pada air ketika dibekukan?",
+        "options": [
+          "Menjadi tanah",
+          "Menjadi minyak",
+          "Menjadi kaca",
+          "Menjadi es"
+        ],
+        "answer": 3,
+        "explanation": "Air cair membeku menjadi es."
+      },
+      {
+        "id": "city_4_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa yang sebaiknya dilakukan saat meminjam buku?",
+        "options": [
+          "Menyembunyikannya",
+          "Merobek sampul",
+          "Mengembalikan tepat waktu",
+          "Mencoret halaman"
+        ],
+        "answer": 2,
+        "explanation": "Meminjam berarti bertanggung jawab."
+      },
+      {
+        "id": "city_4_4_4",
+        "category": "Matematika",
+        "question": "Raka memiliki 425 kelereng dan menerima 70 lagi. Berapa jumlahnya?",
+        "options": [
+          "485",
+          "495",
+          "505",
+          "515"
+        ],
+        "answer": 1,
+        "explanation": "425 + 70 = 495."
+      },
+      {
+        "id": "city_4_4_5",
+        "category": "Matematika",
+        "question": "144 bibit dibagikan sama rata kepada 8 kelompok. Berapa bibit per kelompok?",
+        "options": [
+          "18",
+          "20",
+          "22",
+          "16"
+        ],
+        "answer": 0,
+        "explanation": "144 ÷ 8 = 18."
+      },
+      {
+        "id": "city_4_4_6",
+        "category": "IPA",
+        "question": "Hewan pemakan tumbuhan disebut ...",
+        "options": [
+          "Karnivora",
+          "Omnivora",
+          "Pengurai",
+          "Herbivora"
+        ],
+        "answer": 3,
+        "explanation": "Herbivora memakan tumbuhan."
+      },
+      {
+        "id": "city_4_4_7",
+        "category": "Pengetahuan Umum",
+        "question": "Siapa yang membantu kita mempelajari pelajaran di kelas?",
+        "options": [
+          "Pilot",
+          "Nelayan",
+          "Guru",
+          "Masinis"
+        ],
+        "answer": 2,
+        "explanation": "Guru membimbing siswa belajar."
+      },
+      {
+        "id": "city_4_4_8",
+        "category": "Matematika",
+        "question": "Berapa keliling persegi panjang dengan panjang 19 m dan lebar 9 m?",
+        "options": [
+          "54",
+          "56",
+          "58",
+          "60"
+        ],
+        "answer": 1,
+        "explanation": "2 × (19+9) = 56 m."
+      },
+      {
+        "id": "city_4_4_9",
+        "category": "IPA",
+        "question": "Mengapa kita perlu minum air?",
+        "options": [
+          "Mengganti cairan tubuh",
+          "Membuat tulang jadi besi",
+          "Mengubah udara menjadi makanan",
+          "Membuat mata berwarna lain"
+        ],
+        "answer": 0,
+        "explanation": "Tubuh membutuhkan cairan untuk berfungsi."
+      },
+      {
+        "id": "city_4_4_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa manfaat memakai zebra cross?",
+        "options": [
+          "Bermain kejar-kejaran",
+          "Berjualan di jalan",
+          "Parkir kendaraan",
+          "Menyeberang di tempat yang ditandai"
+        ],
+        "answer": 3,
+        "explanation": "Zebra cross adalah tempat penyeberangan pejalan kaki."
+      },
+      {
+        "id": "city_4_4_11",
+        "category": "Matematika",
+        "question": "Dari Rp20000, belanja Rp1000. Berapa uang kembali?",
+        "options": [
+          "19200",
+          "18900",
+          "19000",
+          "19100"
+        ],
+        "answer": 2,
+        "explanation": "20000 − 1000 = 19000."
+      },
+      {
+        "id": "city_4_4_12",
+        "category": "IPA",
+        "question": "Bayangan terbentuk ketika cahaya ...",
+        "options": [
+          "Hilang dari Matahari",
+          "Terhalang benda",
+          "Membeku",
+          "Berubah menjadi suara"
+        ],
+        "answer": 1,
+        "explanation": "Benda menghalangi jalannya cahaya."
+      }
+    ],
+    "5": [
+      {
+        "id": "city_4_5_1",
+        "category": "Matematika",
+        "question": "408 siswa. Seperempatnya mengikuti pramuka. Berapa siswa?",
+        "options": [
+          "112",
+          "122",
+          "92",
+          "102"
+        ],
+        "answer": 3,
+        "explanation": "408 ÷ 4 = 102."
+      },
+      {
+        "id": "city_4_5_2",
+        "category": "IPA",
+        "question": "Fungsi usus halus dalam pencernaan adalah ...",
+        "options": [
+          "Menghasilkan suara",
+          "Menggerakkan tulang",
+          "Menyerap sari makanan",
+          "Memompa darah"
+        ],
+        "answer": 2,
+        "explanation": "Usus halus menyerap sebagian besar zat gizi."
+      },
+      {
+        "id": "city_4_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa hak siswa ketika berada di sekolah?",
+        "options": [
+          "Mengambil barang orang lain",
+          "Mendapat pembelajaran",
+          "Merusak fasilitas",
+          "Mengganggu teman"
+        ],
+        "answer": 1,
+        "explanation": "Siswa berhak memperoleh pendidikan."
+      },
+      {
+        "id": "city_4_5_4",
+        "category": "Matematika",
+        "question": "Berapa luas persegi panjang 18 m × 7 m?",
+        "options": [
+          "126",
+          "136",
+          "146",
+          "116"
+        ],
+        "answer": 0,
+        "explanation": "18 × 7 = 126 m²."
+      },
+      {
+        "id": "city_4_5_5",
+        "category": "Matematika",
+        "question": "Kotak 19 cm × 8 cm × 3 cm. Berapa volume dalam cm³?",
+        "options": [
+          "466",
+          "476",
+          "446",
+          "456"
+        ],
+        "answer": 3,
+        "explanation": "19 × 8 × 3 = 456."
+      },
+      {
+        "id": "city_4_5_6",
+        "category": "IPA",
+        "question": "Pada ekosistem, jamur pengurai membantu ...",
+        "options": [
+          "Menghasilkan batu",
+          "Mencegah semua tanaman tumbuh",
+          "Menguraikan sisa makhluk hidup",
+          "Membuat sinar Matahari"
+        ],
+        "answer": 2,
+        "explanation": "Pengurai mengembalikan unsur hara ke lingkungan."
+      },
+      {
+        "id": "city_4_5_7",
+        "category": "Pengetahuan Umum",
+        "question": "Apa salah satu kewajiban di ruang umum?",
+        "options": [
+          "Menghalangi trotoar",
+          "Menjaga kebersihan",
+          "Mencoret tembok",
+          "Membuang sampah ke selokan"
+        ],
+        "answer": 1,
+        "explanation": "Fasilitas umum perlu dijaga bersama."
+      },
+      {
+        "id": "city_4_5_8",
+        "category": "Matematika",
+        "question": "Nilai tiga latihan adalah 18, 20, 22. Berapa rata-ratanya?",
+        "options": [
+          "20",
+          "22",
+          "24",
+          "18"
+        ],
+        "answer": 0,
+        "explanation": "(18+20+22) ÷ 3 = 20."
+      },
+      {
+        "id": "city_4_5_9",
+        "category": "IPA",
+        "question": "Energi pada kipas angin berubah terutama dari listrik menjadi ...",
+        "options": [
+          "Kimia",
+          "Cahaya",
+          "Potensial gravitasi",
+          "Gerak"
+        ],
+        "answer": 3,
+        "explanation": "Motor kipas menggunakan listrik untuk memutar baling-baling."
+      },
+      {
+        "id": "city_4_5_10",
+        "category": "Pengetahuan Umum",
+        "question": "Apa yang membantu menghemat listrik?",
+        "options": [
+          "Membiarkan kipas menyala",
+          "Membuka kulkas terus-menerus",
+          "Mematikan lampu saat tidak digunakan",
+          "Menyalakan lampu sepanjang hari"
+        ],
+        "answer": 2,
+        "explanation": "Mematikan perangkat yang tidak digunakan menghemat energi."
+      },
+      {
+        "id": "city_4_5_11",
+        "category": "Matematika",
+        "question": "Berapa 25% dari Rp21000?",
+        "options": [
+          "5150",
+          "5250",
+          "5350",
+          "5450"
+        ],
+        "answer": 1,
+        "explanation": "21000 ÷ 4 = 5250."
+      },
+      {
+        "id": "city_4_5_12",
+        "category": "IPA",
+        "question": "Gaya yang menyebabkan benda jatuh ke Bumi adalah ...",
+        "options": [
+          "Gravitasi",
+          "Magnet",
+          "Gesek",
+          "Otot"
+        ],
+        "answer": 0,
+        "explanation": "Gravitasi menarik benda ke arah Bumi."
+      }
+    ],
+    "6": [
+      {
+        "id": "city_4_6_1",
+        "category": "Matematika",
+        "question": "Perbandingan buku IPA dan Matematika 1:6. Jika buku IPA 18, berapa buku Matematika?",
+        "options": [
+          "128",
+          "98",
+          "108",
+          "118"
+        ],
+        "answer": 2,
+        "explanation": "18 × 6 = 108."
+      },
+      {
+        "id": "city_4_6_2",
+        "category": "IPA",
+        "question": "Bagaimana gerhana Bulan terjadi?",
+        "options": [
+          "Bulan berhenti berputar",
+          "Bumi berada di antara Matahari dan Bulan",
+          "Bulan menghalangi Matahari dari Bumi",
+          "Matahari berada di antara Bumi dan Bulan"
+        ],
+        "answer": 1,
+        "explanation": "Bayangan Bumi jatuh pada Bulan."
+      },
+      {
+        "id": "city_4_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa contoh kegiatan distribusi?",
+        "options": [
+          "Mengantar sayuran dari petani ke pasar",
+          "Menanam sayur",
+          "Memakan sayur",
+          "Membuat pupuk"
+        ],
+        "answer": 0,
+        "explanation": "Distribusi menyalurkan hasil produksi."
+      },
+      {
+        "id": "city_4_6_4",
+        "category": "Matematika",
+        "question": "Pada peta, 1 cm mewakili 5 m. Jarak 19 cm berarti berapa meter?",
+        "options": [
+          "97",
+          "99",
+          "93",
+          "95"
+        ],
+        "answer": 3,
+        "explanation": "19 × 5 = 95."
+      },
+      {
+        "id": "city_4_6_5",
+        "category": "Matematika",
+        "question": "Berapa hasil 3200 × 5%?",
+        "options": [
+          "180",
+          "150",
+          "160",
+          "170"
+        ],
+        "answer": 2,
+        "explanation": "3200 ÷ 20 = 160."
+      },
+      {
+        "id": "city_4_6_6",
+        "category": "IPA",
+        "question": "Apa yang dibutuhkan baterai dalam rangkaian sederhana?",
+        "options": [
+          "Magnet besar",
+          "Jalur tertutup agar arus mengalir",
+          "Kabel terputus",
+          "Air mendidih"
+        ],
+        "answer": 1,
+        "explanation": "Arus dapat mengalir dalam jalur tertutup."
+      },
+      {
+        "id": "city_4_6_7",
+        "category": "Pengetahuan Umum",
+        "question": "Mengapa sumber daya alam harus dikelola bijak?",
+        "options": [
+          "Agar tetap tersedia bagi generasi berikutnya",
+          "Agar cepat habis",
+          "Agar air selalu tercemar",
+          "Agar hutan ditebang seluruhnya"
+        ],
+        "answer": 0,
+        "explanation": "Pemanfaatan berkelanjutan menjaga ketersediaan sumber daya."
+      },
+      {
+        "id": "city_4_6_8",
+        "category": "Matematika",
+        "question": "Jarak 189 km ditempuh 9 jam. Berapa kecepatan rata-rata dalam km/jam?",
+        "options": [
+          "23",
+          "25",
+          "19",
+          "21"
+        ],
+        "answer": 3,
+        "explanation": "189 ÷ 9 = 21."
+      },
+      {
+        "id": "city_4_6_9",
+        "category": "IPA",
+        "question": "Bagaimana kaktus mengurangi kehilangan air?",
+        "options": [
+          "Batangnya selalu basah di luar",
+          "Daunnya sangat lebar",
+          "Daunnya berupa duri",
+          "Akarnya tidak ada"
+        ],
+        "answer": 2,
+        "explanation": "Duri mengurangi luas permukaan penguapan."
+      },
+      {
+        "id": "city_4_6_10",
+        "category": "Pengetahuan Umum",
+        "question": "Jika dua produk memenuhi kebutuhan yang sama, apa yang perlu dibandingkan?",
+        "options": [
+          "Jumlah pengikut penjual saja",
+          "Harga, mutu, dan jumlah",
+          "Warna kemasan saja",
+          "Iklan saja"
+        ],
+        "answer": 1,
+        "explanation": "Perbandingan membantu memilih secara rasional."
+      },
+      {
+        "id": "city_4_6_11",
+        "category": "Matematika",
+        "question": "Harga barang Rp22000, diskon 20%. Berapa harga setelah diskon?",
+        "options": [
+          "17600",
+          "17700",
+          "17800",
+          "17500"
+        ],
+        "answer": 0,
+        "explanation": "80% × 22000 = 17600."
+      },
+      {
+        "id": "city_4_6_12",
+        "category": "IPA",
+        "question": "Alat apa yang mengubah energi cahaya menjadi energi listrik?",
+        "options": [
+          "Kompor gas",
+          "Kipas biasa",
+          "Termometer",
+          "Panel surya"
+        ],
+        "answer": 3,
+        "explanation": "Sel surya mengubah cahaya menjadi listrik."
+      }
+    ]
+  }
+}

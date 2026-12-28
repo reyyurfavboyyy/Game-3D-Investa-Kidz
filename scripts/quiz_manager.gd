@@ -1,7 +1,9 @@
 extends Node
-## Setiap NPC quest memiliki satu soal tetap per kelas. Membatalkan percakapan tidak menghabiskan soal.
+## Quest kota: kuis tetap per hari dan dua praktik. Membatalkan dialog tidak menghabiskan tantangan.
 var bank:Dictionary={}
 var grade:int=0
+var round_number:=1
+var daily_bank:Dictionary={}
 var score:int=0
 var collected:int=0
 var total_quests:int=12
@@ -15,10 +17,39 @@ func _ready() -> void:
 	if f:
 		var parsed:Variant=JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary: bank=parsed
+	var f2:=FileAccess.open("res://data/daily_city_questions.json",FileAccess.READ)
+	if f2:
+		var parsed2=JSON.parse_string(f2.get_as_text())
+		if parsed2 is Dictionary:daily_bank=parsed2
 	if bank.is_empty():push_error("Bank soal tidak ditemukan atau tidak valid.")
 
-func start_game(selected_grade:int,total:int) -> bool:
-	var questions:Variant=bank.get(str(selected_grade),[])
+func round_pool(selected_grade:int,selected_round:int) -> Array:
+	var module:=posmod(selected_round-1,4)+1
+	var original:Array=bank.get(str(selected_grade),[]) if module==1 else daily_bank.get(str(module),{}).get(str(selected_grade),[])
+	if selected_round<=4:return original
+	var pool:Array=original.duplicate(true)
+	# Rotasi IPA dan pengetahuan umum, dengan angka matematika yang terus berganti.
+	for i in [0,3,4,7,10]:
+		if i>=pool.size():continue
+		var a:int=7+selected_round+int(i)*2
+		var b:=3+posmod(selected_round+i,9)
+		var value:int=a*b
+		var question:="Ada %d paket berisi %d buku. Berapa buku semuanya?"%[a,b]
+		var explanation:="%d × %d = %d."%[a,b,value]
+		if selected_grade==5:
+			question="Luas taman persegi panjang %d m × %d m adalah berapa m²?"%[a,b]
+		elif selected_grade==6:
+			question="Jarak %d km ditempuh dalam %d jam. Berapa kecepatan rata-rata (km/jam)?"%[a*b,b]
+			value=a
+			explanation="%d ÷ %d = %d."%[a*b,b,a]
+		var options:Array[String]=[str(value+2),str(value+4),str(value-2)]
+		var answer:=posmod(selected_round+i,4)
+		options.insert(answer,str(value))
+		pool[i]={"id":"city_%d_%d_math_%d"%[selected_round,selected_grade,i],"category":"Matematika","question":question,"options":options,"answer":answer,"explanation":explanation}
+	return pool
+
+func start_game(selected_grade:int,total:int,selected_round:int=1) -> bool:
+	var questions:Variant=round_pool(selected_grade,selected_round)
 	if not questions is Array or questions.size()<total:return false
 	var ids:Array[String]=[]
 	for q in questions:
@@ -29,6 +60,7 @@ func start_game(selected_grade:int,total:int) -> bool:
 		if id.is_empty() or ids.has(id) or not opts is Array or opts.size()!=4 or i<0 or i>=4 or not q.has("question"):return false
 		ids.append(id)
 	grade=selected_grade
+	round_number=selected_round
 	total_quests=total
 	score=0
 	collected=0
@@ -40,7 +72,7 @@ func start_game(selected_grade:int,total:int) -> bool:
 
 func question_for_quest(index:int) -> Dictionary:
 	if index<0 or index>=total_quests or completed_quests.has(index):return {}
-	var pool:Array=bank.get(str(grade),[])
+	var pool:Array=round_pool(grade,round_number)
 	if index>=pool.size():return {}
 	current_question=pool[index].duplicate(true)
 	active_index=index
@@ -56,3 +88,14 @@ func submit_answer(index:int) -> Dictionary:
 	if correct:score+=10
 	collected+=1
 	return {"correct":correct,"correct_index":correct_index,"explanation":str(current_question.get("explanation",""))}
+
+func complete_practice(index:int) -> bool:
+	# Praktik dinilai setelah semua langkah benar; tidak mengirim jawaban soal yang tidak dikerjakan.
+	if index not in [9,10] or index>=total_quests or completed_quests.has(index):return false
+	active_index=index
+	answered=true
+	current_question.clear()
+	completed_quests.append(index)
+	collected+=1
+	score+=10
+	return true

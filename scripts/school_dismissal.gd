@@ -1,4 +1,5 @@
 extends Node3D
+const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Sutradara adegan pulang: bel, persiapan serempak, rute kelas -> gerbang.
 ## Setelah kamera kembali, siswa tetap berjalan sampai benar-benar keluar.
 const LENGTH:=12.8
@@ -76,6 +77,7 @@ func _build_bell() -> void:
 func begin() -> void:
 	if started or not campus.all_done():return
 	started=true
+	main.daily.dismissal()
 	cinematic=true
 	elapsed=0
 	main.player.controls_enabled=false
@@ -135,6 +137,7 @@ func _prepare_students() -> void:
 		n.get_node("NameLabel").hide()
 		n.get_node("Hint").hide()
 		n.marker.hide()
+		campus.backpacks.take_bag(n)
 		campus.npcs.erase(n)
 		var route:Array[Vector3]=_yard_route(p,[-1.6,0.0,1.6][i%3],i)
 		actors.append({"node":n,"visual":n.visual,"anim":n.school_animation,"book":null,"initial":p,"route":route,"index":0,"launch":2.2+float(i-12)*.32,"pack":true,"walking":false,"done":false,"speed":2.5+float(i%3)*.16})
@@ -158,8 +161,8 @@ func _yard_route(p:Vector3,lane:float,i:int) -> Array[Vector3]:
 	result.append(Vector3(lane,.035,19.25))
 	result.append(Vector3(lane,.035,22.25))
 	var side:float=-1 if i%2==0 else 1
-	result.append(Vector3(side*5.3,.05,26.0+float(i%3)*.7))
-	result.append(Vector3(side*5.3,.05,32.0+float(i%3)*.8))
+	result.append(Vector3(side*5.3,.05,23.0+float(i%3)*.25))
+	result.append(Vector3(side*17.0,.05,23.0+float(i%3)*.25))
 	return result
 
 func _make_overlay() -> void:
@@ -186,7 +189,7 @@ func _make_overlay() -> void:
 	heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size",22)
 	heading.modulate=Color("#f3cd86")
-	heading.text="BAB 1 SELESAI   |   SD INVESTA"
+	heading.text="HARI %d SELESAI   |   SD INVESTA"%main.daily.day
 	caption=Label.new()
 	root.add_child(caption)
 	caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -234,6 +237,7 @@ func _pack(a:Dictionary) -> void:
 	var anim:AnimationPlayer=a["anim"]
 	var stand:=create_tween()
 	stand.tween_interval(.44)
+	stand.tween_callback(func():campus.backpacks.take_bag(h))
 	stand.tween_callback(func():anim.play("Idle",.52))
 	anim.speed_scale=1.0
 
@@ -285,8 +289,10 @@ func _move_actor(a:Dictionary,delta:float,i:int) -> void:
 		if not node is CharacterBody3D:
 			var c:CollisionShape3D=node.get_node("OccupiedChair/CollisionShape3D")
 			c.position.y=.72
+	if not NPCHeading.turn_for_step(visual,dir,delta):
+		if anim.current_animation!="Idle":anim.play("Idle",.12)
+		return
 	node.position=Vector3(next.x,.035,next.z)
-	visual.rotation.y=lerp_angle(visual.rotation.y,atan2(-dir.x,-dir.z),1-exp(-12*delta))
 	if anim.current_animation!="Walk":
 		anim.get_animation("Walk").loop_mode=Animation.LOOP_LINEAR
 		anim.play("Walk",.18)
@@ -318,6 +324,7 @@ func _finish_camera() -> void:
 func restore_dismissed() -> void:
 	# Save saat gerbang sudah terbuka: tidak mengulang cutscene atau memenuhi kelas lagi.
 	started=true
+	campus.backpacks.finish_day()
 	for h in campus.seated_students:
 		h.hide()
 		h.get_node("OccupiedChair/CollisionShape3D").set_deferred("disabled",true)

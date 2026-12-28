@@ -1,0 +1,1282 @@
+{
+  "1": {
+    "4": [
+      {
+        "id": "schedule_1_4_0",
+        "category": "Matematika",
+        "question": "Perpustakaan memiliki 235 buku cerita dan 148 buku pengetahuan. Berapa jumlah semuanya?",
+        "options": [
+          "383 buku",
+          "387 buku",
+          "397 buku",
+          "373 buku"
+        ],
+        "answer": 0,
+        "explanation": "235 + 148 = 383 buku."
+      },
+      {
+        "id": "schedule_1_4_1",
+        "category": "IPA",
+        "question": "Mengapa bayangan tubuh terlihat di tanah saat terkena sinar matahari?",
+        "options": [
+          "Tanah menghasilkan cahaya",
+          "Tubuh menghalangi cahaya",
+          "Tubuh menyerap air",
+          "Udara menjadi padat"
+        ],
+        "answer": 1,
+        "explanation": "Bayangan terbentuk ketika suatu benda menghalangi jalan cahaya."
+      },
+      {
+        "id": "schedule_1_4_2",
+        "category": "Matematika",
+        "question": "Pita sepanjang 2 meter dipotong 50 cm. Berapa panjang pita yang tersisa?",
+        "options": [
+          "150 cm",
+          "250 cm",
+          "50 cm",
+          "100 cm"
+        ],
+        "answer": 0,
+        "explanation": "2 meter = 200 cm, lalu 200 - 50 = 150 cm."
+      },
+      {
+        "id": "schedule_1_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Ketika bel berbunyi untuk masuk kelas, apa tindakan tepat di koridor sekolah?",
+        "options": [
+          "Berjalan tertib ke kelas",
+          "Meninggalkan sekolah",
+          "Berlari saling mendahului",
+          "Menutup semua pintu"
+        ],
+        "answer": 0,
+        "explanation": "Berjalan tertib membantu semua siswa sampai dengan aman."
+      },
+      {
+        "id": "schedule_1_4_4",
+        "category": "IPA",
+        "question": "Mengapa jas hujan biasanya terbuat dari bahan plastik atau bahan tahan air?",
+        "options": [
+          "Agar menjadi lebih berat",
+          "Agar menghasilkan panas sendiri",
+          "Agar menyerap semua air",
+          "Agar air tidak mudah menembusnya"
+        ],
+        "answer": 3,
+        "explanation": "Bahan tahan air membantu menjaga pakaian tetap kering."
+      },
+      {
+        "id": "schedule_1_4_5",
+        "category": "Matematika",
+        "question": "Bu Mira menyusun 56 kartu ke dalam 7 kelompok sama banyak. Berapa kartu tiap kelompok?",
+        "options": [
+          "7 kartu",
+          "8 kartu",
+          "6 kartu",
+          "9 kartu"
+        ],
+        "answer": 1,
+        "explanation": "56 dibagi 7 = 8 kartu."
+      },
+      {
+        "id": "schedule_1_4_6",
+        "category": "Pengetahuan Umum",
+        "question": "Pada peta sederhana, gambar kecil yang mewakili suatu tempat disebut apa?",
+        "options": [
+          "Kalimat",
+          "Nomor halaman",
+          "Simbol",
+          "Judul buku"
+        ],
+        "answer": 2,
+        "explanation": "Simbol mewakili objek atau tempat di dalam peta."
+      },
+      {
+        "id": "schedule_1_4_7",
+        "category": "IPA",
+        "question": "Apa yang diperlukan biji kacang untuk mulai berkecambah?",
+        "options": [
+          "Minyak dan sabun",
+          "Es batu dan plastik",
+          "Cat tembok dan garam",
+          "Air, oksigen, dan suhu sesuai"
+        ],
+        "answer": 3,
+        "explanation": "Biji menyerap air, menggunakan oksigen, dan tumbuh pada suhu yang sesuai."
+      }
+    ],
+    "5": [
+      {
+        "id": "schedule_1_5_0",
+        "category": "Matematika",
+        "question": "Dina membeli 1/2 meter kain biru dan 1/3 meter kain hijau. Berapa panjang total kain?",
+        "options": [
+          "3/6 meter",
+          "2/6 meter",
+          "5/6 meter",
+          "2/5 meter"
+        ],
+        "answer": 2,
+        "explanation": "1/2 = 3/6 dan 1/3 = 2/6; jumlahnya 5/6."
+      },
+      {
+        "id": "schedule_1_5_1",
+        "category": "IPA",
+        "question": "Gigi geraham terutama membantu kita melakukan apa?",
+        "options": [
+          "Menghaluskan makanan",
+          "Menyaring udara",
+          "Membentuk tulang kaki",
+          "Memompa darah"
+        ],
+        "answer": 0,
+        "explanation": "Permukaan lebar geraham membantu menghancurkan dan menghaluskan makanan."
+      },
+      {
+        "id": "schedule_1_5_2",
+        "category": "Matematika",
+        "question": "Kotak berbentuk kubus memiliki rusuk 4 cm. Berapa volumenya?",
+        "options": [
+          "48 cm kubik",
+          "12 cm kubik",
+          "16 cm kubik",
+          "64 cm kubik"
+        ],
+        "answer": 3,
+        "explanation": "Volume kubus = 4 x 4 x 4 = 64 cm kubik."
+      },
+      {
+        "id": "schedule_1_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Saat rapat kelas, seseorang ingin menyampaikan ide. Apa cara yang tepat?",
+        "options": [
+          "Meninggalkan rapat tanpa alasan",
+          "Memotong semua pembicaraan",
+          "Berteriak tanpa memberi kesempatan",
+          "Mengangkat tangan dan menunggu giliran"
+        ],
+        "answer": 3,
+        "explanation": "Menunggu giliran memberi kesempatan yang adil bagi semua peserta."
+      },
+      {
+        "id": "schedule_1_5_4",
+        "category": "IPA",
+        "question": "Lebah mengambil nektar dari bunga dan membantu penyerbukan. Hubungan ini disebut apa?",
+        "options": [
+          "Parasitisme",
+          "Mutualisme",
+          "Persaingan",
+          "Pemangsaan"
+        ],
+        "answer": 1,
+        "explanation": "Lebah mendapat makanan dan bunga terbantu penyerbukannya, sehingga keduanya mendapat manfaat."
+      },
+      {
+        "id": "schedule_1_5_5",
+        "category": "Matematika",
+        "question": "Sebuah keranjang berisi 2,4 kg mangga dan 1,8 kg jeruk. Berapa berat buah semuanya?",
+        "options": [
+          "3,2 kg",
+          "4,8 kg",
+          "4,2 kg",
+          "6,2 kg"
+        ],
+        "answer": 2,
+        "explanation": "2,4 + 1,8 = 4,2 kg."
+      },
+      {
+        "id": "schedule_1_5_6",
+        "category": "Pengetahuan Umum",
+        "question": "Untuk mencari arti sebuah kata, buku rujukan yang paling sesuai adalah ...",
+        "options": [
+          "Atlas",
+          "Daftar menu",
+          "Brosur wisata",
+          "Kamus"
+        ],
+        "answer": 3,
+        "explanation": "Kamus menyajikan makna dan informasi tentang kata."
+      },
+      {
+        "id": "schedule_1_5_7",
+        "category": "IPA",
+        "question": "Mengapa kita dapat mendengar suara teman di seberang meja?",
+        "options": [
+          "Getaran bunyi merambat melalui udara",
+          "Benda tidak dapat bergetar",
+          "Udara mengubah bunyi menjadi warna",
+          "Cahaya membawa semua bunyi"
+        ],
+        "answer": 0,
+        "explanation": "Getaran bunyi merambat lewat udara hingga mencapai telinga."
+      }
+    ],
+    "6": [
+      {
+        "id": "schedule_1_6_0",
+        "category": "Matematika",
+        "question": "Perbandingan jumlah apel dan pir adalah 3 : 5. Jika ada 24 buah seluruhnya, berapa jumlah apel?",
+        "options": [
+          "8 apel",
+          "15 apel",
+          "12 apel",
+          "9 apel"
+        ],
+        "answer": 3,
+        "explanation": "Total bagian 3 + 5 = 8; 24 dibagi 8 = 3; apel 3 x 3 = 9."
+      },
+      {
+        "id": "schedule_1_6_1",
+        "category": "IPA",
+        "question": "Apa yang terjadi pada lampu dalam rangkaian listrik sederhana jika saklar dibuka?",
+        "options": [
+          "Lampu lebih terang",
+          "Lampu padam karena rangkaian terputus",
+          "Baterai menjadi magnet permanen",
+          "Lampu selalu menyala"
+        ],
+        "answer": 1,
+        "explanation": "Saklar terbuka memutus jalur arus sehingga lampu padam."
+      },
+      {
+        "id": "schedule_1_6_2",
+        "category": "Matematika",
+        "question": "Jarak pada peta 4 cm dan skala peta 1 : 50.000. Berapa jarak sebenarnya?",
+        "options": [
+          "4 km",
+          "2 km",
+          "500 m",
+          "20 km"
+        ],
+        "answer": 1,
+        "explanation": "4 x 50.000 = 200.000 cm = 2 km."
+      },
+      {
+        "id": "schedule_1_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa fungsi garis khatulistiwa pada peta dunia?",
+        "options": [
+          "Memisahkan semua pulau",
+          "Membagi Bumi menjadi belahan utara dan selatan",
+          "Membatasi setiap negara",
+          "Menentukan kedalaman laut"
+        ],
+        "answer": 1,
+        "explanation": "Garis khatulistiwa berada pada lintang 0 derajat dan membagi belahan utara serta selatan."
+      },
+      {
+        "id": "schedule_1_6_4",
+        "category": "IPA",
+        "question": "Jika jumlah tumbuhan di padang rumput berkurang drastis, apa dampak langsung yang mungkin dialami herbivor?",
+        "options": [
+          "Sumber makanan berkurang",
+          "Herbivor tidak lagi perlu makan",
+          "Herbivor langsung menjadi produsen",
+          "Ketersediaan makanan pasti bertambah"
+        ],
+        "answer": 0,
+        "explanation": "Herbivor bergantung pada tumbuhan sebagai sumber makanan."
+      },
+      {
+        "id": "schedule_1_6_5",
+        "category": "Matematika",
+        "question": "Sebanyak 18 dari 60 siswa mengikuti klub sains. Berapa persentasenya?",
+        "options": [
+          "35%",
+          "30%",
+          "60%",
+          "18%"
+        ],
+        "answer": 1,
+        "explanation": "18 dibagi 60 x 100% = 30%."
+      },
+      {
+        "id": "schedule_1_6_6",
+        "category": "Pengetahuan Umum",
+        "question": "Sumber informasi yang dapat membantu mencari letak benua-benua adalah apa?",
+        "options": [
+          "Atlas",
+          "Buku resep",
+          "Buku tabungan",
+          "Kamus sinonim"
+        ],
+        "answer": 0,
+        "explanation": "Atlas merupakan kumpulan peta yang bisa dipakai untuk memahami letak wilayah."
+      },
+      {
+        "id": "schedule_1_6_7",
+        "category": "IPA",
+        "question": "Planet yang paling dekat dengan Matahari adalah apa?",
+        "options": [
+          "Bumi",
+          "Venus",
+          "Mars",
+          "Merkurius"
+        ],
+        "answer": 3,
+        "explanation": "Dalam tata surya, Merkurius memiliki orbit paling dekat dengan Matahari."
+      }
+    ]
+  },
+  "2": {
+    "4": [
+      {
+        "id": "schedule_2_4_0",
+        "category": "Matematika",
+        "question": "Di kantin ada 6 nampan, masing-masing berisi 9 kue. Berapa jumlah kue?",
+        "options": [
+          "48 kue",
+          "54 kue",
+          "63 kue",
+          "45 kue"
+        ],
+        "answer": 1,
+        "explanation": "6 dikali 9 = 54 kue."
+      },
+      {
+        "id": "schedule_2_4_1",
+        "category": "IPA",
+        "question": "Apa yang terjadi ketika kita mendorong sebuah troli kosong di lantai yang rata?",
+        "options": [
+          "Berat troli hilang",
+          "Troli berubah jadi air",
+          "Warna troli selalu berubah",
+          "Troli dapat bergerak"
+        ],
+        "answer": 3,
+        "explanation": "Dorongan adalah gaya yang dapat mengubah keadaan gerak benda."
+      },
+      {
+        "id": "schedule_2_4_2",
+        "category": "Matematika",
+        "question": "Sebuah apel dibagi menjadi 8 bagian sama besar. Ayu memakan 3 bagian. Berapa bagian apel yang dimakan Ayu?",
+        "options": [
+          "1/8",
+          "3/8",
+          "5/8",
+          "8/3"
+        ],
+        "answer": 1,
+        "explanation": "Tiga dari delapan bagian sama besar ditulis 3/8."
+      },
+      {
+        "id": "schedule_2_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Warna merah dan putih terdapat pada salah satu simbol negara Indonesia. Simbol yang dimaksud adalah apa?",
+        "options": [
+          "Monumen Nasional",
+          "Lambang Garuda",
+          "Peta pulau Jawa",
+          "Bendera Negara"
+        ],
+        "answer": 3,
+        "explanation": "Bendera Negara Indonesia dikenal sebagai Sang Merah Putih."
+      },
+      {
+        "id": "schedule_2_4_4",
+        "category": "IPA",
+        "question": "Mengapa gitar dapat menghasilkan bunyi saat senarnya dipetik?",
+        "options": [
+          "Udara membeku",
+          "Kayunya mencair",
+          "Senarnya memancarkan cahaya",
+          "Senarnya bergetar"
+        ],
+        "answer": 3,
+        "explanation": "Bunyi dihasilkan oleh benda yang bergetar."
+      },
+      {
+        "id": "schedule_2_4_5",
+        "category": "Matematika",
+        "question": "Taman berbentuk persegi memiliki sisi 5 meter. Berapa keliling taman?",
+        "options": [
+          "10 meter",
+          "25 meter",
+          "20 meter",
+          "15 meter"
+        ],
+        "answer": 2,
+        "explanation": "Keliling persegi = 4 dikali 5 = 20 meter."
+      },
+      {
+        "id": "schedule_2_4_6",
+        "category": "Pengetahuan Umum",
+        "question": "Pada denah sekolah, keterangan arti gambar-gambar disebut apa?",
+        "options": [
+          "Kata pengantar",
+          "Daftar hadir",
+          "Legenda",
+          "Paragraf"
+        ],
+        "answer": 2,
+        "explanation": "Legenda menerangkan arti simbol pada denah atau peta."
+      },
+      {
+        "id": "schedule_2_4_7",
+        "category": "IPA",
+        "question": "Biji dandelion memiliki bagian ringan seperti bulu. Bagaimana bijinya sering tersebar?",
+        "options": [
+          "Ditarik magnet",
+          "Dibawa angin",
+          "Dibawa arus listrik",
+          "Melebur dalam tanah"
+        ],
+        "answer": 1,
+        "explanation": "Bentuk ringan membantu biji dandelion terbawa angin."
+      }
+    ],
+    "5": [
+      {
+        "id": "schedule_2_5_0",
+        "category": "Matematika",
+        "question": "Hana memiliki 5,6 liter air. Ia memakai 2,35 liter. Berapa liter sisanya?",
+        "options": [
+          "4,25 liter",
+          "3,25 liter",
+          "2,25 liter",
+          "3,35 liter"
+        ],
+        "answer": 1,
+        "explanation": "5,60 - 2,35 = 3,25 liter."
+      },
+      {
+        "id": "schedule_2_5_1",
+        "category": "IPA",
+        "question": "Bagian paru-paru tempat pertukaran oksigen dan karbon dioksida disebut apa?",
+        "options": [
+          "Alveolus",
+          "Kerongkongan",
+          "Lambung",
+          "Tulang rusuk"
+        ],
+        "answer": 0,
+        "explanation": "Alveolus adalah kantung udara kecil tempat pertukaran gas dengan darah."
+      },
+      {
+        "id": "schedule_2_5_2",
+        "category": "Matematika",
+        "question": "Sebuah segitiga memiliki alas 10 cm dan tinggi 8 cm. Berapa luasnya?",
+        "options": [
+          "80 cm persegi",
+          "18 cm persegi",
+          "36 cm persegi",
+          "40 cm persegi"
+        ],
+        "answer": 3,
+        "explanation": "Luas segitiga = 1/2 x 10 x 8 = 40 cm persegi."
+      },
+      {
+        "id": "schedule_2_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Bangku di taman kota adalah fasilitas bersama. Bagaimana cara merawatnya?",
+        "options": [
+          "Memindahkan ke rumah sendiri",
+          "Melempar sampah di atasnya",
+          "Menggunakan dengan baik dan menjaga kebersihan",
+          "Mengukir nama di permukaannya"
+        ],
+        "answer": 2,
+        "explanation": "Fasilitas umum harus dirawat agar bisa digunakan banyak orang."
+      },
+      {
+        "id": "schedule_2_5_4",
+        "category": "IPA",
+        "question": "Ketika hujan deras jatuh di jalan beraspal, air sering mengalir ke selokan. Apa sebutan aliran ini?",
+        "options": [
+          "Pencernaan",
+          "Aliran permukaan",
+          "Perkecambahan",
+          "Fotosintesis"
+        ],
+        "answer": 1,
+        "explanation": "Air yang tidak meresap dapat mengalir di atas permukaan tanah atau jalan."
+      },
+      {
+        "id": "schedule_2_5_5",
+        "category": "Matematika",
+        "question": "Nilai latihan Ari adalah 70, 80, dan 90. Berapa rata-ratanya?",
+        "options": [
+          "70",
+          "80",
+          "75",
+          "85"
+        ],
+        "answer": 1,
+        "explanation": "Jumlah nilai 240 dibagi 3 = 80."
+      },
+      {
+        "id": "schedule_2_5_6",
+        "category": "Pengetahuan Umum",
+        "question": "Berbagai daerah Indonesia memiliki bahasa dan tradisi berbeda. Apa sikap yang baik?",
+        "options": [
+          "Meremehkan tradisi daerah lain",
+          "Memaksa semua memakai satu tradisi",
+          "Menghormati perbedaan tersebut",
+          "Menolak belajar budaya lain"
+        ],
+        "answer": 2,
+        "explanation": "Menghormati perbedaan membantu menjaga persatuan."
+      },
+      {
+        "id": "schedule_2_5_7",
+        "category": "IPA",
+        "question": "Sendok logam yang ujungnya berada di sup panas ikut menjadi hangat. Perpindahan panas ini disebut apa?",
+        "options": [
+          "Konduksi",
+          "Pembekuan",
+          "Pemantulan cahaya",
+          "Pengembunan"
+        ],
+        "answer": 0,
+        "explanation": "Konduksi adalah perpindahan panas melalui bahan, seperti logam pada sendok."
+      }
+    ],
+    "6": [
+      {
+        "id": "schedule_2_6_0",
+        "category": "Matematika",
+        "question": "Beni memiliki 3/4 kg tepung. Ia menggunakan 2/3 dari tepung itu. Berapa kg yang digunakan?",
+        "options": [
+          "1/4 kg",
+          "1/2 kg",
+          "2/7 kg",
+          "5/7 kg"
+        ],
+        "answer": 1,
+        "explanation": "2/3 x 3/4 = 6/12 = 1/2 kg."
+      },
+      {
+        "id": "schedule_2_6_1",
+        "category": "IPA",
+        "question": "Dua lampu terpasang paralel pada baterai. Jika satu jalur lampu terputus, apa yang biasanya terjadi pada lampu lain?",
+        "options": [
+          "Pasti padam bersamaan",
+          "Berubah menjadi baterai",
+          "Arus tidak lagi memerlukan jalur",
+          "Tetap menyala jika jalurnya utuh"
+        ],
+        "answer": 3,
+        "explanation": "Rangkaian paralel memiliki cabang terpisah; cabang utuh masih dapat dialiri arus."
+      },
+      {
+        "id": "schedule_2_6_2",
+        "category": "Matematika",
+        "question": "Bus menempuh 90 km dengan kecepatan tetap 45 km/jam. Berapa lama perjalanan?",
+        "options": [
+          "2 jam",
+          "3 jam",
+          "1 jam",
+          "4 jam"
+        ],
+        "answer": 0,
+        "explanation": "Waktu = jarak dibagi kecepatan = 90 dibagi 45 = 2 jam."
+      },
+      {
+        "id": "schedule_2_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Jika membaca kabar mengejutkan di internet, apa langkah terbaik sebelum membagikannya?",
+        "options": [
+          "Langsung meneruskan agar cepat",
+          "Memeriksa sumber dan membandingkan informasi",
+          "Memercayai hanya karena banyak disukai",
+          "Mengubah judul tanpa membaca"
+        ],
+        "answer": 1,
+        "explanation": "Memeriksa sumber membantu menghindari penyebaran informasi yang keliru."
+      },
+      {
+        "id": "schedule_2_6_4",
+        "category": "IPA",
+        "question": "Mengapa paruh burung kolibri panjang dan ramping?",
+        "options": [
+          "Membantu menggali tanah keras",
+          "Membantu mengunyah tulang besar",
+          "Membuat sayap lebih pendek",
+          "Membantu mengambil nektar dari bunga"
+        ],
+        "answer": 3,
+        "explanation": "Bentuk paruh kolibri sesuai untuk menjangkau nektar di dalam bunga."
+      },
+      {
+        "id": "schedule_2_6_5",
+        "category": "Matematika",
+        "question": "Sebuah wadah berukuran 30 cm x 20 cm x 10 cm. Berapa kapasitasnya dalam liter jika diisi penuh?",
+        "options": [
+          "0,6 liter",
+          "600 liter",
+          "60 liter",
+          "6 liter"
+        ],
+        "answer": 3,
+        "explanation": "Volumenya 6.000 cm kubik; 1.000 cm kubik = 1 liter, jadi 6 liter."
+      },
+      {
+        "id": "schedule_2_6_6",
+        "category": "Pengetahuan Umum",
+        "question": "Dalam kerja bakti, dua anggota punya kemampuan berbeda. Bagaimana pembagian tugas yang baik?",
+        "options": [
+          "Membagi tugas sesuai kemampuan dan bekerja sama",
+          "Menolak bantuan anggota lain",
+          "Memilih tugas dengan mengejek teman",
+          "Memberikan semua tugas kepada satu orang"
+        ],
+        "answer": 0,
+        "explanation": "Pembagian sesuai kemampuan membantu pekerjaan selesai secara adil dan efisien."
+      },
+      {
+        "id": "schedule_2_6_7",
+        "category": "IPA",
+        "question": "Gerak Bumi berputar pada porosnya menyebabkan peristiwa apa?",
+        "options": [
+          "Terbentuknya semua gunung",
+          "Bulan berhenti mengorbit",
+          "Pergantian siang dan malam",
+          "Perubahan semua musim setiap hari"
+        ],
+        "answer": 2,
+        "explanation": "Rotasi Bumi menyebabkan bagian permukaan Bumi bergantian menghadap Matahari."
+      }
+    ]
+  },
+  "3": {
+    "4": [
+      {
+        "id": "schedule_3_4_0",
+        "category": "Matematika",
+        "question": "Kelas dimulai pukul 07.15 dan berlangsung 45 menit. Pukul berapa kelas selesai?",
+        "options": [
+          "08.15",
+          "07.45",
+          "08.45",
+          "08.00"
+        ],
+        "answer": 3,
+        "explanation": "07.15 ditambah 45 menit = 08.00."
+      },
+      {
+        "id": "schedule_3_4_1",
+        "category": "IPA",
+        "question": "Benda manakah yang biasanya tertarik magnet?",
+        "options": [
+          "Paku besi",
+          "Penghapus karet",
+          "Gelas kaca",
+          "Kertas karton"
+        ],
+        "answer": 0,
+        "explanation": "Besi merupakan bahan yang dapat ditarik magnet."
+      },
+      {
+        "id": "schedule_3_4_2",
+        "category": "Matematika",
+        "question": "Berat beras 1 kilogram 250 gram. Berapa beratnya dalam gram?",
+        "options": [
+          "1.025 gram",
+          "1.500 gram",
+          "1.250 gram",
+          "250 gram"
+        ],
+        "answer": 2,
+        "explanation": "1 kilogram = 1.000 gram, lalu ditambah 250 gram."
+      },
+      {
+        "id": "schedule_3_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Lampu lalu lintas untuk kendaraan menyala merah. Apa yang harus dilakukan pengendara?",
+        "options": [
+          "Berhenti sebelum garis henti",
+          "Membunyikan klakson terus",
+          "Berbelok tanpa melihat",
+          "Mempercepat kendaraan"
+        ],
+        "answer": 0,
+        "explanation": "Lampu merah berarti kendaraan harus berhenti."
+      },
+      {
+        "id": "schedule_3_4_4",
+        "category": "IPA",
+        "question": "Air dituangkan ke pasir kering. Mengapa sebagian air masuk ke pasir?",
+        "options": [
+          "Pasir menghasilkan listrik",
+          "Pasir mempunyai celah antarbutir",
+          "Pasir berubah menjadi magnet",
+          "Air menjadi udara seketika"
+        ],
+        "answer": 1,
+        "explanation": "Celah antarbutir memungkinkan air meresap."
+      },
+      {
+        "id": "schedule_3_4_5",
+        "category": "Matematika",
+        "question": "Rina telah membaca 2/7 bagian buku, lalu 3/7 bagian lagi. Berapa bagian yang sudah ia baca?",
+        "options": [
+          "6/7",
+          "1/7",
+          "5/14",
+          "5/7"
+        ],
+        "answer": 3,
+        "explanation": "Karena penyebut sama, jumlahkan 2 + 3 = 5 sehingga hasilnya 5/7."
+      },
+      {
+        "id": "schedule_3_4_6",
+        "category": "Pengetahuan Umum",
+        "question": "Wayang kulit merupakan salah satu contoh kekayaan apa di Indonesia?",
+        "options": [
+          "Peralatan olahraga",
+          "Tanaman pangan",
+          "Alat transportasi",
+          "Seni budaya"
+        ],
+        "answer": 3,
+        "explanation": "Wayang kulit adalah seni pertunjukan tradisional Indonesia."
+      },
+      {
+        "id": "schedule_3_4_7",
+        "category": "IPA",
+        "question": "Dalam rantai makanan rumput - belalang - katak, hewan apa yang memakan rumput?",
+        "options": [
+          "Tikus",
+          "Belalang",
+          "Kucing",
+          "Katak"
+        ],
+        "answer": 1,
+        "explanation": "Belalang memakan rumput, kemudian dapat dimakan katak."
+      }
+    ],
+    "5": [
+      {
+        "id": "schedule_3_5_0",
+        "category": "Matematika",
+        "question": "Panjang tali 2 1/2 meter ditambah 1 1/4 meter. Berapa panjang totalnya?",
+        "options": [
+          "3 3/4 meter",
+          "3 1/4 meter",
+          "4 1/2 meter",
+          "2 3/4 meter"
+        ],
+        "answer": 0,
+        "explanation": "2 1/2 = 2 2/4; ditambah 1 1/4 = 3 3/4."
+      },
+      {
+        "id": "schedule_3_5_1",
+        "category": "IPA",
+        "question": "Mengapa daun tanaman umumnya memiliki permukaan yang lebar?",
+        "options": [
+          "Untuk membuat tanah lebih keras",
+          "Untuk menangkap cahaya lebih banyak",
+          "Untuk menggantikan akar",
+          "Untuk menutup semua stomata"
+        ],
+        "answer": 1,
+        "explanation": "Permukaan daun membantu menangkap cahaya yang digunakan dalam fotosintesis."
+      },
+      {
+        "id": "schedule_3_5_2",
+        "category": "Matematika",
+        "question": "Sepeda menempuh jarak 18 km dalam waktu 2 jam dengan kecepatan tetap. Berapa kecepatannya?",
+        "options": [
+          "16 km/jam",
+          "8 km/jam",
+          "9 km/jam",
+          "36 km/jam"
+        ],
+        "answer": 2,
+        "explanation": "Kecepatan = jarak dibagi waktu = 18 dibagi 2 = 9 km/jam."
+      },
+      {
+        "id": "schedule_3_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Peta yang menggambarkan tinggi rendah permukaan wilayah disebut peta apa?",
+        "options": [
+          "Peta topografi",
+          "Peta resep",
+          "Peta kosakata",
+          "Peta silsilah"
+        ],
+        "answer": 0,
+        "explanation": "Peta topografi menunjukkan bentuk serta ketinggian permukaan Bumi."
+      },
+      {
+        "id": "schedule_3_5_4",
+        "category": "IPA",
+        "question": "Pada ekosistem kebun, apa peran jamur yang menguraikan daun mati?",
+        "options": [
+          "Pengurai",
+          "Produsen utama",
+          "Pemangsa besar",
+          "Sumber sinar matahari"
+        ],
+        "answer": 0,
+        "explanation": "Pengurai memecah sisa makhluk hidup sehingga unsur hara dapat kembali ke lingkungan."
+      },
+      {
+        "id": "schedule_3_5_5",
+        "category": "Matematika",
+        "question": "Sebanyak 3/5 dari 40 murid ikut kerja bakti. Berapa murid yang ikut?",
+        "options": [
+          "24 murid",
+          "30 murid",
+          "8 murid",
+          "16 murid"
+        ],
+        "answer": 0,
+        "explanation": "40 dibagi 5 = 8; 8 x 3 = 24."
+      },
+      {
+        "id": "schedule_3_5_6",
+        "category": "Pengetahuan Umum",
+        "question": "Dalam musyawarah, jika pendapat sendiri tidak dipilih, sikap yang tepat adalah ...",
+        "options": [
+          "Menyembunyikan hasil rapat",
+          "Menghormati keputusan bersama",
+          "Mengacaukan kegiatan",
+          "Menyalahkan semua teman"
+        ],
+        "answer": 1,
+        "explanation": "Musyawarah mengutamakan kesepakatan bersama yang baik."
+      },
+      {
+        "id": "schedule_3_5_7",
+        "category": "IPA",
+        "question": "Mengapa kita dapat melihat wajah sendiri pada cermin datar?",
+        "options": [
+          "Cermin membuat bunyi",
+          "Cermin menghasilkan wajah baru",
+          "Cermin memantulkan cahaya",
+          "Cermin menyerap semua cahaya"
+        ],
+        "answer": 2,
+        "explanation": "Permukaan cermin memantulkan cahaya hingga masuk ke mata."
+      }
+    ],
+    "6": [
+      {
+        "id": "schedule_3_6_0",
+        "category": "Matematika",
+        "question": "Rata-rata 4 nilai adalah 75. Tiga nilai pertama adalah 70, 80, dan 75. Berapa nilai keempat?",
+        "options": [
+          "80",
+          "75",
+          "85",
+          "70"
+        ],
+        "answer": 1,
+        "explanation": "Total 75 x 4 = 300; tiga nilai pertama 225; 300 - 225 = 75."
+      },
+      {
+        "id": "schedule_3_6_1",
+        "category": "IPA",
+        "question": "Apa yang terjadi jika kutub utara dua magnet didekatkan?",
+        "options": [
+          "Keduanya kehilangan berat",
+          "Saling menolak",
+          "Keduanya mencair",
+          "Saling menarik"
+        ],
+        "answer": 1,
+        "explanation": "Kutub magnet sejenis saling menolak."
+      },
+      {
+        "id": "schedule_3_6_2",
+        "category": "Matematika",
+        "question": "Skala sebuah denah adalah 1 : 200. Panjang ruang sebenarnya 8 meter. Berapa panjang pada denah?",
+        "options": [
+          "4 cm",
+          "8 cm",
+          "2 cm",
+          "16 cm"
+        ],
+        "answer": 0,
+        "explanation": "8 meter = 800 cm; 800 dibagi 200 = 4 cm."
+      },
+      {
+        "id": "schedule_3_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apa kegunaan prasasti sebagai sumber sejarah?",
+        "options": [
+          "Memberi informasi dari tulisan peninggalan masa lalu",
+          "Mengukur tekanan udara",
+          "Mengukur tinggi tanaman",
+          "Menentukan nilai tukar uang"
+        ],
+        "answer": 0,
+        "explanation": "Prasasti berisi tulisan yang dapat memberi petunjuk tentang peristiwa dan kehidupan masa lalu."
+      },
+      {
+        "id": "schedule_3_6_4",
+        "category": "IPA",
+        "question": "Sumber energi manakah yang dapat diperbarui secara alami?",
+        "options": [
+          "Batu bara",
+          "Minyak bumi",
+          "Gas alam fosil",
+          "Sinar matahari"
+        ],
+        "answer": 3,
+        "explanation": "Sinar matahari tersedia kembali secara alami, berbeda dengan bahan bakar fosil yang terbentuk sangat lama."
+      },
+      {
+        "id": "schedule_3_6_5",
+        "category": "Matematika",
+        "question": "Jumlah buku di kelas meningkat dari 80 menjadi 100. Berapa persen kenaikannya?",
+        "options": [
+          "80%",
+          "25%",
+          "20%",
+          "40%"
+        ],
+        "answer": 1,
+        "explanation": "Kenaikan 20 dari jumlah awal 80; 20 dibagi 80 x 100% = 25%."
+      },
+      {
+        "id": "schedule_3_6_6",
+        "category": "Pengetahuan Umum",
+        "question": "Penduduk suatu desa bekerja sebagai petani, guru, pedagang, dan pengrajin. Apa yang menggambarkan keadaan ini?",
+        "options": [
+          "Keragaman pekerjaan",
+          "Tidak ada kegiatan ekonomi",
+          "Seluruh warga bekerja di laut",
+          "Kesamaan pekerjaan"
+        ],
+        "answer": 0,
+        "explanation": "Beragam pekerjaan menunjukkan pembagian peran dalam kegiatan ekonomi masyarakat."
+      },
+      {
+        "id": "schedule_3_6_7",
+        "category": "IPA",
+        "question": "Mengapa bentuk Bulan yang terlihat dari Bumi berubah sepanjang bulan?",
+        "options": [
+          "Bulan selalu membesar dan mengecil",
+          "Bulan menghasilkan cahaya yang berubah warna",
+          "Bumi berhenti berputar",
+          "Posisi Bulan terhadap Bumi dan Matahari berubah"
+        ],
+        "answer": 3,
+        "explanation": "Fase Bulan terlihat berbeda karena bagian terang yang tampak dari Bumi berubah."
+      }
+    ]
+  },
+  "4": {
+    "4": [
+      {
+        "id": "schedule_4_4_0",
+        "category": "Matematika",
+        "question": "Botol berisi 750 ml jus dan gelas berisi 250 ml jus. Berapa jumlah jus?",
+        "options": [
+          "2 liter",
+          "1 liter",
+          "500 ml",
+          "750 ml"
+        ],
+        "answer": 1,
+        "explanation": "750 + 250 = 1.000 ml, sama dengan 1 liter."
+      },
+      {
+        "id": "schedule_4_4_1",
+        "category": "IPA",
+        "question": "Mengapa air hangat dalam mangkuk mendingin jika dibiarkan di ruangan yang lebih sejuk?",
+        "options": [
+          "Udara menghentikan waktu",
+          "Air menambah panas sendiri",
+          "Mangkuk membuat es",
+          "Panas berpindah ke lingkungan"
+        ],
+        "answer": 3,
+        "explanation": "Panas berpindah dari benda yang lebih panas ke lingkungan yang lebih dingin."
+      },
+      {
+        "id": "schedule_4_4_2",
+        "category": "Matematika",
+        "question": "Di aula sekolah ada 412 kursi. Sebanyak 36 kursi dipindahkan keluar aula. Berapa kursi di aula yang tersisa?",
+        "options": [
+          "448 kursi",
+          "366 kursi",
+          "376 kursi",
+          "386 kursi"
+        ],
+        "answer": 2,
+        "explanation": "412 - 36 = 376 kursi."
+      },
+      {
+        "id": "schedule_4_4_3",
+        "category": "Pengetahuan Umum",
+        "question": "Pulau tempat kota Denpasar berada adalah pulau apa?",
+        "options": [
+          "Bali",
+          "Sulawesi",
+          "Sumatra",
+          "Kalimantan"
+        ],
+        "answer": 0,
+        "explanation": "Denpasar merupakan kota di Pulau Bali."
+      },
+      {
+        "id": "schedule_4_4_4",
+        "category": "IPA",
+        "question": "Senter menggunakan baterai untuk menyalakan lampu. Energi apa yang dihasilkan lampu saat menyala?",
+        "options": [
+          "Energi angin",
+          "Energi cahaya",
+          "Energi gerak utama",
+          "Energi makanan"
+        ],
+        "answer": 1,
+        "explanation": "Senter mengubah energi dari baterai menjadi cahaya dan sedikit panas."
+      },
+      {
+        "id": "schedule_4_4_5",
+        "category": "Matematika",
+        "question": "Ada 20 kelereng. Seperempatnya berwarna hijau. Berapa kelereng hijau?",
+        "options": [
+          "10",
+          "15",
+          "5",
+          "4"
+        ],
+        "answer": 2,
+        "explanation": "Seperempat dari 20 adalah 20 dibagi 4 = 5."
+      },
+      {
+        "id": "schedule_4_4_6",
+        "category": "Pengetahuan Umum",
+        "question": "Apa kegunaan ruang perpustakaan sekolah?",
+        "options": [
+          "Bermain bola di lorong buku",
+          "Menyimpan kendaraan",
+          "Membaca dan mencari informasi",
+          "Mencuci piring"
+        ],
+        "answer": 2,
+        "explanation": "Perpustakaan menyediakan bahan bacaan untuk belajar."
+      },
+      {
+        "id": "schedule_4_4_7",
+        "category": "IPA",
+        "question": "Mengapa bola yang dilepas dari tangan jatuh ke tanah?",
+        "options": [
+          "Ada gaya gravitasi",
+          "Matahari mendorong bola ke samping",
+          "Ada tarikan warna",
+          "Udara menjadi magnet"
+        ],
+        "answer": 0,
+        "explanation": "Gravitasi Bumi menarik benda ke arah permukaan Bumi."
+      }
+    ],
+    "5": [
+      {
+        "id": "schedule_4_5_0",
+        "category": "Matematika",
+        "question": "Akuarium berbentuk balok memiliki panjang 20 cm, lebar 10 cm, dan tinggi 15 cm. Berapa volumenya?",
+        "options": [
+          "300 cm kubik",
+          "4.500 cm kubik",
+          "3.000 cm kubik",
+          "450 cm kubik"
+        ],
+        "answer": 2,
+        "explanation": "Volume balok = 20 x 10 x 15 = 3.000 cm kubik."
+      },
+      {
+        "id": "schedule_4_5_1",
+        "category": "IPA",
+        "question": "Sedotan dalam gelas air tampak bengkok dari arah tertentu. Fenomena ini disebut apa?",
+        "options": [
+          "Pemuaian udara",
+          "Pengembunan",
+          "Pembakaran",
+          "Pembiasan cahaya"
+        ],
+        "answer": 3,
+        "explanation": "Cahaya berubah arah ketika melewati batas dua bahan seperti air dan udara."
+      },
+      {
+        "id": "schedule_4_5_2",
+        "category": "Matematika",
+        "question": "Bentuk desimal dari pecahan 7/20 adalah ...",
+        "options": [
+          "0,7",
+          "0,25",
+          "0,35",
+          "0,07"
+        ],
+        "answer": 2,
+        "explanation": "7/20 = 35/100 = 0,35."
+      },
+      {
+        "id": "schedule_4_5_3",
+        "category": "Pengetahuan Umum",
+        "question": "Gambar mata angin pada peta membantu pembaca mengetahui apa?",
+        "options": [
+          "Jumlah huruf",
+          "Berat peta",
+          "Arah",
+          "Harga tiket"
+        ],
+        "answer": 2,
+        "explanation": "Mata angin digunakan untuk menunjukkan arah seperti utara dan selatan."
+      },
+      {
+        "id": "schedule_4_5_4",
+        "category": "IPA",
+        "question": "Di organ manakah sebagian besar penyerapan zat gizi dari makanan terjadi?",
+        "options": [
+          "Usus besar",
+          "Usus halus",
+          "Kerongkongan",
+          "Mulut"
+        ],
+        "answer": 1,
+        "explanation": "Dinding usus halus menyerap banyak zat gizi yang dibutuhkan tubuh."
+      },
+      {
+        "id": "schedule_4_5_5",
+        "category": "Matematika",
+        "question": "Data tinggi tanaman adalah 12, 16, 13, dan 19 cm. Berapa selisih tinggi terbesar dan terkecil?",
+        "options": [
+          "6 cm",
+          "7 cm",
+          "8 cm",
+          "31 cm"
+        ],
+        "answer": 1,
+        "explanation": "Tinggi terbesar 19 cm dikurangi terkecil 12 cm = 7 cm."
+      },
+      {
+        "id": "schedule_4_5_6",
+        "category": "Pengetahuan Umum",
+        "question": "Pemilihan ketua kelas dengan mencoblos memberi siswa kesempatan melakukan apa?",
+        "options": [
+          "Memilih lebih dari satu kali tanpa aturan",
+          "Memberikan suara",
+          "Membatalkan pelajaran",
+          "Mengubah semua aturan sekolah"
+        ],
+        "answer": 1,
+        "explanation": "Pemungutan suara memberi peserta kesempatan memilih sesuai aturan."
+      },
+      {
+        "id": "schedule_4_5_7",
+        "category": "IPA",
+        "question": "Salah satu cara menjaga air sungai lebih bersih adalah ...",
+        "options": [
+          "Membuang sisa cat ke air",
+          "Tidak membuang sampah ke sungai",
+          "Menutup sungai dengan plastik",
+          "Mencuci kendaraan dengan limbah minyak"
+        ],
+        "answer": 1,
+        "explanation": "Mencegah sampah dan limbah masuk ke sungai mengurangi pencemaran."
+      }
+    ],
+    "6": [
+      {
+        "id": "schedule_4_6_0",
+        "category": "Matematika",
+        "question": "Hitung hasil 3/4 - 1/6.",
+        "options": [
+          "1/12",
+          "2/2",
+          "5/12",
+          "7/12"
+        ],
+        "answer": 3,
+        "explanation": "3/4 = 9/12 dan 1/6 = 2/12; selisihnya 7/12."
+      },
+      {
+        "id": "schedule_4_6_1",
+        "category": "IPA",
+        "question": "Mengapa kaktus memiliki batang tebal dan berduri?",
+        "options": [
+          "Agar hidup tanpa cahaya",
+          "Menyimpan air dan mengurangi kehilangan air",
+          "Agar menyerap semua garam",
+          "Agar air cepat habis"
+        ],
+        "answer": 1,
+        "explanation": "Batang tebal dapat menyimpan air, sedangkan daun yang berubah menjadi duri membantu mengurangi kehilangan air."
+      },
+      {
+        "id": "schedule_4_6_2",
+        "category": "Matematika",
+        "question": "Sebuah gambar dibuat dengan skala 1 : 25. Panjang benda asli 2 meter. Berapa panjang gambarnya?",
+        "options": [
+          "5 cm",
+          "8 cm",
+          "10 cm",
+          "25 cm"
+        ],
+        "answer": 1,
+        "explanation": "2 meter = 200 cm; 200 dibagi 25 = 8 cm."
+      },
+      {
+        "id": "schedule_4_6_3",
+        "category": "Pengetahuan Umum",
+        "question": "Apakah manfaat membaca peta sebelum bepergian ke tempat baru?",
+        "options": [
+          "Memahami rute dan letak tujuan",
+          "Menghilangkan semua tanda jalan",
+          "Menentukan rasa makanan",
+          "Mengganti kendaraan secara otomatis"
+        ],
+        "answer": 0,
+        "explanation": "Peta membantu merencanakan perjalanan dan mengenali letak tujuan."
+      },
+      {
+        "id": "schedule_4_6_4",
+        "category": "IPA",
+        "question": "Kompas sederhana bekerja karena jarumnya merespons apa?",
+        "options": [
+          "Medan magnet Bumi",
+          "Cahaya Bulan",
+          "Arus sungai",
+          "Suhu air hujan"
+        ],
+        "answer": 0,
+        "explanation": "Jarum magnet kompas cenderung sejajar dengan medan magnet Bumi."
+      },
+      {
+        "id": "schedule_4_6_5",
+        "category": "Matematika",
+        "question": "Suhu pagi di suatu tempat adalah -2 derajat Celsius. Siang hari naik 7 derajat. Berapa suhu siangnya?",
+        "options": [
+          "5 derajat Celsius",
+          "2 derajat Celsius",
+          "-9 derajat Celsius",
+          "9 derajat Celsius"
+        ],
+        "answer": 0,
+        "explanation": "-2 + 7 = 5 derajat Celsius."
+      },
+      {
+        "id": "schedule_4_6_6",
+        "category": "Pengetahuan Umum",
+        "question": "Saat merencanakan kegiatan lingkungan bersama, mengapa jadwal dan pembagian tugas perlu disepakati?",
+        "options": [
+          "Agar kegiatan tidak dapat dilaksanakan",
+          "Agar semua orang selalu memilih tugas sama",
+          "Agar setiap orang memahami tanggung jawabnya",
+          "Agar hanya satu orang yang boleh berpartisipasi"
+        ],
+        "answer": 2,
+        "explanation": "Kesepakatan membantu peserta memahami waktu dan tanggung jawab masing-masing."
+      },
+      {
+        "id": "schedule_4_6_7",
+        "category": "IPA",
+        "question": "Apa yang dimaksud revolusi Bumi?",
+        "options": [
+          "Bumi berputar pada porosnya",
+          "Bulan berhenti bergerak",
+          "Bumi bergerak mengelilingi Matahari",
+          "Matahari mengelilingi Bumi setiap hari"
+        ],
+        "answer": 2,
+        "explanation": "Revolusi Bumi adalah gerak orbit Bumi mengelilingi Matahari."
+      }
+    ]
+  }
+}
