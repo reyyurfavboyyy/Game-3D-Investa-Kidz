@@ -70,7 +70,7 @@ func _run():
 	var npc_pos:Vector3=main.quest_npcs[5].global_position
 	await tick(.6)
 	check(main.traffic_control.clock==clock and car.global_position==car_pos and main.quest_npcs[5].global_position==npc_pos and main.player.global_position==pos,"pemain, NPC, mobil dan lampu berhenti sungguhan")
-	check(ui.options[2].disabled,"load tidak dapat dipilih tanpa save")
+	check(not ui.options[2].disabled and FileAccess.file_exists(slot),"autosave dialog membuat tombol Muat tersedia")
 	ui.options[1].pressed.emit()
 	check(FileAccess.file_exists(slot) and ui.feedback.text.contains("berhasil"),"tombol Simpan menyimpan file nyata")
 	var data:Dictionary=main.save_manager.read()

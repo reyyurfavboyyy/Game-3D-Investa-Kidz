@@ -39,6 +39,7 @@ func _run():
 	change_scene_to_file("res://scenes/main.tscn")
 	await tick(.65)
 	var main=current_scene
+	main.save_manager.path="user://side-quest-test-"+str(Time.get_ticks_usec())+".json"
 	var side=main.side_manager
 	var map=main.map
 	var ui=main.ui

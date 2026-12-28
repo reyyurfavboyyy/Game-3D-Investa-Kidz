@@ -18,6 +18,7 @@ func _run():
 	change_scene_to_file("res://scenes/main.tscn")
 	await tick(.75)
 	var main=current_scene
+	main.save_manager.path="user://audio-test-"+str(Time.get_ticks_usec())+".json"
 	var audio=main.audio
 	var p=main.player
 	var ui=main.ui

@@ -12,6 +12,8 @@ func _run():
 	var m=current_scene
 	heading.start(self)
 	var real:Dictionary=m.save_manager.read()
+	var slot:="user://dismissal-order-"+str(Time.get_ticks_usec())+".json"
+	m.save_manager.path=slot
 	m.ui.home.start_button.pressed.emit()
 	m.ui.home.grade_buttons[0].pressed.emit()
 	await tick(.5)
@@ -36,8 +38,6 @@ func _run():
 	check(s.gate_open and not s.dismissal.cinematic,"gerbang terbuka dan kontrol kembali")
 	m._start_school(4)
 	await tick(.7)
-	var slot:="user://dismissal-order-"+str(Time.get_ticks_usec())+".json"
-	m.save_manager.path=slot
 	check(m._save_game(),"fixture sekolah tersimpan")
 	var old:Dictionary=m.save_manager.read()
 	for k in ["schedule_version","period","legacy_completed"]:old["school"].erase(k)

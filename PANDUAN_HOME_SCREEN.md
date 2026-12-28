@@ -4,7 +4,7 @@ Menu awal tidak lagi langsung menampilkan soal/pemilihan kelas. Home menampilkan
 
 - Lanjutkan: membaca save lokal jika valid, memperlihatkan kelas, skor, progres utama dan sampingan, XP, waktu save, serta indikator progres.
 - Jika semua misi utama dan sampingan selesai, kartu menampilkan SEMUA MISI SELESAI. Tidak ada reset save otomatis.
-- Mulai Petualangan: submenu kelas 4/5/6. Memulai sesi baru tidak menghapus save lama; slot berubah hanya jika menyimpan secara manual.
+- Mulai Petualangan: submenu kelas 4/5/6. Membuka menu atau memilih kelas tidak langsung menghapus save lama. Slot dapat diperbarui setelah peristiwa autosave saat bermain atau lewat simpan manual.
 - Pengaturan: slider musik/efek suara tersinkron dengan pause dan tetap memakai audio_settings.cfg terpisah.
 - Cara Bermain: daftar kontrol. Keluar: konfirmasi. Kembali/Esc menutup submenu.
 - UI memakai Control/CanvasLayer dengan gradien, tombol fokus/hover, tata letak dan elemen progres.

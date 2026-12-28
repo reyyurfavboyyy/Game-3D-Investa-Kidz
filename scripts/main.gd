@@ -49,6 +49,11 @@ const DAILY_ALLOWANCE:=10000
 const CANTEEN_PRICES:Dictionary={"roti":3000,"susu":4000,"air":2000,"pisang":2500}
 var pocket_money:=DAILY_ALLOWANCE
 var canteen_purchases:Dictionary={}
+# Permintaan otomatis digabung jika masih berada di percakapan atau transisi.
+var autosave_pending:=false
+var autosave_backgrounded:=false
+var close_requested:=false
+var leaving_game:=false
 
 func _read(path:String) -> Variant:
 	var f:=FileAccess.open(path,FileAccess.READ)
@@ -137,6 +142,83 @@ func _ready() -> void:
 	add_child(home_camera)
 	home_camera.setup(player)
 	ui.show_home(not save_manager.read().is_empty(),save_manager.summary())
+	# Pegang permintaan tutup jendela agar penyimpanan sempat selesai.
+	get_tree().auto_accept_quit=false
+
+func _notification(what:int) -> void:
+	if not is_node_ready() or not is_inside_tree():return
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			_request_window_close()
+		NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED:
+			# Desktop dapat mengirim fokus hilang dan pause untuk peristiwa yang sama.
+			if not autosave_backgrounded:
+				autosave_backgrounded=true
+				_request_autosave()
+		NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_RESUMED:
+			autosave_backgrounded=false
+			_flush_autosave()
+
+func _process(_delta:float) -> void:
+	if close_requested:_continue_window_close()
+	elif autosave_pending:_flush_autosave()
+
+func _has_game_session() -> bool:
+	# Menu awal (termasuk pilihan kelas/pengaturan) tidak boleh menimpa slot.
+	return not leaving_game and is_instance_valid(daily) and daily.active and is_instance_valid(quiz) and quiz.grade in [4,5,6] and is_instance_valid(ui) and is_instance_valid(ui.home) and not ui.home.visible
+
+func _can_save_game() -> bool:
+	if not _has_game_session() or not is_instance_valid(learning) or not is_instance_valid(wardrobe):return false
+	if active_npc!=null or closing or class_session or class_transition or daily.sleeping or learning.active or wardrobe.transitioning:return false
+	if daily.home_active and not is_instance_valid(daily.interior):return false
+	if school_active:
+		if not is_instance_valid(school) or not is_instance_valid(school.dismissal) or school.dismissal.cinematic:return false
+	if is_instance_valid(school) and is_instance_valid(school.canteen) and school.canteen.shop_active:return false
+	return true
+
+func _request_autosave() -> void:
+	if not _has_game_session():return
+	autosave_pending=true
+	_flush_autosave()
+
+func _flush_autosave() -> void:
+	if not autosave_pending or not _can_save_game():return
+	# Coba sekali ketika aman; kesalahan disk tidak membuka panel pada pemain.
+	# Peristiwa autosave berikutnya dapat mencoba kembali tanpa menulis tiap frame.
+	autosave_pending=false
+	if not _save_game():push_warning("Penyimpanan otomatis gagal: "+save_manager.last_error)
+
+func _request_window_close() -> void:
+	if close_requested:return
+	if not _has_game_session():
+		get_tree().quit()
+		return
+	close_requested=true
+	_request_autosave()
+	# Batas waktu nyata jika ada transisi yang tidak selesai. Jangan paksa snapshot
+	# keadaan yang tidak aman; file valid sebelumnya tetap dapat digunakan.
+	get_tree().create_timer(18.0,true,false,true).timeout.connect(_close_timeout,CONNECT_ONE_SHOT)
+	_continue_window_close()
+
+func _continue_window_close() -> void:
+	# Batalkan aktivitas yang belum diselesaikan, tetapi pertahankan progres
+	# yang sudah dinilai. Animasi/transisi yang sudah dimulai diberi waktu selesai.
+	if learning.active:learning.close_activity()
+	if is_instance_valid(school) and is_instance_valid(school.canteen) and school.canteen.shop_active:school.canteen.close_shop()
+	if daily.sleeping and ui.mode=="daily_report":daily.cancel_sleep_report()
+	if not class_transition and class_session and not learning.active:
+		if school.period_finished():_finish_class_period()
+		else:_leave_class_session()
+	elif active_npc!=null and not closing and not learning.active:_end_dialogue()
+	if not _can_save_game():return
+	_flush_autosave()
+	get_tree().quit()
+
+func _close_timeout() -> void:
+	if not close_requested:return
+	_flush_autosave()
+	if autosave_pending:push_warning("Penutupan saat transisi belum aman; memakai save terakhir.")
+	get_tree().quit()
 
 func _extend_school_boundary() -> void:
 	# Celah pada pagar utara menghubungkan jalan kota dan kampus pada koordinat dunia yang sama.
@@ -627,6 +709,7 @@ func _end_dialogue(finished:bool=false) -> void:
 		ui.close_modal()
 		if school.all_done() and not school.dismissal.started:school.dismissal.begin()
 		else:player.controls_enabled=true
+		_request_autosave()
 		return
 	if not main_finished_announced and (finished or quiz.collected>=quiz.total_quests):
 		main_finished_announced=true
@@ -634,6 +717,7 @@ func _end_dialogue(finished:bool=false) -> void:
 	else:
 		ui.close_modal()
 		player.controls_enabled=true
+	_request_autosave()
 
 func _continue_exploring() -> void:
 	ui.close_modal()
@@ -705,7 +789,7 @@ func _from_vec(data:Array) -> Vector3:
 	return Vector3(float(data[0]),float(data[1]),float(data[2]))
 
 func _save_game() -> bool:
-	if quiz.grade not in [4,5,6] or active_npc!=null or closing or class_session or class_transition or daily.sleeping or learning.active or wardrobe.transitioning or (is_instance_valid(school) and is_instance_valid(school.canteen) and school.canteen.shop_active):
+	if not _can_save_game():
 		save_manager.last_error="Simpan saat berada di luar percakapan."
 		return false
 	var position_to_save:Vector3=player.global_position if player.is_on_floor() else last_grounded_position
@@ -742,7 +826,9 @@ func _save_game() -> bool:
 	data["learning"]=learning_record.snapshot()
 	data["wardrobe"]=wardrobe.snapshot()
 	data["canteen"]={"day":daily.day,"balance":pocket_money,"purchases":canteen_purchases.duplicate(true)}
-	return save_manager.write(data)
+	var saved:bool=save_manager.write(data)
+	if saved:autosave_pending=false
+	return saved
 
 func _safe_spawn(saved:Vector3) -> Vector3:
 	# Jika NPC/mobil kebetulan ada di lokasi save, pilih titik kosong terdekat.
@@ -767,6 +853,7 @@ func _load_game() -> void:
 	if not quiz.start_game(int(data["grade"]),quest_npcs.size(),int(data.get("city_round",1))):
 		ui.show_error("Bank soal berubah atau save tidak sesuai dengan versi permainan.")
 		return
+	autosave_pending=false
 	player.controls_enabled=false
 	city_history=data.get("city_history",[]).duplicate(true)
 	quiz.completed_quests.clear()
@@ -856,6 +943,8 @@ func _load_game() -> void:
 	if school_active and school.all_done() and not school.dismissal.started:school.dismissal.begin()
 
 func _return_main_menu() -> void:
+	leaving_game=true
+	autosave_pending=false
 	get_tree().paused=false
 	get_tree().reload_current_scene()
 
@@ -969,6 +1058,7 @@ func _leave_class_session() -> void:
 	player.controls_enabled=true
 	school._refresh()
 	_refresh_hud()
+	_request_autosave()
 
 func _finish_class_after(delay:float) -> void:
 	var token:=class_token
@@ -1002,6 +1092,7 @@ func _finish_class_period() -> void:
 		school._refresh()
 		class_transition=false
 		school.dismissal.begin()
+	_request_autosave()
 
 ## Uang saku hanya untuk simulasi kantin. Terpisah dari XP/rapor akademik dan tidak wajib untuk menyelesaikan sekolah.
 func _rupiah(value:int) -> String:

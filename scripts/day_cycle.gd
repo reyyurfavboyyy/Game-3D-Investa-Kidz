@@ -393,13 +393,22 @@ func rest_choice(index:int) -> void:
 			show_rest()
 		else:_sleep(true)
 
+func cancel_sleep_report() -> void:
+	# Tutup aplikasi sebelum tombol "Tidur sampai pagi" ditekan:
+	# lepas penantian rapor tanpa mengubah hari atau memulai animasi tidur.
+	if not sleeping or main.ui.mode!="daily_report":return
+	sleeping=false
+	main.ui.close_modal()
+	main.player.controls_enabled=true
+	main.ui.report_confirmed.emit()
+
 func _sleep(show_report:bool=false) -> void:
 	if sleeping or not home_active or not is_instance_valid(interior):return
 	sleeping=true
 	main.player.controls_enabled=false
 	if show_report and before_sleep.is_valid():
 		await before_sleep.call()
-	if not is_instance_valid(main) or not is_instance_valid(interior):return
+	if not sleeping or not is_instance_valid(main) or not is_instance_valid(interior):return
 	var sequence:Node=SleepSequence.new()
 	sequence.name="SleepSequence"
 	add_child(sequence)
@@ -416,6 +425,8 @@ func _sleep(show_report:bool=false) -> void:
 	main.ui.close_modal()
 	main.player.controls_enabled=true
 	main._refresh_hud()
+	# Hari baru, riwayat nilai, baju dan posisi bangun sudah konsisten.
+	main._request_autosave()
 
 func snapshot(pos:Vector3) -> Dictionary:
 	var data:Dictionary={"day":day,"minute":minutes,"commute":commute,"location":"home" if home_active else ("school" if main.school_active else "city")}

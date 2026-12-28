@@ -14,6 +14,7 @@ func _run():
 	change_scene_to_file("res://scenes/main.tscn")
 	await tick(.8)
 	var m=current_scene
+	m.save_manager.path="user://city-life-test-"+str(Time.get_ticks_usec())+".json"
 	heading.start(self)
 	print("ISOLATED ",OS.get_user_data_dir())
 	m.ui.home.start_button.pressed.emit()

@@ -22,6 +22,7 @@ func _run():
 	change_scene_to_file("res://scenes/main.tscn")
 	await tick(.5)
 	var main=current_scene
+	main.save_manager.path="user://open-world-test-"+str(Time.get_ticks_usec())+".json"
 	var p=main.get_node("Player")
 	var map=main.get_node("MapManager")
 	var world=main.get_node("WorldExpansion")

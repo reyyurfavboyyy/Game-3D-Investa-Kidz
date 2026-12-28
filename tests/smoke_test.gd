@@ -42,6 +42,7 @@ func _run():
 	change_scene_to_file("res://scenes/main.tscn")
 	await wait(.7)
 	var main=current_scene
+	main.save_manager.path="user://smoke-test-"+str(Time.get_ticks_usec())+".json"
 	var ui=main.ui
 	var quiz=main.quiz
 	var p=main.player
