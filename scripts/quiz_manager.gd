@@ -82,6 +82,14 @@ func question_for_quest(index:int) -> Dictionary:
 	var pool:Array=round_pool(grade,round_number)
 	if index>=pool.size():return {}
 	current_question=pool[index].duplicate(true)
+	# Acak indeks, bukan isi bank. Kunci mengikuti pilihan asli yang dipindah.
+	var order:Array[int]=[0,1,2,3]
+	order.shuffle()
+	var options:Array=[]
+	var correct_index:int=int(current_question["answer"])
+	for i in order:options.append(current_question["options"][i])
+	current_question["options"]=options
+	current_question["answer"]=order.find(correct_index)
 	active_index=index
 	answered=false
 	return current_question
