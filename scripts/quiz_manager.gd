@@ -1,5 +1,6 @@
 extends Node
 ## Quest kota: kuis tetap per hari dan dua praktik. Membatalkan dialog tidak menghabiskan tantangan.
+const MATH_SLOTS:=[0,3,4,7,10]
 var bank:Dictionary={}
 var grade:int=0
 var round_number:=1
@@ -23,13 +24,36 @@ func _ready() -> void:
 		if parsed2 is Dictionary:daily_bank=parsed2
 	if bank.is_empty():push_error("Bank soal tidak ditemukan atau tidak valid.")
 
+func _shuffle_math_order(order:Array[int],rng:RandomNumberGenerator) -> void:
+	# Fisher-Yates lokal agar pool tidak bergantung pada pengacakan global antarmuka.
+	for j in range(order.size()-1,0,-1):
+		var other:=rng.randi_range(0,j)
+		var item:=order[j]
+		order[j]=order[other]
+		order[other]=item
+
 func round_pool(selected_grade:int,selected_round:int) -> Array:
 	var module:=posmod(selected_round-1,4)+1
 	var original:Array=bank.get(str(selected_grade),[]) if module==1 else daily_bank.get(str(module),{}).get(str(selected_grade),[])
 	if selected_round<=4:return original
 	var pool:Array=original.duplicate(true)
+	# Untuk setiap kelas dan blok empat ronde, setiap slot menerima seluruh
+	# peringkat angka benar tepat sekali. Permutasi baru per blok tetap acak
+	# dan stabil saat pool dipanggil ulang untuk hari yang sama.
+	var block:=floori(float(selected_round-5)/4.0)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=("math_rank:%d:%d"%[selected_grade,block]).hash()
+	var rank_order:Array[int]=[0,1,2,3]
+	var day_order:Array[int]=[0,1,2,3]
+	_shuffle_math_order(rank_order,rng)
+	_shuffle_math_order(day_order,rng)
+	var day_shift:int=day_order[posmod(selected_round-5,4)]
+	# Empat kuis biasa meliputi semua peringkat setiap ronde; slot praktik
+	# pasar mempunyai satu peringkat tambahan yang juga seimbang antar ronde.
+	var extra_slot:=rng.randi_range(0,3)
 	# Rotasi IPA dan pengetahuan umum, dengan angka matematika yang terus berganti.
-	for i in [0,3,4,7,10]:
+	for slot in range(MATH_SLOTS.size()):
+		var i:int=MATH_SLOTS[slot]
 		if i>=pool.size():continue
 		var a:int=7+selected_round+int(i)*2
 		var b:=3+posmod(selected_round+i,9)
@@ -42,11 +66,9 @@ func round_pool(selected_grade:int,selected_round:int) -> Array:
 			question="Jarak %d km ditempuh dalam %d jam. Berapa kecepatan rata-rata (km/jam)?"%[a*b,b]
 			value=a
 			explanation="%d ÷ %d = %d."%[a*b,b,a]
-		# Peringkat nilai benar bervariasi (terkecil sampai terbesar).
-		# Seed per soal menjaga opsi tetap stabil untuk ronde/kelas yang sama.
-		var rng:=RandomNumberGenerator.new()
-		rng.seed=("%d:%d:%d"%[selected_grade,selected_round,i]).hash()
-		var rank:=rng.randi_range(0,3)
+		# Rank menghitung jumlah distraktor di bawah nilai jawaban benar.
+		var rank_offset:=slot if slot<4 else extra_slot
+		var rank:int=rank_order[posmod(day_shift+rank_offset,4)]
 		var options:Array[String]=[]
 		for offset in range(1,rank+1):options.append(str(value-offset*2))
 		for offset in range(1,4-rank):options.append(str(value+offset*2))
