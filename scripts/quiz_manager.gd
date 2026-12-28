@@ -42,7 +42,14 @@ func round_pool(selected_grade:int,selected_round:int) -> Array:
 			question="Jarak %d km ditempuh dalam %d jam. Berapa kecepatan rata-rata (km/jam)?"%[a*b,b]
 			value=a
 			explanation="%d ÷ %d = %d."%[a*b,b,a]
-		var options:Array[String]=[str(value+2),str(value+4),str(value-2)]
+		# Peringkat nilai benar bervariasi (terkecil sampai terbesar).
+		# Seed per soal menjaga opsi tetap stabil untuk ronde/kelas yang sama.
+		var rng:=RandomNumberGenerator.new()
+		rng.seed=("%d:%d:%d"%[selected_grade,selected_round,i]).hash()
+		var rank:=rng.randi_range(0,3)
+		var options:Array[String]=[]
+		for offset in range(1,rank+1):options.append(str(value-offset*2))
+		for offset in range(1,4-rank):options.append(str(value+offset*2))
 		var answer:=posmod(selected_round+i,4)
 		options.insert(answer,str(value))
 		pool[i]={"id":"city_%d_%d_math_%d"%[selected_round,selected_grade,i],"category":"Matematika","question":question,"options":options,"answer":answer,"explanation":explanation}
