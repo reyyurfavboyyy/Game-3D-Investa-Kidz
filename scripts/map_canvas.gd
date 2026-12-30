@@ -36,8 +36,17 @@ func _point(p:Vector2,r:float,color:Color) -> void:
 func _draw() -> void:
 	if not is_instance_valid(manager) or not is_instance_valid(manager.player):
 		return
-	draw_rect(Rect2(Vector2.ZERO,size),Color(.08,.14,.19,.98))
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#334b36"))
+	# Latar visual saja: batas klik, waypoint dan geometri jalan aktif tetap sama.
+	var border:Node=manager.world.get_node_or_null("WorldBackdrop")
+	if is_instance_valid(border):
+		var river:=PackedVector2Array()
+		for point in border.river_outline:river.append(_to_map(point))
+		if river.size()>2:draw_colored_polygon(river,Color("#437e92"))
 	_box_on_map(Rect2(-126,-126,252,252),Color(.24,.39,.27))
+	if is_instance_valid(border):
+		_box_on_map(border.EXIT_ROAD,Color(.39,.44,.48))
+		_box_on_map(Rect2(125.25,-4.2,.5,8.4),Color("#ce8072"))
 	_box_on_map(Rect2(-24,-173,48,48),Color("#68885e"))
 	_box_on_map(Rect2(-17.8,-168,35.6,15),Color("#e3b991"))
 	var sp:=_to_map(Vector2(0,-141))

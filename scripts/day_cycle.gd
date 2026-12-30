@@ -257,7 +257,8 @@ func _lighting() -> void:
 	env.adjustment_brightness=lerpf(.99,1.07,night)
 	env.adjustment_contrast=lerpf(1.04,.99,night)
 	env.fog_light_color=horizon
-	env.fog_density=lerpf(.0014,.0020,night)
+	# Depth fog mulai jauh dari kamera; warna mengikuti langit tanpa menggelapkan sekitar pemain.
+	env.fog_density=lerpf(.34,.46,night)
 	sky.set_shader_parameter("zenith",zen)
 	sky.set_shader_parameter("horizon",horizon)
 	sky.set_shader_parameter("cloud_tint",cloud)

@@ -6,6 +6,7 @@ const CAR = preload("res://scenes/car.tscn")
 const AssetKit = preload("res://scripts/asset_kit.gd")
 const LayoutGuard = preload("res://scripts/layout_guard.gd")
 const RoadNetwork = preload("res://scripts/road_network.gd")
+const WorldBackdrop = preload("res://scripts/world_backdrop.gd")
 const DISTRICTS = [
 	{"name":"Bukit Hijau","center":Vector2(-84,-84),"type":"park","color":Color(0.40,0.66,0.40)},
 	{"name":"Kampus Ilmu","center":Vector2(0,-84),"type":"campus","color":Color(0.34,0.65,0.80)},
@@ -61,6 +62,11 @@ func _ready() -> void:
 	for district in DISTRICTS:
 		if district["type"] != "center":
 			_make_district(district)
+	# Generator visual terpisah, setelah semua distrik asli selesai dibuat.
+	var backdrop:=WorldBackdrop.new()
+	backdrop.name="WorldBackdrop"
+	add_child(backdrop)
+	backdrop.build(self)
 
 func district_at(pos: Vector3) -> String:
 	if pos.z< -125 and absf(pos.x)<25:return "SD Investa"
@@ -89,6 +95,8 @@ func _box(parent:Node3D, label:String, p:Vector3, dimensions:Vector3, color:Colo
 	else:
 		holder = Node3D.new()
 	holder.name = label
+	# Nama otomatis Godot dapat berubah untuk node duplikat; tag collider pagar tanpa mengubah fisikanya.
+	if label in ["PagarUtaraSelatan","PagarTimurBarat","TiangBatas"]:holder.set_meta("legacy_boundary_fence",true)
 	parent.add_child(holder)
 	holder.position = p
 	var key := str(dimensions) + str(color)

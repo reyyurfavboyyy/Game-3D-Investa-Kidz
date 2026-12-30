@@ -45,7 +45,11 @@ func configure(main:Node3D) -> void:
 	env.ambient_light_color=Color(.89,.90,.96)
 	env.ambient_light_energy=.44
 	env.fog_enabled=true
-	env.fog_density=.0014
+	env.fog_mode=Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin=105.0
+	env.fog_depth_end=355.0
+	env.fog_depth_curve=1.25
+	env.fog_density=.34
 	env.fog_light_color=Color(.68,.79,.88)
 	env.fog_sky_affect=.0
 	env.adjustment_enabled=true
