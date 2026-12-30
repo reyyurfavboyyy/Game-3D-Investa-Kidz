@@ -351,10 +351,10 @@ func show_page(next:String,animate:bool=true) -> void:
 	match page:
 		"home":
 			section_title.text="INVESTA KIDZ"
-			section_subtitle.text="Mulai dari sekolah. Bantu teman,\nlalu jelajahi Kota Ilmu."
+			section_subtitle.text="Siap jadi penjelajah Kota Ilmu?\nBelajar, bantu teman, dan temukan misi seru!"
 		"grade":
 			section_title.text="PILIH LEVEL"
-			section_subtitle.text="Pilih tantangan belajarmu. Save lama tetap ada sampai permainan baru disimpan." if has_save else "Easy untuk belajar dasar, Normal menengah, Hard untuk tantangan lebih sulit."
+			section_subtitle.text="Pilih tantangan belajarmu. Save lama tetap ada sampai permainan baru disimpan." if has_save else "Pilih level petualanganmu."
 		"settings":
 			section_title.text="PENGATURAN AUDIO"
 			section_subtitle.text="Atur musik dan efek suara sesuai kenyamananmu."

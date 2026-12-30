@@ -4,7 +4,7 @@ extends RefCounted
 const IDS:=[4,5,6]
 const KEYS:=["easy","normal","hard"]
 const LABELS:=["Easy","Normal","Hard"]
-const BUTTON_LABELS:=["EASY   /   DASAR + PETUNJUK","NORMAL   /   LATIHAN MENENGAH","HARD   /   TANTANGAN LANJUT"]
+const BUTTON_LABELS:=["EASY","NORMAL","HARD"]
 
 static func key(material_id:int) -> String:
 	var i:=IDS.find(material_id)

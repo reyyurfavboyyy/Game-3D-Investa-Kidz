@@ -28,5 +28,7 @@ func _run():
 	check(home.wordmark.text=="Petualangan Kota Ilmu","judul sesuai permintaan")
 	home.show_page("home",false)
 	check(home.section_title.text=="INVESTA KIDZ","subjudul merek")
+	check(home.section_subtitle.text.begins_with("Siap jadi penjelajah Kota Ilmu?"),"ajakan petualangan")
+	check(home.grade_buttons[0].text=="EASY" and home.grade_buttons[1].text=="NORMAL" and home.grade_buttons[2].text=="HARD","nama level ringkas")
 	print("HASIL LAYOUT: ",failures," kegagalan")
 	quit(failures)
