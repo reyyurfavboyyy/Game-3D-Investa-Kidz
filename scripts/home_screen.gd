@@ -34,7 +34,9 @@ var deck:VBoxContainer
 var section_title:Label
 var section_subtitle:Label
 var wordmark:Label
-var version_text:Label
+var footer:Label
+var kicker:Label
+var location_badge:PanelContainer
 var animation:Tween
 var bold_font:FontVariation
 const INK:=Color("#102332")
@@ -66,10 +68,10 @@ func _ready() -> void:
 	mat.shader=shader
 	shade.material=mat
 	# Bingkai editorial bagian atas dan bawah.
-	var kicker:=_label("I  N  V  E  S  T  A     /     E D U K A S I   3 D",13,MINT,true)
+	kicker=_label("I N V E S T A   /   E D U K A S I   3 D",13,MINT,true)
 	kicker.position=Vector2(54,28)
 	add_child(kicker)
-	var location_badge:=PanelContainer.new()
+	location_badge=PanelContainer.new()
 	location_badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	location_badge.add_theme_stylebox_override("panel",_box(Color(.035,.10,.14,.85),Color(.53,.87,.74,.50),10,1,13))
 	add_child(location_badge)
@@ -81,21 +83,13 @@ func _ready() -> void:
 	var top_right:=_label("KOTA ILMU   •   LIVE",14,PAPER,true)
 	top_right.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	location_badge.add_child(top_right)
-	var footer:=_label("GAME EDUKASI 3D   /   ANAK SD",13,MUTED,true)
+	footer=_label("Game Edukasi • Investa Kidz",13,MUTED,true)
 	add_child(footer)
 	footer.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	footer.offset_left=54
 	footer.offset_top=-38
 	footer.offset_right=420
 	footer.offset_bottom=-12
-	version_text=_label("v24   •   GAME INVESTA",13,PAPER,true)
-	version_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	add_child(version_text)
-	version_text.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	version_text.offset_left=-270
-	version_text.offset_right=-44
-	version_text.offset_top=-38
-	version_text.offset_bottom=-12
 	deck=VBoxContainer.new()
 	deck.add_theme_constant_override("separation",9)
 	add_child(deck)
@@ -108,9 +102,9 @@ func _ready() -> void:
 	accent.custom_minimum_size=Vector2(48,4)
 	accent.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	deck.add_child(accent)
-	wordmark=_label("GAME INVESTA",55,PAPER,true)
+	wordmark=_label("Petualangan Kota Ilmu",46,PAPER,true)
 	deck.add_child(wordmark)
-	section_title=_label("PETUALANGAN ILMU",20,GOLD,true)
+	section_title=_label("INVESTA KIDZ",20,GOLD,true)
 	deck.add_child(section_title)
 	section_subtitle=_label("",17,PAPER,false)
 	section_subtitle.custom_minimum_size.x=435
@@ -180,18 +174,19 @@ func _ready() -> void:
 	saved_card.add_theme_stylebox_override("panel",_box(Color(.035,.10,.14,.87),Color(.53,.87,.74,.48),14,1,15))
 	add_child(saved_card)
 	saved_card.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	saved_card.offset_left=-267
+	saved_card.offset_left=-314
 	saved_card.offset_right=-44
-	saved_card.offset_top=-194
-	saved_card.offset_bottom=-52
+	saved_card.offset_top=-210
+	saved_card.offset_bottom=-24
+	saved_card.grow_vertical=Control.GROW_DIRECTION_BEGIN
 	var save_col:=VBoxContainer.new()
 	save_col.add_theme_constant_override("separation",5)
 	saved_card.add_child(save_col)
 	save_heading=_label("PROGRES PETUALANGAN",13,MINT,true)
 	save_col.add_child(save_heading)
-	saved_text=_label("",16,PAPER,false)
+	saved_text=_label("",15,PAPER,false)
 	saved_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	saved_text.custom_minimum_size.x=190
+	saved_text.custom_minimum_size.x=210
 	save_col.add_child(saved_text)
 	progress=ProgressBar.new()
 	progress.max_value=12
@@ -201,7 +196,30 @@ func _ready() -> void:
 	progress.add_theme_stylebox_override("background",_box(Color(.10,.22,.26),Color.TRANSPARENT,4,0,0))
 	progress.add_theme_stylebox_override("fill",_box(MINT,Color.TRANSPARENT,4,0,0))
 	save_col.add_child(progress)
+	resized.connect(_layout_menu)
+	_layout_menu()
 	show_page("home",false)
+
+## Lebar judul dan tombol tetap selaras ketika ukuran jendela berubah.
+func _layout_menu() -> void:
+	if not is_instance_valid(deck):return
+	var margin:=clampf(size.x*.047,28.0,54.0)
+	var width:=clampf(size.x*.46,360.0,530.0)
+	var title_size:=46
+	while title_size>20 and bold_font.get_string_size(wordmark.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>width:
+		title_size-=1
+	wordmark.add_theme_font_size_override("font_size",title_size)
+	deck.position=Vector2(margin,65)
+	deck.custom_minimum_size.x=width
+	section_subtitle.custom_minimum_size.x=width
+	deck.size.x=width
+	deck.call_deferred("reset_size")
+	kicker.position.x=margin
+	footer.offset_left=margin
+	location_badge.offset_right=-margin
+	location_badge.offset_left=-margin-171
+	saved_card.offset_right=-margin
+	saved_card.offset_left=-margin-270
 
 func _label(t:String,sz:int,c:Color,strong:bool=false) -> Label:
 	var label:=Label.new()
@@ -291,7 +309,10 @@ func update_save(available:bool,summary:String) -> void:
 	home_page.move_child(continue_button if available else start_button,0)
 	_style_button(start_button,not available)
 	_style_button(continue_button,available)
-	saved_text.text=summary.replace(" | Utama ","\nUtama ").replace(" | XP ","\nXP ").replace(" | ","  •  ").replace("Save terakhir: ","").replace("Cadangan save: ","CADANGAN  •  ") if available else "Belum ada save.\nMulai petualangan pertamamu!"
+	# Pisahkan waktu, level, misi, XP dan tanggal agar tidak terpotong.
+	var formatted:=summary.replace("Save terakhir | ","Save terakhir • ").replace("Cadangan save | ","Cadangan • ")
+	formatted=formatted.replace(": Level ","\nLevel ").replace(" | Utama ","\nUtama ").replace(" | Sekolah ","\nSekolah ").replace(" | XP ","\nXP ").replace(" | ","  •  ")
+	saved_text.text=formatted if available else "Belum ada save.\nMulai petualangan pertamamu!"
 	saved_card.show()
 	var complete_all:bool=available and "Utama 12/12" in summary and "Side 8/8" in summary
 	var complete_main:bool=available and "Utama 12/12" in summary
@@ -329,7 +350,7 @@ func show_page(next:String,animate:bool=true) -> void:
 	error_label.hide()
 	match page:
 		"home":
-			section_title.text="PETUALANGAN ILMU"
+			section_title.text="INVESTA KIDZ"
 			section_subtitle.text="Mulai dari sekolah. Bantu teman,\nlalu jelajahi Kota Ilmu."
 		"grade":
 			section_title.text="PILIH LEVEL"
@@ -342,13 +363,14 @@ func show_page(next:String,animate:bool=true) -> void:
 			section_subtitle.text="Kenali kontrol sebelum menjelajahi kota."
 		"exit":
 			section_title.text="SAMPAI JUMPA!"
-			section_subtitle.text="Keluar dari Game Investa? Save yang tersimpan tidak dihapus."
+			section_subtitle.text="Keluar dari Investa Kidz? Save yang tersimpan tidak dihapus."
 	if animation and animation.is_running():animation.kill()
 	deck.modulate.a=1.0
 	if animate:
 		deck.modulate.a=.3
 		animation=create_tween()
 		animation.tween_property(deck,"modulate:a",1.0,.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	deck.call_deferred("reset_size")
 	page_changed.emit(page)
 
 func _unhandled_key_input(event:InputEvent) -> void:
