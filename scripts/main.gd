@@ -245,27 +245,24 @@ func _refresh_hud() -> void:
 		learning_record.school_total=school.task_total()
 		learning_record.school_side_done=school.side_done()
 		ui.update_school_hud(quiz.grade,school.tasks_done(),school.objective(),school.period_name(),school.side_done(),school.task_total())
-		if school.period=="recess":ui.hud_label.text+="\nUang saku: "+_rupiah(pocket_money)
+		if school.period=="recess":ui.hud_label.text+=" • Uang saku "+_rupiah(pocket_money)
 		return
-	ui.update_hud(quiz.grade,quiz.score,quiz.collected,quest_npcs.size(),side_manager.completed,side_npcs.size(),side_manager.xp)
 	var past:int=0
 	for entry in city_history:past+=int(entry.get("score",0))
-	if not city_history.is_empty():ui.hud_label.text+="\nTotal nilai kota: %d"%(past+quiz.score)
+	ui.update_hud(quiz.grade,quiz.score,quiz.collected,quest_npcs.size(),side_manager.completed,side_npcs.size(),side_manager.xp,past+quiz.score)
 	var obj:Dictionary=side_manager.objective(side_manager.selected)
 	ui.set_side_tracker(str(obj.get("label","")))
 	if is_instance_valid(daily) and daily.commute and not daily.home_active:
-		ui.side_tracker.text="Berangkat ke SD Investa. Tekan G untuk arah sekolah."
+		ui.side_tracker.text="Berangkat ke sekolah • Ikuti arah tujuan"
 		ui.side_tracker.show()
 	if is_instance_valid(daily) and daily.quests_closed() and not daily.home_active:
-		ui.help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: masuk rumah  |  H: rumah  |  M: peta\nJ: jurnal  |  Esc: pause"
-		ui.side_tracker.text="Pukul 21.00: Warga pulang. Ikuti arah ke rumah dan istirahat."
+		ui.side_tracker.text="Misi tutup • Pulang ke rumah untuk istirahat"
 		ui.side_tracker.show()
 	if is_instance_valid(wardrobe) and wardrobe.change_pending and not daily.home_active:
-		ui.side_tracker.text="Pulang dulu. Simpan tas dan ganti baju di rumah sebelum eksplorasi."
+		ui.side_tracker.text="Misi tutup • Pulang dan ganti baju" if daily.quests_closed() else "Pulang • Simpan tas dan ganti baju"
 		ui.side_tracker.show()
 	if is_instance_valid(daily) and daily.home_active:
-		ui.help_label.text="WASD/Panah: jalan  |  Klik kanan: kamera\nF: lemari / istirahat / keluar  |  J: rapor"
-		ui.side_tracker.text="Pagi! Pakai seragam dan bawa tas; keluar rumah untuk berangkat." if daily.commute else ("Simpan tas dan ganti baju di lemari (F)." if wardrobe.change_pending else "Baju santai siap! Jelajahi kota atau istirahat.")
+		ui.side_tracker.text="Rumah • Pakai seragam dan bawa tas" if daily.commute else ("Rumah • Simpan tas dan ganti baju" if wardrobe.change_pending else ("Misi tutup • Istirahat di rumah" if daily.quests_closed() else "Rumah • Jelajahi kota atau istirahat"))
 		ui.side_tracker.show()
 
 func _on_side_changed(id:int) -> void:

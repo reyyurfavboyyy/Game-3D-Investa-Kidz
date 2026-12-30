@@ -49,15 +49,17 @@ func _ready() -> void:
 	mini.offset_bottom=238
 	location_label = Label.new()
 	location_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	location_label.add_theme_font_size_override("font_size",17)
+	location_label.add_theme_font_size_override("font_size",16)
+	location_label.add_theme_constant_override("line_spacing",4)
+	location_label.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	location_label.add_theme_color_override("font_outline_color",Color(.04,.12,.16))
-	location_label.add_theme_constant_override("outline_size",8)
+	location_label.add_theme_constant_override("outline_size",6)
 	location_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	root.add_child(location_label)
 	location_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	location_label.offset_left=-370
 	location_label.offset_right=-18
-	location_label.offset_top=243
+	location_label.offset_top=246
 	location_label.offset_bottom=320
 	screen=ColorRect.new()
 	screen.color=Color(.025,.055,.09,.95)
@@ -121,10 +123,10 @@ func _process(_delta:float) -> void:
 	mini.visible=show_mini
 	location_label.visible=show_mini
 	if show_mini:
-		var text: String=world.district_at(player.global_position)+("\n[M] Peta  [H] Rumah" if main.daily.return_home_required() else "\n[M] Peta  [H] Rumah  [G] Sekolah")
+		var text: String=world.district_at(player.global_position)+("\n[M] Peta  •  [H] Rumah" if main.daily.return_home_required() else "\n[M] Peta  •  [H] Rumah  •  [G] Sekolah")
 		if waypoint_active:
 			var d:float=Vector2(waypoint.x-player.global_position.x,waypoint.z-player.global_position.z).length()
-			text+=("\nPulang: %d m" if main.daily.return_home_required() else "\nTujuan: %d m")%roundi(d)
+			text+=("\nPulang • %d m" if main.daily.return_home_required() else "\nTujuan • %d m")%roundi(d)
 			if main.daily.commute:marker.visible=d>=12.0
 			elif main.daily.return_home_required():marker.visible=d>=2.0
 			if d<3.0 and tracked_side<0 and not main.daily.commute and not main.daily.return_home_required(): _clear_waypoint()

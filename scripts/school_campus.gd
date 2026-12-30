@@ -696,13 +696,13 @@ func can_exit(p:Vector3) -> bool:
 	return all_done() and gate_open and q.z>21.5 and absf(q.x)<3.0
 
 func objective() -> String:
-	if all_done():return "Waktunya pulang! Ikuti teman keluar gerbang." if gate_open else "Semua pelajaran selesai! Bel pulang berbunyi."
+	if all_done():return "Pulang sekolah • Ikuti teman ke gerbang" if gate_open else "Pelajaran selesai • Bel pulang"
 	if period=="recess":
-		if book_state==1:return "Istirahat: ambil %s dari %s. Atau kembali ke bangku."%[book_title,helper_name]
-		if book_state==2:return "Istirahat: serahkan %s kepada %s. Atau kembali ke bangku."%[book_title,friend_name]
-		if clean_state==1:return "Istirahat: kumpulkan %s %d/3 atau lanjut belajar."%[item_name,collected_litter.size()]
-		return "Istirahat: jajan di kantin, bantu teman, atau F di bangku untuk belajar lagi."
-	return "Ke bangkumu di kelas. Tekan F untuk duduk dan belajar."
+		if book_state==1:return "Istirahat • Ambil %s dari %s atau kembali ke bangku"%[book_title,helper_name]
+		if book_state==2:return "Istirahat • Serahkan %s ke %s atau kembali ke bangku"%[book_title,friend_name]
+		if clean_state==1:return "Istirahat • Kumpulkan %s %d/3 atau lanjut belajar"%[item_name,collected_litter.size()]
+		return "Istirahat • Jajan, bantu teman, atau kembali ke bangku"
+	return "Belajar • Duduk di bangkumu"
 
 func journal() -> String:
 	return "%s\nPelajaran: %d/%d\nBantuan teman (opsional): %d/2\n%s: %s\n%s: %s (%d/3)\n\n%s"%[period_name(),tasks_done(),task_total(),side_done(),errand_name,["Belum diterima","Cari "+helper_name,"Kembali ke "+friend_name,"Selesai"][book_state],collect_name,["Belum diterima","Sedang berlangsung","Selesai"][clean_state],collected_litter.size(),objective()]

@@ -32,7 +32,7 @@ func sync_props() -> void:
 func sync_gate() -> void:
 	if not is_instance_valid(main.daily):return
 	main.side_manager.suspended=change_pending or main.daily.quests_closed()
-	main.side_manager.suspend_reason="Pulang dan ganti baju di lemari sebelum menjelajah kota." if change_pending else "Misi kota ditutup pukul 21.00. Progres tersimpan; lanjutkan besok."
+	main.side_manager.suspend_reason="Pulang • Simpan tas dan ganti baju sebelum menjelajah." if change_pending else "Misi tutup • Progres tersimpan, lanjutkan besok."
 	for npc in main.citizens:npc.set_quest_accessible(not change_pending)
 	if change_pending:
 		main.nearest=null
@@ -91,7 +91,7 @@ func before_exit_home() -> bool:
 	return true
 
 func remind() -> void:
-	main.ui.side_tracker.text="Simpan tas dan ganti baju di lemari dulu (F)."
+	main.ui.side_tracker.text="Rumah • Simpan tas dan ganti baju di lemari"
 	main.ui.side_tracker.show()
 
 func show_menu() -> void:

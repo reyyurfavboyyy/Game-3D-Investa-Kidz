@@ -13,7 +13,7 @@ var selected:int=-1
 var xp:int=0
 var completed:int=0
 var suspended:=false
-var suspend_reason:="Misi kota ditutup pukul 21.00. Progres tersimpan; lanjutkan besok."
+var suspend_reason:="Misi tutup • Progres tersimpan, lanjutkan besok."
 
 func configure(npcs:Array[Node],main_npcs:Array[Node],data:Array) -> void:
 	givers=npcs

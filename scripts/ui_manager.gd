@@ -60,23 +60,32 @@ func _ready() -> void:
 	root.add_child(hud)
 	var info:=VBoxContainer.new()
 	hud.add_child(info)
-	hud_label=_label(21)
-	info.add_child(hud_label)
-	day_label=_label(15)
+	info.add_theme_constant_override("separation",4)
+	day_label=_label(17)
 	day_label.modulate=Color("#ffe09a")
 	day_label.hide()
 	info.add_child(day_label)
+	hud_label=_label(17)
+	info.add_child(hud_label)
 	side_tracker=_label(15)
 	side_tracker.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	side_tracker.custom_minimum_size.x=310
 	side_tracker.modulate=Color(.35,.90,1)
 	info.add_child(side_tracker)
 	side_tracker.hide()
-	var help:=_label(15)
-	help_label=help
-	help.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  H: rumah  |  G: sekolah  |  M: peta\nJ: jurnal  |  Esc: pause"
-	help.modulate=Color(.78,.86,.88)
-	info.add_child(help)
+	# Petunjuk umum rendah di kiri; aksi F tetap memakai prompt kontekstual.
+	help_label=_label(14)
+	help_label.text="WASD/Panah Jalan • Shift Lari • J Jurnal • ESC Pause"
+	help_label.modulate=Color(.93,.96,.98)
+	help_label.add_theme_color_override("font_outline_color",Color(.04,.08,.12,.90))
+	help_label.add_theme_constant_override("outline_size",4)
+	root.add_child(help_label)
+	help_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	help_label.offset_left=18
+	help_label.offset_right=610
+	help_label.offset_top=-36
+	help_label.offset_bottom=-12
+	help_label.hide()
 	prompt=_label(20,true)
 	root.add_child(prompt)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -374,6 +383,7 @@ func show_school_journal(message:String,done:int,is_map:bool,total:int=8) -> voi
 func set_day_status(status:String) -> void:
 	day_label.text=status
 	day_label.visible=not status.is_empty()
+	hud.call_deferred("reset_size")
 
 func show_day_rest(day:int,clock:String,can_sleep:bool) -> void:
 	var msg:="Sudah sore. Tidur untuk memulai Hari %d. Nilai hari ini dicatat. Besok ada kuis baru; XP dan misi sampingan tetap tersimpan."%(day+1) if can_sleep else "Masih siang. Beristirahat sampai pukul 17:30, atau kembali menjelajahi kota."
@@ -393,10 +403,11 @@ func show_city_intro(day:int=1) -> void:
 
 func update_school_hud(grade:int,done:int,objective:String,period:String="PELAJARAN PAGI",side_done:int=0,total:int=8) -> void:
 	material_id=grade
-	hud_label.text="SD INVESTA | %s\nLevel %s | Pelajaran: %d / %d\nBantuan teman: %d / 2"%[period,Difficulty.label(grade),done,total,side_done]
+	hud_label.text="SD Investa • %s • %s\nPelajaran %d/%d • Bantuan teman %d/2"%[Difficulty.label(grade),period.capitalize(),done,total,side_done]
+	side_tracker.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	side_tracker.text=objective
 	side_tracker.show()
-	help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: duduk / ngobrol / ambil  |  M: denah\nJ: tugas  |  Esc: pause"
+	hud.call_deferred("reset_size")
 
 func show_question(question:Dictionary,npc:String) -> void:
 	_modal("quiz",npc,"LEVEL "+Difficulty.label(material_id).to_upper()+" | "+str(question.get("category","")).to_upper(),str(question["question"]),true)
@@ -456,14 +467,23 @@ func close_modal() -> void:
 	hud.show()
 	prompt.show()
 
-func update_hud(grade:int,score:int,collected:int,total:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
+func update_hud(grade:int,score:int,collected:int,total:int,side_done:int=0,side_total:int=8,xp:int=0,city_total:int=-1) -> void:
 	material_id=grade
-	help_label.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  H: rumah  |  M: peta\nJ: jurnal  |  Esc: pause"
-	hud_label.text="Level %s  |  Skor: %d\nUtama: %d / %d   Side: %d / %d\nXP: %d"%[Difficulty.label(grade),score,collected,total,side_done,side_total,xp]
+	var city_value:=city_total if city_total>=0 else score
+	side_tracker.autowrap_mode=TextServer.AUTOWRAP_OFF
+	hud_label.text="%s • Skor %d • %d XP • Nilai Kota %d\nUtama %d/%d • Side %d/%d"%[Difficulty.label(grade),score,xp,city_value,collected,total,side_done,side_total]
+	hud.call_deferred("reset_size")
 
 func set_side_tracker(target:String) -> void:
-	side_tracker.text="Side quest → "+target
-	side_tracker.visible=target!=""
+	side_tracker.text="Misi aktif • "+target if not target.is_empty() else "Jelajahi kota"
+	side_tracker.show()
+	hud.call_deferred("reset_size")
+
+func _process(_delta:float) -> void:
+	if not is_instance_valid(help_label):return
+	var game:=get_parent()
+	var map_is_open:bool=game!=null and "map" in game and is_instance_valid(game.map) and game.map.map_open
+	help_label.visible=hud.is_visible_in_tree() and not modal_active and not map_is_open
 
 func set_interact_hint(npc:String) -> void:
 	prompt.text="F  |  Bicara dengan "+npc if npc!="" else ""

@@ -64,7 +64,7 @@ func _run() -> void:
 			return
 		var s=m.school
 		check(m.quiz.grade==id and s.grade==id and m.player.controls_enabled and not home.visible,label+": tombol memilih kelompok materi")
-		check(ui.hud_label.text.contains("Level "+label) and not ui.hud_label.text.contains("Kelas "),label+": HUD sekolah")
+		check(ui.hud_label.text.begins_with("SD Investa • "+label+" • ") and not ui.hud_label.text.contains("Kelas "),label+": HUD sekolah")
 		var q:Dictionary=s.bank[str(id)][0]
 		school_questions[q["question"]]=true
 		var pool:Array=m.quiz.round_pool(id,1)
@@ -143,7 +143,7 @@ func _run() -> void:
 		home.continue_button.pressed.emit()
 		await tick(.55)
 		s=m.school
-		check(m.quiz.grade==id and s.correct.size()==1 and ui.hud_label.text.contains("Level "+label),label+": lanjutkan save lama memulihkan level dan progres")
+		check(m.quiz.grade==id and s.correct.size()==1 and ui.hud_label.text.begins_with("SD Investa • "+label+" • "),label+": lanjutkan save lama memulihkan level dan progres")
 		check(m._save_game() and m.save_manager.read().get("difficulty","")==Difficulty.key(id),label+": save berikutnya menyimpan kunci difficulty")
 		# Kuis kota tetap mengambil bank yang sesuai dan mengacak opsi beserta kunci.
 		m._start_city()

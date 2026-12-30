@@ -13,7 +13,7 @@ scripts/day_cycle.gd: waktu, fase cahaya, rumah, istirahat, snapshot.
 scripts/main.gd: integrasi input, transisi, save/load.
 scripts/school_campus.gd dan data/daily_school_questions.json: modul latihan harian.
 scripts/map_manager.gd dan map_canvas.gd: H dan penanda rumah.
-scripts/ui_manager.gd: HUD hari/jam, panel istirahat dan tidur.
+scripts/ui_manager.gd: HUD hari/jam/fase, level, skor, XP, nilai kota kumulatif dan misi. Petunjuk WASD/Panah, Shift, J, ESC dipindah ke kiri bawah; aksi F hanya melalui prompt kontekstual. Minimap menampilkan petunjuk M/H/G dan jarak dengan pemisah bullet.
 shaders/sky_daylight.gdshader: langit malam, bintang dan bulan.
 
 ## Hasil pengujian fungsional

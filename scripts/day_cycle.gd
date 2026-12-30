@@ -231,15 +231,8 @@ func _update_display(force:bool) -> void:
 	_sync_city_schedule()
 	if force or int(minutes)!=last_minute:
 		last_minute=int(minutes)
-		var extra:=""
-		if home_active:extra="  |  Rumah"
-		elif main.school_active:extra="  |  "+main.school.period_name()
-		elif commute:extra="  |  G: arah sekolah"
-		elif quests_closed():extra="  |  Misi tutup • Pulang"
-		elif main.wardrobe.change_pending:extra="  |  Ganti baju di rumah"
-		elif minutes>=960:extra="  |  H: arah rumah"
-		else:extra="  |  Eksplorasi"
-		main.ui.set_day_status("Hari %d  |  %s  %s%s"%[day,clock_text(),phase_name(),extra])
+		# Hanya jam dan fase di baris pertama; tujuan ada di baris status HUD.
+		main.ui.set_day_status("Hari %d • %s • %s"%[day,clock_text(),phase_name().capitalize()])
 	if force or absf(minutes-last_light)>=4.0:
 		last_light=minutes
 		_lighting()
