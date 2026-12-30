@@ -84,28 +84,36 @@ func archive(row: Dictionary) -> void:
 	while reports.size() > 14: reports.pop_front()
 
 func report_text(row: Dictionary) -> String:
-	var lines: Array[String] = [
-		"Pelajaran sekolah: %d / %d" % [int(row.get("school_done",0)),int(row.get("school_total",5))],
-		"Nilai kota: %d / %d  |  Misi: %d / %d" % [int(row.get("city_score",0)),int(row.get("city_total",12))*10,int(row.get("city_done",0)),int(row.get("city_total",12))],
+	# Format presentasi saja; nilai, arsip, dan syarat sertifikat tetap dari row.
+	var school_line := "Sekolah: %d/%d" % [int(row.get("school_done",0)),int(row.get("school_total",5))]
+	# Rapor format lama (lima tugas) tidak memiliki bantuan teman terpisah.
+	if int(row.get("school_total",5)) == 8: school_line += " • Bantuan teman: %d/2" % int(row.get("school_side_done",0))
+	var summary: Array[String] = [
+		"RINGKASAN",
+		school_line,
+		"Nilai kota hari ini: %d/%d • Utama: %d/%d" % [int(row.get("city_score",0)),int(row.get("city_total",12))*10,int(row.get("city_done",0)),int(row.get("city_total",12))],
 		"XP hari ini: +%d" % int(row.get("xp",0))
 	]
-	if int(row.get("school_total",5))==8:lines.insert(1,"Bantuan teman: %d / 2"%int(row.get("school_side_done",0)))
+	var activities_text: Array[String] = ["KEGIATAN"]
 	var acts: Dictionary = row.get("activities",{})
 	var names := ["Praktik IPA","Belanja pasar","Keselamatan jalan","Festival Ilmu"]
 	for kind in KINDS:
 		if acts.has(kind):
 			var activity: Dictionary = acts[kind]
-			lines.append("%s: selesai (%d kali perlu koreksi)" % [names[KINDS.find(kind)],int(activity.get("mistakes",0))])
+			activities_text.append("%s: Selesai • %d koreksi" % [names[KINDS.find(kind)],int(activity.get("mistakes",0))])
+	# Aktivitas yang dibatalkan belum tercatat sebagai hasil selesai.
+	if activities_text.size() == 1: activities_text.append("Belum ada kegiatan selesai")
+	var notes: Array[String] = ["CATATAN"]
 	var stats: Dictionary = row.get("subjects",{})
 	var revise: Array[String] = []
 	for subject in SUBJECTS:
 		if stats.has(subject) and int(stats[subject].get("mistakes",0)) > 0: revise.append(subject)
-	if stats.is_empty(): lines.append("Belum ada catatan latihan baru.")
-	elif revise.is_empty(): lines.append("Bagus! Terus latih materi yang sudah dipelajari.")
-	else: lines.append("Ulangi besok: " + ", ".join(revise) + ".")
+	if stats.is_empty(): notes.append("Belum ada catatan latihan")
+	elif revise.is_empty(): notes.append("Tidak ada koreksi tercatat")
+	else: notes.append("Ulangi besok: " + ", ".join(revise))
 	var cert: Dictionary = row.get("certificate",{})
-	if not cert.is_empty(): lines.append("Sertifikat Festival Ilmu: diraih Hari %d." % int(cert.get("day",4)))
-	return "\n".join(lines)
+	if not cert.is_empty(): notes.append("Sertifikat Festival • Hari %s" % str(int(cert["day"])) if cert.has("day") else "Sertifikat Festival")
+	return "\n\n".join(["\n".join(summary),"\n".join(activities_text),"\n".join(notes)])
 
 func snapshot() -> Dictionary:
 	return {"day":day,"school_done":school_done,"school_total":school_total,"school_side_done":school_side_done,"xp_start":xp_start,"subjects":subjects.duplicate(true),"activities":activities.duplicate(true),"reports":reports.duplicate(true),"certificate":certificate.duplicate(true)}

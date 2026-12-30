@@ -37,6 +37,13 @@ var mode:=""
 var modal_active:=true
 var reveal:Tween
 var modal_words:VBoxContainer
+var story_row:HBoxContainer
+var modal_actions:VBoxContainer
+var report_sections:VBoxContainer
+var report_titles:Array[Label]=[]
+var report_details:Array[Label]=[]
+var report_footer:HBoxContainer
+var regular_panel_grow_vertical:int
 var pause_save_heading:Label
 var audio_controls:VBoxContainer
 var music_slider:HSlider
@@ -104,6 +111,7 @@ func _ready() -> void:
 	panel.name="DialogueCard"
 	panel.add_theme_stylebox_override("panel",_style(Color(.075,.135,.205,.97),19,Color(.92,.76,.42,.92),2,20))
 	overlay.add_child(panel)
+	regular_panel_grow_vertical=panel.grow_vertical
 	var column:=VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	panel.add_child(column)
@@ -132,7 +140,7 @@ func _ready() -> void:
 	pause_save_heading.modulate=Color(.90,.81,.64)
 	modal_words.add_child(pause_save_heading)
 	pause_save_heading.hide()
-	var story_row:=HBoxContainer.new()
+	story_row=HBoxContainer.new()
 	story_row.add_theme_constant_override("separation",10)
 	modal_words.add_child(story_row)
 	quiz_illustration=TextureRect.new()
@@ -147,6 +155,24 @@ func _ready() -> void:
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	story_row.add_child(body)
+	# Tiga kelompok informasi rapor terpisah, memakai warna dari kartu yang sama.
+	report_sections=VBoxContainer.new()
+	report_sections.add_theme_constant_override("separation",12)
+	modal_words.add_child(report_sections)
+	for i in range(3):
+		var group:=VBoxContainer.new()
+		group.add_theme_constant_override("separation",3)
+		report_sections.add_child(group)
+		var group_title:=_label(14)
+		group_title.modulate=Color(.90,.81,.64)
+		group.add_child(group_title)
+		report_titles.append(group_title)
+		var detail:=_label(18)
+		detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		group.add_child(detail)
+		report_details.append(detail)
+	report_sections.hide()
 	feedback=_label(17)
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	modal_words.add_child(feedback)
@@ -159,20 +185,24 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_audio_changed)
 	sfx_slider.value_changed.connect(_audio_changed)
 	audio_controls.hide()
-	var actions:=VBoxContainer.new()
-	actions.custom_minimum_size=Vector2(390,0)
-	actions.add_theme_constant_override("separation",7)
-	row.add_child(actions)
+	modal_actions=VBoxContainer.new()
+	modal_actions.custom_minimum_size=Vector2(390,0)
+	modal_actions.add_theme_constant_override("separation",7)
+	row.add_child(modal_actions)
 	for i in range(4):
 		var option:=_button()
 		option.name="Option%d"%(i+1)
 		option.pressed.connect(_on_option_pressed.bind(i))
-		actions.add_child(option)
+		modal_actions.add_child(option)
 		options.append(option)
 	primary=_button()
 	primary.name="Primary"
 	primary.pressed.connect(_on_primary_pressed)
-	actions.add_child(primary)
+	modal_actions.add_child(primary)
+	report_footer=HBoxContainer.new()
+	report_footer.alignment=BoxContainer.ALIGNMENT_END
+	column.add_child(report_footer)
+	report_footer.hide()
 	home=HomeScreen.new()
 	home.name="HomeScreen"
 	root.add_child(home)
@@ -257,6 +287,17 @@ func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:b
 	mode=new_mode
 	home.hide()
 	var is_pause:=new_mode=="pause"
+	var is_report:=new_mode in ["daily_report","learning_report"]
+	# Pindahkan tombol yang sama, bukan membuat aksi/signal baru.
+	var button_parent:Control=report_footer if is_report else modal_actions
+	if primary.get_parent()!=button_parent:primary.reparent(button_parent,false)
+	primary.custom_minimum_size.x=180 if is_report else 0
+	primary.alignment=HORIZONTAL_ALIGNMENT_CENTER if is_report else HORIZONTAL_ALIGNMENT_LEFT
+	report_footer.visible=is_report
+	modal_actions.visible=not is_report
+	story_row.visible=not is_report
+	report_sections.visible=is_report
+	panel.grow_vertical=Control.GROW_DIRECTION_BOTH if is_report else regular_panel_grow_vertical
 	audio_controls.visible=is_pause
 	pause_save_heading.visible=is_pause
 	modal_words.alignment=BoxContainer.ALIGNMENT_CENTER if is_pause else BoxContainer.ALIGNMENT_BEGIN
@@ -523,14 +564,25 @@ func show_learning_feedback(heading:String,words:String,at_school:bool,certifica
 	primary.show()
 
 func show_learning_report(row:Dictionary,words:String,for_sleep:bool) -> void:
-	_modal("daily_report" if for_sleep else "learning_report","Rapor Harian","HARI %d  |  LEVEL %s"%[int(row.get("day",1)),Difficulty.label(int(row.get("grade",4))).to_upper()],words,false,true)
-	body.add_theme_font_size_override("font_size",19)
-	panel.offset_top=-235
-	panel.offset_bottom=235
-	feedback.text="Waktunya beristirahat. Besok kamu bisa belajar lagi!" if for_sleep else "Jurnal belajar tersimpan bersama save game."
-	feedback.modulate=Color("#a4f0c3")
-	feedback.show()
-	primary.text="Tidur sampai pagi" if for_sleep else "Kembali (J / Esc)"
+	var header:="HARI %s • %s"%[str(row.get("day","-")),Difficulty.label(int(row.get("grade",0))).to_upper()]
+	_modal("daily_report" if for_sleep else "learning_report","Rapor Harian",header,words,false,true)
+	panel.offset_left=-355
+	panel.offset_right=355
+	panel.offset_top=-170
+	panel.offset_bottom=170
+	var blocks:=words.split("\n\n",false)
+	if blocks.size()==report_titles.size():
+		for i in range(blocks.size()):
+			var heading:=blocks[i].get_slice("\n",0)
+			report_titles[i].text=heading
+			report_details[i].text=blocks[i].substr(heading.length()+1)
+	else:
+		# Ringkasan lama atau format lain tetap bisa dibaca tanpa referensi node hilang.
+		report_sections.hide()
+		story_row.show()
+		body.add_theme_font_size_override("font_size",18)
+	feedback.hide()
+	primary.text="TIDUR" if for_sleep else "KEMBALI"
 	primary.show()
 
 func show_class_question(question:Dictionary,index:int,period:String) -> void:

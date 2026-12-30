@@ -92,7 +92,7 @@ func _run() -> void:
 		await tick(.15)
 		var report:Dictionary=m._current_report()
 		ui.show_learning_report(report,m.learning_record.report_text(report),false)
-		check(ui.badge.text.contains("LEVEL "+label.to_upper()),label+": rapor")
+		check(ui.badge.text=="HARI %d • %s"%[int(report["day"]),label.to_upper()],label+": rapor")
 		ui.close_modal()
 		check(m.learning.open_activity("science",id,1),label+": praktik IPA terbuka")
 		check(m.learning.status.text.contains("Level "+label),label+": level pada praktik")

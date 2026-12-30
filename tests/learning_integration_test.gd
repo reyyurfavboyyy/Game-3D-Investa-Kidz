@@ -94,7 +94,7 @@ func _run():
 	m.daily.show_rest()
 	ui.options[0].pressed.emit()
 	await tick(.25)
-	check(ui.mode=="daily_report" and ui.body.text.contains("Nilai kota: 20") and ui.body.text.contains("Praktik IPA") and ui.body.text.contains("Ulangi besok"),"rapor nyata ditampilkan sebelum tidur")
+	check(ui.mode=="daily_report" and ui.body.text.contains("Nilai kota hari ini: 20/120") and ui.primary.text=="TIDUR" and ui.report_footer.visible and not ui.feedback.visible and ui.body.text.contains("Praktik IPA") and ui.body.text.contains("Ulangi besok"),"rapor nyata ditampilkan sebelum tidur")
 	await snap("Rapor")
 	ui.primary.pressed.emit()
 	await tick(2.25)
