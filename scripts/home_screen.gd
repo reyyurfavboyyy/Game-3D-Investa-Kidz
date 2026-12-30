@@ -316,7 +316,7 @@ func update_save(available:bool,summary:String) -> void:
 	_style_button(start_button,not available)
 	_style_button(continue_button,available)
 	# Hanya tampilan lobi: sumber data tetap save yang telah divalidasi.
-	saved_text.text=_save_card_text(summary) if available else "Belum ada save.\nPilih MAIN BARU untuk mulai."
+	saved_text.text=format_saved_card(summary) if available else "Belum ada save.\nPilih MAIN BARU untuk mulai."
 	saved_card.show()
 	save_heading.text="SAVE TERAKHIR"
 	# Pertahankan node progress untuk kompatibilitas; tidak ditampilkan lagi.
@@ -331,7 +331,7 @@ func update_save(available:bool,summary:String) -> void:
 ## Baca slot yang sama seperti Main tanpa mengubah state SaveManager asli.
 ## Ringkasan lama khusus sekolah tidak menyertakan skor, XP, dan misi kota.
 ## Kartu membaca data tervalidasi untuk melengkapi empat baris, termasuk save sekolah.
-func _save_card_text(summary:String) -> String:
+func format_saved_card(summary:String) -> String:
 	var game:Node=get_parent()
 	while game!=null and not "save_manager" in game:game=game.get_parent()
 	if game!=null and game.save_manager is SaveStore:

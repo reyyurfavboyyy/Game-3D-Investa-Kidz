@@ -30,6 +30,10 @@ func _run():
 	main._start_city() # tes regresi bab kota, prolog diuji terpisah
 	await tick(.25)
 	check(main.quiz.grade==5 and main.player.controls_enabled,"mulai sesi kelas 5")
+	await key(KEY_ESCAPE)
+	check(paused and ui.mode=="pause" and ui.options[2].disabled and ui.body.text=="Belum ada save.","pause tanpa save tidak menampilkan angka fiktif")
+	await key(KEY_ESCAPE)
+	check(not paused,"Esc dari pause tanpa save tetap resume")
 	# Selesaikan soal dan baca topik lewat dialog asli.
 	var npc=main.quest_npcs[0]
 	npc.waypoints=PackedVector3Array()
@@ -64,6 +68,10 @@ func _run():
 	await key(KEY_ESCAPE)
 	check(paused and ui.mode=="pause" and not main.player.controls_enabled,"Esc membuka pause dan menghentikan SceneTree")
 	check(not main.map.mini.visible and not main.map.location_label.visible,"minimap tidak menutupi menu pause")
+	check(ui.title.text=="PAUSE" and ui.badge.text=="ESC untuk lanjut" and ui.pause_save_heading.visible and ui.pause_save_heading.text=="SAVE TERAKHIR","header pause ringkas")
+	check(ui.options[0].text=="LANJUTKAN" and ui.options[1].text=="SIMPAN" and ui.options[2].text=="MUAT SAVE" and ui.options[3].text=="MENU UTAMA","label tombol kapital, urutan aksi tetap")
+	check(ui.body.text==ui.home.format_saved_card(main.save_manager.summary()) and ui.body.text.split("\n").size()==4 and not ui.body.text.contains("Level ") and not ui.body.text.contains("|"),"empat baris save dinamis sama dengan lobi")
+	check(ui.music_slider.get_parent().get_child(0).text=="Musik" and ui.sfx_slider.get_parent().get_child(0).text=="SFX" and is_equal_approx(ui.music_slider.global_position.x,ui.sfx_slider.global_position.x) and is_equal_approx(ui.music_slider.size.x,ui.sfx_slider.size.x),"label dan track audio sejajar")
 	var clock:float=main.traffic_control.clock
 	var car:Node3D=main.get_node("City/Traffic/Car1")
 	var car_pos:=car.global_position
@@ -77,6 +85,9 @@ func _run():
 	check(not data.is_empty() and int(data["grade"])==5 and int(data["score"])==10 and data["completed_main"].size()==1,"save akademik valid")
 	check(int(data["side_states"][0])==3 and int(data["side_states"][1])==1 and int(data["side_states"][6])==2,"tiga status side quest disimpan")
 	check(data["topics"]["main_0"].has(0.0) and int(data["waypoint"]["side"])==6,"riwayat topik dan waypoint tersimpan")
+	await tick(.1)
+	check(ui.body.text.contains("Normal • Skor 10 • 15 XP") and ui.body.text.contains("Utama 1/12 • Side 1/8") and ui.body.text.ends_with(ui.home._format_timestamp(data["saved_at"])),"kartu langsung memperbarui angka dan timestamp setelah simpan")
+	check(ui.panel.get_global_rect().encloses(ui.audio_controls.get_global_rect()) and ui.panel.get_global_rect().encloses(ui.feedback.get_global_rect()),"slider dan notifikasi simpan di dalam kartu")
 	await key(KEY_ESCAPE)
 	check(not paused and main.player.controls_enabled and not ui.modal_active,"Esc melanjutkan permainan")
 	await tick(.3)
@@ -90,6 +101,7 @@ func _run():
 	await key(KEY_ESCAPE)
 	ui.options[2].pressed.emit()
 	check(ui.mode=="pause_load" and paused,"load meminta konfirmasi sebelum mengganti progres")
+	check(not ui.pause_save_heading.visible and not ui.audio_controls.visible and ui.body.custom_minimum_size.y==112,"panel konfirmasi kembali ke tata letak semula")
 	ui.options[1].pressed.emit()
 	check(ui.mode=="pause" and main.quiz.score==0,"batal load tidak mengubah progres")
 	ui.options[2].pressed.emit()

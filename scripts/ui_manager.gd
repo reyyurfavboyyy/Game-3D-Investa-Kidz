@@ -36,6 +36,8 @@ var primary:Button
 var mode:=""
 var modal_active:=true
 var reveal:Tween
+var modal_words:VBoxContainer
+var pause_save_heading:Label
 var audio_controls:VBoxContainer
 var music_slider:HSlider
 var sfx_slider:HSlider
@@ -111,13 +113,19 @@ func _ready() -> void:
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",22)
 	column.add_child(row)
-	var words:=VBoxContainer.new()
-	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	words.add_theme_constant_override("separation",10)
-	row.add_child(words)
+	modal_words=VBoxContainer.new()
+	modal_words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	modal_words.add_theme_constant_override("separation",10)
+	row.add_child(modal_words)
+	# Label khusus pause; dialog dan konfirmasi lain tidak memakainya.
+	pause_save_heading=_label(16)
+	pause_save_heading.text="SAVE TERAKHIR"
+	pause_save_heading.modulate=Color(.90,.81,.64)
+	modal_words.add_child(pause_save_heading)
+	pause_save_heading.hide()
 	var story_row:=HBoxContainer.new()
 	story_row.add_theme_constant_override("separation",10)
-	words.add_child(story_row)
+	modal_words.add_child(story_row)
 	quiz_illustration=TextureRect.new()
 	quiz_illustration.custom_minimum_size=Vector2(86,86)
 	quiz_illustration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -132,13 +140,13 @@ func _ready() -> void:
 	story_row.add_child(body)
 	feedback=_label(17)
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(feedback)
+	modal_words.add_child(feedback)
 	# Pengaturan audio tersedia dari menu awal dan pause tanpa membuka scene baru.
 	audio_controls=VBoxContainer.new()
-	audio_controls.add_theme_constant_override("separation",4)
-	words.add_child(audio_controls)
+	audio_controls.add_theme_constant_override("separation",7)
+	modal_words.add_child(audio_controls)
 	music_slider=_audio_slider("Musik",.65)
-	sfx_slider=_audio_slider("Efek suara",.80)
+	sfx_slider=_audio_slider("SFX",.80)
 	music_slider.value_changed.connect(_audio_changed)
 	sfx_slider.value_changed.connect(_audio_changed)
 	audio_controls.hide()
@@ -170,9 +178,10 @@ func _ready() -> void:
 
 func _audio_slider(caption:String,initial:float) -> HSlider:
 	var line:=HBoxContainer.new()
+	line.add_theme_constant_override("separation",10)
 	var label:=_label(15)
 	label.text=caption
-	label.custom_minimum_size.x=100
+	label.custom_minimum_size.x=76
 	line.add_child(label)
 	var slider:=HSlider.new()
 	slider.min_value=0
@@ -238,7 +247,10 @@ func _button() -> Button:
 func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:bool,animate:bool=false) -> void:
 	mode=new_mode
 	home.hide()
-	audio_controls.visible=new_mode=="pause"
+	var is_pause:=new_mode=="pause"
+	audio_controls.visible=is_pause
+	pause_save_heading.visible=is_pause
+	modal_words.alignment=BoxContainer.ALIGNMENT_CENTER if is_pause else BoxContainer.ALIGNMENT_BEGIN
 	modal_active=true
 	hud.hide()
 	prompt.hide()
@@ -254,11 +266,12 @@ func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:b
 		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		panel.offset_left=-480
 		panel.offset_right=480
-		panel.offset_top=-145
-		panel.offset_bottom=145
+		panel.offset_top=-160 if is_pause else -145
+		panel.offset_bottom=160 if is_pause else 145
 	title.text=heading
 	badge.text=tag
-	body.add_theme_font_size_override("font_size",22)
+	body.add_theme_font_size_override("font_size",19 if is_pause else 22)
+	body.custom_minimum_size.y=0 if is_pause else 112
 	body.text=message
 	quiz_illustration.hide()
 	feedback.text=""
@@ -294,8 +307,10 @@ func show_grade_selection(has_save:bool=false,summary:String="") -> void:
 	home.show_page("grade",false)
 
 func show_pause(has_save:bool,summary:String,notice:String="") -> void:
-	_modal("pause","Permainan dijeda","PAUSE  •  ESC","Dunia sedang dijeda: karakter, NPC, mobil dan lampu lalu lintas berhenti.\n\n"+summary,false)
-	_choices(["Lanjutkan permainan","Simpan game","Muat save terakhir","Kembali ke menu utama"])
+	# Format dan sumber save sama dengan lobi. Tidak menyimpan ulang data.
+	var message:String=home.format_saved_card(summary) if has_save else "Belum ada save."
+	_modal("pause","PAUSE","ESC untuk lanjut",message,false)
+	_choices(["LANJUTKAN","SIMPAN","MUAT SAVE","MENU UTAMA"])
 	options[2].disabled=not has_save
 	if notice!="":
 		feedback.text=notice
