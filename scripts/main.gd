@@ -461,6 +461,7 @@ func _create_school(grade:int) -> void:
 	school=SchoolScene.instantiate()
 	add_child(school)
 	school.configure(grade,visual_style,daily.day)
+	visual_style.apply_school(school)
 	school.canteen.purchase.connect(_on_canteen_purchase)
 	school.canteen.closed.connect(_on_canteen_closed)
 	school_active=true

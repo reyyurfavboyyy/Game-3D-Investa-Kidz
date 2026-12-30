@@ -126,8 +126,12 @@ func _strip(label:String,a:PackedVector3Array,b:PackedVector3Array,color:Color,r
 	var surface:=SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(a.size()-1):
-		for p in [a[i],a[i+1],b[i],b[i],a[i+1],b[i+1]]:
+		var vertices:=[a[i],a[i+1],b[i],b[i],a[i+1],b[i+1]]
+		for j in range(6):
+			var p:Vector3=vertices[j]
 			surface.set_normal(Vector3.UP)
+			# UV.y menunjuk kedua tepi sungai untuk garis busa; posisi tetap sama.
+			surface.set_uv(Vector2(p.x*.1,1.0 if j in [2,3,5] else 0.0))
 			surface.add_vertex(p)
 	var mesh:=surface.commit()
 	var mat:=_material(color,roughness)

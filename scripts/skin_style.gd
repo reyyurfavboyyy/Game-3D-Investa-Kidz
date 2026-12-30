@@ -1,6 +1,16 @@
 extends RefCounted
 ## Material kulit player dan siswa: atlas yang sama juga memuat pakaian dan aksesori.
 const SKIN_MAP = preload("res://assets/models/InvestaKidz-Skin-Map.png")
+const STYLIZED_GRAPHICS_ENABLED:=true
+const TOON_PASS=preload("res://shaders/stylized_toon_overlay.gdshader")
+static var toon_pass:ShaderMaterial
+
+static func get_toon_pass() -> ShaderMaterial:
+	if not STYLIZED_GRAPHICS_ENABLED:return null
+	if toon_pass==null:
+		toon_pass=ShaderMaterial.new()
+		toon_pass.shader=TOON_PASS
+	return toon_pass
 
 static func uniform_material(source: StandardMaterial3D) -> StandardMaterial3D:
 	var mat := source.duplicate() as StandardMaterial3D
@@ -20,4 +30,6 @@ static func uniform_material(source: StandardMaterial3D) -> StandardMaterial3D:
 	mat.subsurf_scatter_texture = SKIN_MAP
 	# SSS asli memerlukan Forward+; Compatibility tetap memakai PBR dan rim.
 	mat.subsurf_scatter_enabled = RenderingServer.get_current_rendering_method() == "forward_plus"
+	# Next pass mempertahankan albedo/roughness/SSS asli pada material pertama.
+	if mat.next_pass==null:mat.next_pass=get_toon_pass()
 	return mat

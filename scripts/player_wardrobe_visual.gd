@@ -39,6 +39,7 @@ void fragment() {
 }
 """
 	fabric_material.shader=cloth_shader
+	fabric_material.next_pass=SkinStyle.get_toon_pass()
 	variants["uniform_bag"]=original_mesh
 	mode="uniform_bag"
 	return true

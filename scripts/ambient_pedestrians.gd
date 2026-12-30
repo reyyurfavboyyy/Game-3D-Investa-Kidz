@@ -179,6 +179,7 @@ func _create_walker(route_index:int,member:int) -> void:
 		item.visibility_range_end=58.0
 		# Bayangan dari matahari tidak diperlukan untuk figuran kecil di kejauhan.
 		item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if is_instance_valid(main.visual_style):main.visual_style.apply_actor(visual)
 	var points:=routes[route_index]
 	var start_index:=member*2
 	var target_index:=(start_index+1)%points.size()

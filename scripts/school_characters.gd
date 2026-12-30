@@ -77,6 +77,7 @@ static func _skirt(mesh:ArrayMesh,variant:int,casual:bool=false) -> void:
 	st.generate_normals()
 	var mat:=_mat(Color("#30405a") if casual else (Color("#782328") if variant%2==0 else Color("#85272d")))
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.next_pass=SkinStyle.get_toon_pass()
 	st.set_material(mat)
 	st.commit(mesh)
 
@@ -219,6 +220,7 @@ void fragment() {
 """
 	var material:=ShaderMaterial.new()
 	material.shader=cloth_shader
+	material.next_pass=SkinStyle.get_toon_pass()
 	if outfit=="casual":
 		var colors:Array[Color]=[Color("#3b8b81"),Color("#c77d45"),Color("#397fae"),Color("#a66c88")]
 		material.set_shader_parameter("shirt_color",colors[posmod(variant,colors.size())])
