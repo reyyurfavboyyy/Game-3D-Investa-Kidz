@@ -1,4 +1,5 @@
 extends Node3D
+const Difficulty=preload("res://scripts/difficulty.gd")
 ## Quest utama dan sampingan dibagi ke seluruh kota. Nilai sekolah terpisah dari XP.
 const DialogueCamera=preload("res://scripts/dialogue_camera.gd")
 const SideQuests=preload("res://scripts/side_quest_manager.gd")
@@ -164,7 +165,7 @@ func _process(_delta:float) -> void:
 	elif autosave_pending:_flush_autosave()
 
 func _has_game_session() -> bool:
-	# Menu awal (termasuk pilihan kelas/pengaturan) tidak boleh menimpa slot.
+	# Menu awal (termasuk pilihan level/pengaturan) tidak boleh menimpa slot.
 	return not leaving_game and is_instance_valid(daily) and daily.active and is_instance_valid(quiz) and quiz.grade in [4,5,6] and is_instance_valid(ui) and is_instance_valid(ui.home) and not ui.home.visible
 
 func _can_save_game() -> bool:
@@ -806,7 +807,8 @@ func _save_game() -> bool:
 	var data:Dictionary={
 		"version":SaveStore.VERSION,
 		"saved_at":Time.get_datetime_string_from_system().replace("T"," "),
-		"grade":quiz.grade,
+		"grade":quiz.grade, # ID bank lama, untuk kompatibilitas save.
+		"difficulty":Difficulty.key(quiz.grade),
 		"score":quiz.score,
 		"completed_main":quiz.completed_quests.duplicate(),
 		"side_states":side_manager.states.duplicate(),
@@ -992,7 +994,7 @@ func _on_learning_completed(result:Dictionary) -> void:
 	var heading:String="Sertifikat Festival Ilmu" if kind=="festival" else "Praktik selesai!"
 	var words:String="Kamu telah menyelesaikan tantangan. Terus gunakan ilmu ini dalam kehidupan sehari-hari."
 	if kind=="festival":
-		words="Selamat! Siswa kelas %d berhasil menyelesaikan Festival Ilmu pada Hari %d. Sertifikatmu tersimpan di rapor. Kamu tetap bisa belajar dan menjelajahi kota setelah sekolah."%[quiz.grade,daily.day]
+		words="Selamat! Kamu berhasil menyelesaikan Festival Ilmu pada level %s, Hari %d. Sertifikatmu tersimpan di rapor. Kamu tetap bisa belajar dan menjelajahi kota setelah sekolah."%[Difficulty.label(quiz.grade),daily.day]
 	ui.show_learning_feedback(heading,words,school_active,kind=="festival")
 	if class_session and school.period_finished():_finish_class_after(4.0 if kind=="festival" else 2.0)
 

@@ -3,7 +3,7 @@
 Konsep kehidupan sekolah dan eksplorasi kota, dengan fokus pembelajaran, tanggung jawab, dan kerja sama. Inspirasi struktur permainan sekolah/open-world, bukan menyalin cerita, karakter, atau aset game lain.
 
 ## Alur bermain saat ini (diperbarui v20)
-1. Menu utama > Mulai Petualangan > pilih kelas 4, 5, atau 6. Karakter mulai di ruang kelas SD Investa.
+1. Menu utama > Mulai Petualangan > pilih Easy, Normal, atau Hard. Karakter mulai di ruang kelas SD Investa.
 2. Temui Bu Mirna dengan F. Jawab 3 soal sesuai kelas. Jika salah, penjelasan diberikan dan soal dapat dicoba lagi sampai benar.
 3. Temui Raka di halaman. Terima tugas mengambil buku, temui Pak Deni di perpustakaan, lalu serahkan buku kepada Raka.
 4. Temui Siti di lapangan, terima tugas piket, ambil 3 kertas sampah dengan F, lalu laporkan kepada Siti.

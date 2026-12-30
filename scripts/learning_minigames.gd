@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Difficulty=preload("res://scripts/difficulty.gd")
 const Illustrations = preload("res://scripts/learning_illustrations.gd")
 ## Latihan praktik interaktif. Kemajuan disimpan oleh Main, bukan panel ini.
 signal completed(result: Dictionary)
@@ -371,7 +372,7 @@ func _render_header(step: int, count: int) -> void:
 	header_icon.texture = Illustrations.texture("festival" if kind=="festival" else "lab" if phase_kind=="science" else phase_kind)
 	title.text = TITLES[phase_kind] if kind!="festival" else "Festival Ilmu  •  "+TITLES[phase_kind]
 	var festival_text := "Tahap %d/3   |   " % (phase_index+1) if kind=="festival" else ""
-	status.text = "%sKelas %d   |   Hari %d   |   Langkah %d/%d" % [festival_text,grade,day,mini(step+1,count),count]
+	status.text = "%sLevel %s   |   Hari %d   |   Langkah %d/%d" % [festival_text,Difficulty.label(grade),day,mini(step+1,count),count]
 	progress.max_value = count
 	progress.value = step
 	content.add_theme_constant_override("separation",6 if phase_kind=="crossing" else 9)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Difficulty=preload("res://scripts/difficulty.gd")
 ## Satu slot save lokal yang berversi; tulis ke temporary lalu rotasi backup.
 const VERSION:=1
 var path:String="user://savegame.json"
@@ -17,7 +18,9 @@ func _vector(data:Variant,limit:float)->bool:
 func validate(data:Variant)->bool:
 	if not data is Dictionary:return false
 	if not _integer(data.get("version")) or int(data["version"])!=VERSION:return false
-	if not _integer(data.get("grade")) or int(data["grade"]) not in [4,5,6]:return false
+	if not _integer(data.get("grade")) or int(data["grade"]) not in Difficulty.IDS:return false
+	# Save lama tidak mempunyai difficulty. Jika ada, pastikan cocok dengan ID bank.
+	if data.has("difficulty") and (not data["difficulty"] is String or data["difficulty"]!=Difficulty.key(int(data["grade"]))):return false
 	if not data.get("completed_main") is Array:return false
 	var seen:Dictionary={}
 	for id in data["completed_main"]:
@@ -175,8 +178,8 @@ func summary()->String:
 		var sp:Dictionary=saved["school"]
 		var scheduled:bool=sp.get("schedule_version",0)==1 and not sp.get("legacy_completed",false)
 		var count:int=sp["correct"].size() if scheduled else sp["correct"].size()+(1 if int(sp["book_state"])==3 else 0)+(1 if int(sp["clean_state"])==2 else 0)
-		return "%s: Kelas %d | Sekolah %d/%d\n%s"%[prefix,int(saved["grade"]),count,8 if scheduled else 5,str(saved.get("saved_at",""))]
-	return "%s: Kelas %d | Skor %d | Utama %d/12 | Side %d/8 | XP %d\n%s"%[prefix,int(saved["grade"]),int(saved["score"]),saved["completed_main"].size(),done,xp_estimate,str(saved.get("saved_at",""))]
+		return "%s: Level %s | Sekolah %d/%d\n%s"%[prefix,Difficulty.label(int(saved["grade"])),count,8 if scheduled else 5,str(saved.get("saved_at",""))]
+	return "%s: Level %s | Skor %d | Utama %d/12 | Side %d/8 | XP %d\n%s"%[prefix,Difficulty.label(int(saved["grade"])),int(saved["score"]),saved["completed_main"].size(),done,xp_estimate,str(saved.get("saved_at",""))]
 
 func write(data:Dictionary)->bool:
 	last_error=""

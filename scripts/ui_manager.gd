@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Difficulty=preload("res://scripts/difficulty.gd")
 const HomeScreen=preload("res://scripts/home_screen.gd")
 const LearningIllustrations=preload("res://scripts/learning_illustrations.gd")
 ## Kartu percakapan RPG: identitas NPC, jawaban bercabang, dan pilihan tindakan.
@@ -39,6 +40,7 @@ var audio_controls:VBoxContainer
 var music_slider:HSlider
 var sfx_slider:HSlider
 var home:Control
+var material_id:int=0 # ID bank lama; label antarmuka berasal dari Difficulty.
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
@@ -344,7 +346,7 @@ func show_school_feedback(result:Dictionary) -> void:
 	feedback.text="Latihan sekolah terpisah dari skor kota. Kamu bisa mencoba lagi."
 
 func show_school_journal(message:String,done:int,is_map:bool,total:int=8) -> void:
-	_modal("journal","Denah Sekolah" if is_map else "Jurnal Tugas Sekolah","BAB 1 | %d / %d"%[done,total],message,false,true)
+	_modal("journal","Denah Sekolah" if is_map else "Jurnal Tugas Sekolah","LEVEL %s | %d / %d"%[Difficulty.label(material_id).to_upper(),done,total],message,false,true)
 	body.add_theme_font_size_override("font_size",17)
 	panel.offset_top=-218
 	panel.offset_bottom=218
@@ -375,21 +377,26 @@ func show_city_intro(day:int=1) -> void:
 	primary.show()
 
 func update_school_hud(grade:int,done:int,objective:String,period:String="PELAJARAN PAGI",side_done:int=0,total:int=8) -> void:
-	hud_label.text="SD INVESTA | %s\nKelas %d | Pelajaran: %d / %d\nBantuan teman: %d / 2"%( [period,grade,done,total,side_done])
+	material_id=grade
+	hud_label.text="SD INVESTA | %s\nLevel %s | Pelajaran: %d / %d\nBantuan teman: %d / 2"%[period,Difficulty.label(grade),done,total,side_done]
 	side_tracker.text=objective
 	side_tracker.show()
 	help_label.text="WASD/Panah: jalan  |  Shift: lari\nF: duduk / ngobrol / ambil  |  M: denah\nJ: tugas  |  Esc: pause"
 
 func show_question(question:Dictionary,npc:String) -> void:
-	_modal("quiz",npc,"TANTANGAN  •  "+str(question.get("category","")).to_upper(),str(question["question"]),true)
+	_modal("quiz",npc,"LEVEL "+Difficulty.label(material_id).to_upper()+" | "+str(question.get("category","")).to_upper(),str(question["question"]),true)
 	quiz_illustration.texture=LearningIllustrations.subject_icon(str(question.get("category","Pengetahuan Umum")))
 	quiz_illustration.show()
 	var labels:Array=[]
 	for i in range(4):labels.append("%s. %s"%[char(65+i),question["options"][i]])
 	_choices(labels)
-	feedback.text="Pilih jawaban yang paling tepat.  |  Esc: batal"
+	feedback.text=_quiz_instruction(question,"Pilih jawaban yang paling tepat. | Esc: batal")
 	feedback.modulate=Color(.76,.84,.89)
 	feedback.show()
+
+func _quiz_instruction(question:Dictionary,base:String) -> String:
+	var hint:=Difficulty.hint(material_id,question)
+	return base if hint.is_empty() else "Petunjuk: "+hint+"\n"+base
 
 func show_feedback(result:Dictionary) -> void:
 	var correct_text:=options[result["correct_index"]].text
@@ -404,13 +411,13 @@ func show_feedback(result:Dictionary) -> void:
 	primary.show()
 
 func show_finish(score:int,maximum:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
-	_modal("finish","Tantangan hari ini selesai!","12 TANTANGAN HARI INI SELESAI","Skor akademik: %d / %d\nSide quest: %d / %d  |  XP: %d\nKamu masih bisa menjelajahi kota dan menyelesaikan misi sampingan. Pulang dan tidur untuk tantangan hari berikutnya."%[score,maximum,side_done,side_total,xp],false,true)
+	_modal("finish","Tantangan hari ini selesai!","LEVEL %s | 12 TANTANGAN SELESAI"%Difficulty.label(material_id).to_upper(),"Skor akademik: %d / %d\nSide quest: %d / %d  |  XP: %d\nKamu masih bisa menjelajahi kota dan menyelesaikan misi sampingan. Pulang dan tidur untuk tantangan hari berikutnya."%[score,maximum,side_done,side_total,xp],false,true)
 	_choices([])
 	primary.text="Lanjut eksplorasi / pulang"
 	primary.show()
 
 func show_journal(message:String,done:int,total:int,xp:int) -> void:
-	_modal("journal","Jurnal Side Quest","%d / %d  |  XP %d"%[done,total,xp],message,false,true)
+	_modal("journal","Jurnal Side Quest","LEVEL %s | %d / %d | XP %d"%[Difficulty.label(material_id).to_upper(),done,total,xp],message,false,true)
 	body.add_theme_font_size_override("font_size",17)
 	panel.offset_top=-228
 	panel.offset_bottom=228
@@ -435,8 +442,9 @@ func close_modal() -> void:
 	prompt.show()
 
 func update_hud(grade:int,score:int,collected:int,total:int,side_done:int=0,side_total:int=8,xp:int=0) -> void:
+	material_id=grade
 	help_label.text="WASD/Panah: jalan   Space: lompat   Shift: lari\nQ/E: kamera  |  Klik kanan + geser\nF: bicara  |  H: rumah  |  M: peta\nJ: jurnal  |  Esc: pause"
-	hud_label.text="Kelas %s  |  Skor: %d\nUtama: %d / %d   Side: %d / %d\nXP: %d"%[str(grade) if grade>0 else "-",score,collected,total,side_done,side_total,xp]
+	hud_label.text="Level %s  |  Skor: %d\nUtama: %d / %d   Side: %d / %d\nXP: %d"%[Difficulty.label(grade),score,collected,total,side_done,side_total,xp]
 
 func set_side_tracker(target:String) -> void:
 	side_tracker.text="Side quest → "+target
@@ -480,7 +488,7 @@ func show_learning_feedback(heading:String,words:String,at_school:bool,certifica
 	primary.show()
 
 func show_learning_report(row:Dictionary,words:String,for_sleep:bool) -> void:
-	_modal("daily_report" if for_sleep else "learning_report","Rapor Harian","HARI %d  |  KELAS %d"%[int(row.get("day",1)),int(row.get("grade",4))],words,false,true)
+	_modal("daily_report" if for_sleep else "learning_report","Rapor Harian","HARI %d  |  LEVEL %s"%[int(row.get("day",1)),Difficulty.label(int(row.get("grade",4))).to_upper()],words,false,true)
 	body.add_theme_font_size_override("font_size",19)
 	panel.offset_top=-235
 	panel.offset_bottom=235
@@ -492,8 +500,8 @@ func show_learning_report(row:Dictionary,words:String,for_sleep:bool) -> void:
 
 func show_class_question(question:Dictionary,index:int,period:String) -> void:
 	show_question(question,"Bu Mirna")
-	badge.text="%s | %d/4 | %s"%[period,posmod(index,4)+1,str(question.get("category",""))]
-	feedback.text="Pilih jawaban. Jika belum tepat, coba lagi. | Esc: berdiri"
+	badge.text="%s | %d/4 | %s | %s"%[period,posmod(index,4)+1,Difficulty.label(material_id).to_upper(),str(question.get("category",""))]
+	feedback.text=_quiz_instruction(question,"Jika belum tepat, coba lagi. | Esc: berdiri")
 
 func show_wardrobe_menu(morning:bool,attire:String,pending:bool) -> void:
 	var words:="Pakai seragam merah putih dan ambil tas sebelum berangkat sekolah." if morning else "Simpan tas sekolah dan ganti seragam dengan kaus serta celana santai."

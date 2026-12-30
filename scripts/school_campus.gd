@@ -1,4 +1,5 @@
 extends Node3D
+const Difficulty=preload("res://scripts/difficulty.gd")
 ## Bab 1: Hari sekolah. Tugas akademik terpisah dari nilai kuis kota.
 const NPC=preload("res://scenes/npc.tscn")
 const Characters=preload("res://scripts/school_characters.gd")
@@ -108,9 +109,9 @@ func _renew_math() -> void:
 		q["question"]="Ada %d kelompok, masing-masing %d pensil. Berapa semuanya?"%[a,b]
 		q["explanation"]="%d × %d = %d pensil."%[a,b,result]
 	elif grade==5:
-		result=a*10+b*5
-		q["question"]="Raka membaca %d halaman pagi dan %d halaman sore. Berapa total halaman?"%[a*10,b*5]
-		q["explanation"]="%d + %d = %d halaman."%[a*10,b*5,result]
+		result=a*b+5
+		q["question"]="Ada %d rak berisi %d buku per rak. Guru menambah 5 buku. Berapa total buku?"%[a,b]
+		q["explanation"]="(%d × %d) + 5 = %d buku."%[a,b,result]
 	else:
 		var total:=a*20
 		var percent:=b*5
@@ -218,7 +219,7 @@ func _build_campus() -> void:
 	_facade_section(-17.3,-11.4)
 	_facade_section(-8.6,7.6)
 	_facade_section(10.4,17.3)
-	_doorway(-10.0,"KELAS %d"%grade)
+	_doorway(-10.0,"LEVEL "+Difficulty.label(grade).to_upper())
 	_doorway(9.0,"PERPUSTAKAAN")
 	_box(self,"SchoolRoof",Vector3(0,4.65,-12),Vector3(35.7,.45,15),BRICK)
 	_box(self,"RoofTrim",Vector3(0,4.46,-4.65),Vector3(35.7,.28,.55),NAVY,false)

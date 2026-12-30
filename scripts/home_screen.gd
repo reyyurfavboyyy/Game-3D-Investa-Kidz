@@ -1,4 +1,5 @@
 extends Control
+const Difficulty=preload("res://scripts/difficulty.gd")
 ## Menu utama mandiri. Latar adalah kota 3D sungguhan, bukan gambar statis.
 signal page_changed(page:String)
 signal grade_selected(grade:int)
@@ -80,7 +81,7 @@ func _ready() -> void:
 	var top_right:=_label("KOTA ILMU   •   LIVE",14,PAPER,true)
 	top_right.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	location_badge.add_child(top_right)
-	var footer:=_label("GAME EDUKASI 3D   /   SD KELAS IV–VI",13,MUTED,true)
+	var footer:=_label("GAME EDUKASI 3D   /   ANAK SD",13,MUTED,true)
 	add_child(footer)
 	footer.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	footer.offset_left=54
@@ -140,10 +141,10 @@ func _ready() -> void:
 	exit_button.pressed.connect(_open.bind("exit"))
 	grade_page=_make_page("grade")
 	for i in range(3):
-		var b:=_button("KELAS %d   /   MULAI  >"%(i+4),i==0)
+		var b:=_button(Difficulty.BUTTON_LABELS[i],i==0)
 		grade_page.add_child(b)
 		grade_buttons.append(b)
-		b.pressed.connect(_choose_grade.bind(i+4))
+		b.pressed.connect(_choose_grade.bind(Difficulty.IDS[i]))
 	back_button=_button("<  Kembali",false,true)
 	grade_page.add_child(back_button)
 	back_button.pressed.connect(_open.bind("home"))
@@ -298,9 +299,9 @@ func update_save(available:bool,summary:String) -> void:
 	save_heading.text="BAB 1  •  SEKOLAH" if in_school else ("SEMUA MISI SELESAI" if complete_all else ("MISI UTAMA SELESAI" if complete_main else "PROGRES PETUALANGAN"))
 	save_heading.add_theme_color_override("font_color",GOLD if complete_main else MINT)
 	var re:=RegEx.new()
-	progress.max_value=5 if in_school else 12
-	re.compile("Sekolah ([0-9]+)/5" if in_school else "Utama ([0-9]+)/12")
+	re.compile("Sekolah ([0-9]+)/(5|8)" if in_school else "Utama ([0-9]+)/12")
 	var hit:=re.search(summary)
+	progress.max_value=int(hit.get_string(2)) if in_school and hit else (8 if in_school else 12)
 	progress.value=int(hit.get_string(1)) if hit else 0
 	progress.visible=available
 
@@ -331,8 +332,8 @@ func show_page(next:String,animate:bool=true) -> void:
 			section_title.text="PETUALANGAN ILMU"
 			section_subtitle.text="Mulai dari sekolah. Bantu teman,\nlalu jelajahi Kota Ilmu."
 		"grade":
-			section_title.text="PILIH KELAS"
-			section_subtitle.text="Pilih tingkat belajarmu. Save lama tetap ada sampai permainan baru disimpan." if has_save else "Pilih tingkat belajar yang sesuai dengan kelasmu."
+			section_title.text="PILIH LEVEL"
+			section_subtitle.text="Pilih tantangan belajarmu. Save lama tetap ada sampai permainan baru disimpan." if has_save else "Easy untuk belajar dasar, Normal menengah, Hard untuk tantangan lebih sulit."
 		"settings":
 			section_title.text="PENGATURAN AUDIO"
 			section_subtitle.text="Atur musik dan efek suara sesuai kenyamananmu."
