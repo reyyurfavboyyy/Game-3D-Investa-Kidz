@@ -1,5 +1,8 @@
 extends Control
 const Difficulty=preload("res://scripts/difficulty.gd")
+const SaveStore=preload("res://scripts/save_manager.gd")
+const SideQuests=preload("res://scripts/side_quest_manager.gd")
+const MONTHS_ID:=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]
 ## Menu utama mandiri. Latar adalah kota 3D sungguhan, bukan gambar statis.
 signal page_changed(page:String)
 signal grade_selected(grade:int)
@@ -71,6 +74,7 @@ func _ready() -> void:
 	kicker=_label("I N V E S T A   /   E D U K A S I   3 D",13,MINT,true)
 	kicker.position=Vector2(54,28)
 	add_child(kicker)
+	kicker.hide()
 	location_badge=PanelContainer.new()
 	location_badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	location_badge.add_theme_stylebox_override("panel",_box(Color(.035,.10,.14,.85),Color(.53,.87,.74,.50),10,1,13))
@@ -83,7 +87,8 @@ func _ready() -> void:
 	var top_right:=_label("KOTA ILMU   •   LIVE",14,PAPER,true)
 	top_right.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	location_badge.add_child(top_right)
-	footer=_label("Game Edukasi • Investa Kidz",13,MUTED,true)
+	location_badge.hide()
+	footer=_label("v1.0 • PKL 2026",13,MUTED,true)
 	add_child(footer)
 	footer.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	footer.offset_left=54
@@ -94,7 +99,7 @@ func _ready() -> void:
 	deck.add_theme_constant_override("separation",9)
 	add_child(deck)
 	deck.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
-	deck.position=Vector2(54,65)
+	deck.position=Vector2(54,52)
 	deck.custom_minimum_size=Vector2(435,0)
 	deck.size=Vector2(435,0)
 	var accent:=ColorRect.new()
@@ -111,23 +116,23 @@ func _ready() -> void:
 	section_subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	deck.add_child(section_subtitle)
 	var separator:=Control.new()
-	separator.custom_minimum_size.y=6
+	separator.custom_minimum_size.y=2
 	deck.add_child(separator)
 	home_page=_make_page("home")
-	continue_button=_button("LANJUTKAN  >",true)
+	continue_button=_button("LANJUTKAN",true)
 	home_page.add_child(continue_button)
 	continue_button.pressed.connect(_continue)
-	start_button=_button("MULAI PETUALANGAN  >",false)
+	start_button=_button("MAIN BARU",false)
 	home_page.add_child(start_button)
 	start_button.pressed.connect(_open.bind("grade"))
-	settings_button=_button("PENGATURAN  >",false)
+	settings_button=_button("PENGATURAN",false)
 	home_page.add_child(settings_button)
 	settings_button.pressed.connect(_open.bind("settings"))
 	var bottom_row:=HBoxContainer.new()
 	bottom_row.add_theme_constant_override("separation",9)
 	home_page.add_child(bottom_row)
-	help_button=_button("Cara bermain",false,true)
-	exit_button=_button("Keluar",false,true)
+	help_button=_button("CARA MAIN",false,true)
+	exit_button=_button("KELUAR",false,true)
 	for b in [help_button,exit_button]:
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		bottom_row.add_child(b)
@@ -139,7 +144,7 @@ func _ready() -> void:
 		grade_page.add_child(b)
 		grade_buttons.append(b)
 		b.pressed.connect(_choose_grade.bind(Difficulty.IDS[i]))
-	back_button=_button("<  Kembali",false,true)
+	back_button=_button("KEMBALI",false,true)
 	grade_page.add_child(back_button)
 	back_button.pressed.connect(_open.bind("home"))
 	settings_page=_make_page("settings")
@@ -147,21 +152,21 @@ func _ready() -> void:
 	home_sfx=_slider(settings_page,"Efek suara",.80)
 	home_music.value_changed.connect(_level_changed)
 	home_sfx.value_changed.connect(_level_changed)
-	var close_settings:=_button("<  Kembali",false,true)
+	var close_settings:=_button("KEMBALI",false,true)
 	settings_page.add_child(close_settings)
 	close_settings.pressed.connect(_open.bind("home"))
 	help_page=_make_page("help")
 	for line in ["WASD / Panah     Jalan","Shift     Lari        Space     Lompat","Q / E atau klik kanan + geser     Kamera","F     Bicara dengan NPC","M     Peta         J     Jurnal misi","Esc     Pause dan simpan game"]:
 		var l:=_label(line,16,PAPER,true)
 		help_page.add_child(l)
-	var close_help:=_button("<  Kembali",false,true)
+	var close_help:=_button("KEMBALI",false,true)
 	help_page.add_child(close_help)
 	close_help.pressed.connect(_open.bind("home"))
 	exit_page=_make_page("exit")
-	var no:=_button("<  Kembali ke menu",true)
+	var no:=_button("KEMBALI KE MENU",true)
 	exit_page.add_child(no)
 	no.pressed.connect(_open.bind("home"))
-	var yes:=_button("Keluar dari game",false)
+	var yes:=_button("KELUAR DARI GAME",false)
 	exit_page.add_child(yes)
 	yes.pressed.connect(func():sound_requested.emit("ui_click");quit_requested.emit())
 	error_label=_label("",15,GOLD,true)
@@ -174,18 +179,18 @@ func _ready() -> void:
 	saved_card.add_theme_stylebox_override("panel",_box(Color(.035,.10,.14,.87),Color(.53,.87,.74,.48),14,1,15))
 	add_child(saved_card)
 	saved_card.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	saved_card.offset_left=-314
+	saved_card.offset_left=-294
 	saved_card.offset_right=-44
-	saved_card.offset_top=-210
+	saved_card.offset_top=-155
 	saved_card.offset_bottom=-24
 	saved_card.grow_vertical=Control.GROW_DIRECTION_BEGIN
 	var save_col:=VBoxContainer.new()
 	save_col.add_theme_constant_override("separation",5)
 	saved_card.add_child(save_col)
-	save_heading=_label("PROGRES PETUALANGAN",13,MINT,true)
+	save_heading=_label("SAVE TERAKHIR",13,MINT,true)
 	save_col.add_child(save_heading)
 	saved_text=_label("",15,PAPER,false)
-	saved_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	saved_text.autowrap_mode=TextServer.AUTOWRAP_OFF
 	saved_text.custom_minimum_size.x=210
 	save_col.add_child(saved_text)
 	progress=ProgressBar.new()
@@ -196,6 +201,7 @@ func _ready() -> void:
 	progress.add_theme_stylebox_override("background",_box(Color(.10,.22,.26),Color.TRANSPARENT,4,0,0))
 	progress.add_theme_stylebox_override("fill",_box(MINT,Color.TRANSPARENT,4,0,0))
 	save_col.add_child(progress)
+	progress.hide()
 	resized.connect(_layout_menu)
 	_layout_menu()
 	show_page("home",false)
@@ -209,7 +215,7 @@ func _layout_menu() -> void:
 	while title_size>20 and bold_font.get_string_size(wordmark.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>width:
 		title_size-=1
 	wordmark.add_theme_font_size_override("font_size",title_size)
-	deck.position=Vector2(margin,65)
+	deck.position=Vector2(margin,52)
 	deck.custom_minimum_size.x=width
 	section_subtitle.custom_minimum_size.x=width
 	deck.size.x=width
@@ -219,7 +225,7 @@ func _layout_menu() -> void:
 	location_badge.offset_right=-margin
 	location_badge.offset_left=-margin-171
 	saved_card.offset_right=-margin
-	saved_card.offset_left=-margin-270
+	saved_card.offset_left=-margin-250
 
 func _label(t:String,sz:int,c:Color,strong:bool=false) -> Label:
 	var label:=Label.new()
@@ -309,22 +315,77 @@ func update_save(available:bool,summary:String) -> void:
 	home_page.move_child(continue_button if available else start_button,0)
 	_style_button(start_button,not available)
 	_style_button(continue_button,available)
-	# Pisahkan waktu, level, misi, XP dan tanggal agar tidak terpotong.
-	var formatted:=summary.replace("Save terakhir | ","Save terakhir • ").replace("Cadangan save | ","Cadangan • ")
-	formatted=formatted.replace(": Level ","\nLevel ").replace(" | Utama ","\nUtama ").replace(" | Sekolah ","\nSekolah ").replace(" | XP ","\nXP ").replace(" | ","  •  ")
-	saved_text.text=formatted if available else "Belum ada save.\nMulai petualangan pertamamu!"
+	# Hanya tampilan lobi: sumber data tetap save yang telah divalidasi.
+	saved_text.text=_save_card_text(summary) if available else "Belum ada save.\nPilih MAIN BARU untuk mulai."
 	saved_card.show()
-	var complete_all:bool=available and "Utama 12/12" in summary and "Side 8/8" in summary
-	var complete_main:bool=available and "Utama 12/12" in summary
+	save_heading.text="SAVE TERAKHIR"
+	# Pertahankan node progress untuk kompatibilitas; tidak ditampilkan lagi.
 	var in_school:bool=available and "Sekolah " in summary
-	save_heading.text="BAB 1  •  SEKOLAH" if in_school else ("SEMUA MISI SELESAI" if complete_all else ("MISI UTAMA SELESAI" if complete_main else "PROGRES PETUALANGAN"))
-	save_heading.add_theme_color_override("font_color",GOLD if complete_main else MINT)
 	var re:=RegEx.new()
 	re.compile("Sekolah ([0-9]+)/(5|8)" if in_school else "Utama ([0-9]+)/12")
 	var hit:=re.search(summary)
 	progress.max_value=int(hit.get_string(2)) if in_school and hit else (8 if in_school else 12)
 	progress.value=int(hit.get_string(1)) if hit else 0
-	progress.visible=available
+	progress.hide()
+
+## Baca slot yang sama seperti Main tanpa mengubah state SaveManager asli.
+## Ringkasan lama khusus sekolah tidak menyertakan skor, XP, dan misi kota.
+## Kartu membaca data tervalidasi untuk melengkapi empat baris, termasuk save sekolah.
+func _save_card_text(summary:String) -> String:
+	var game:Node=get_parent()
+	while game!=null and not "save_manager" in game:game=game.get_parent()
+	if game!=null and game.save_manager is SaveStore:
+		var reader:=SaveStore.new()
+		reader.path=game.save_manager.path
+		var saved:=reader.read()
+		if not saved.is_empty() and "quest_npcs" in game and "side_manager" in game and is_instance_valid(game.side_manager):
+			var states:Array=saved["side_states"]
+			var definitions:Array=game.side_manager.definitions
+			var side_done:=0
+			var xp:=0
+			for i in range(states.size()):
+				if int(states[i])==SideQuests.COMPLETED:
+					side_done+=1
+					if i<definitions.size():xp+=int(definitions[i].get("reward",0))
+			var day_text:="Hari — • —"
+			if saved.has("daily"):
+				var daily:Dictionary=saved["daily"]
+				var minute:=int(daily["minute"])
+				day_text="Hari %d • %02d:%02d"%[int(daily["day"]),floori(float(minute)/60.0),minute%60]
+			return "%s\n%s • Skor %d • %d XP\nUtama %d/%d • Side %d/%d\n%s"%[day_text,Difficulty.label(int(saved["grade"])),int(saved["score"]),xp,saved["completed_main"].size(),game.quest_npcs.size(),side_done,states.size(),_format_timestamp(saved.get("saved_at",""))]
+	# Fallback untuk ringkasan lama atau UI yang diuji tanpa scene Main.
+	var line:=summary.get_slice("\n",0)
+	var day_text:="Hari %s • %s"%[_summary_value(line,"Hari ([0-9]+)"),_summary_value(line,"Hari [0-9]+ ([0-9]{2}:[0-9]{2})")]
+	return "%s\n%s • Skor %s • %s XP\nUtama %s • Side %s\n%s"%[day_text,_summary_value(line,"Level ([^ |:]+)"),_summary_value(line,"Skor ([0-9]+)"),_summary_value(line,"XP ([0-9]+)"),_summary_value(line,"Utama ([0-9]+/[0-9]+)"),_summary_value(line,"Side ([0-9]+/[0-9]+)"),_format_timestamp(summary.get_slice("\n",1))]
+
+func _summary_value(line:String,pattern:String) -> String:
+	var re:=RegEx.new()
+	re.compile(pattern)
+	var hit:=re.search(line)
+	return hit.get_string(1) if hit else "—"
+
+## Format tanggal lokal tanpa detik. Tanggal yang hilang/rusak tidak difabrikasi.
+func _format_timestamp(value:Variant) -> String:
+	var text:=str(value).strip_edges()
+	var re:=RegEx.new()
+	re.compile("^([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})(?::[0-9]{2})?(?:Z|[+-][0-9]{2}:?[0-9]{2})?$")
+	var hit:=re.search(text)
+	var year:int
+	var month:int
+	var day:int
+	var hour:int
+	var minute:int
+	if hit:
+		year=int(hit.get_string(1));month=int(hit.get_string(2));day=int(hit.get_string(3))
+		hour=int(hit.get_string(4));minute=int(hit.get_string(5))
+	elif (value is int or value is float) and is_finite(float(value)) and float(value)>=0.0 and float(value)<=253402300799.0:
+		var date:=Time.get_datetime_dict_from_unix_time(int(value))
+		year=date["year"];month=date["month"];day=date["day"];hour=date["hour"];minute=date["minute"]
+	else:return "Tanggal tidak tersedia"
+	if year<1 or month<1 or month>12 or day<1 or hour<0 or hour>23 or minute<0 or minute>59:return "Tanggal tidak tersedia"
+	var month_days:=[31,29 if year%4==0 and (year%100!=0 or year%400==0) else 28,31,30,31,30,31,31,30,31,30,31]
+	if day>month_days[month-1]:return "Tanggal tidak tersedia"
+	return "%02d %s %04d, %02d:%02d"%[day,MONTHS_ID[month-1],year,hour,minute]
 
 func _open(next:String) -> void:
 	sound_requested.emit("ui_click")
@@ -348,10 +409,11 @@ func show_page(next:String,animate:bool=true) -> void:
 	page=next
 	for key in pages:pages[key].visible=key==page
 	error_label.hide()
+	section_subtitle.visible=page!="home"
 	match page:
 		"home":
 			section_title.text="INVESTA KIDZ"
-			section_subtitle.text="Siap jadi penjelajah Kota Ilmu?\nBelajar, bantu teman, dan temukan misi seru!"
+			section_subtitle.text=""
 		"grade":
 			section_title.text="PILIH LEVEL"
 			section_subtitle.text="Pilih tantangan belajarmu. Save lama tetap ada sampai permainan baru disimpan." if has_save else "Pilih level petualanganmu."

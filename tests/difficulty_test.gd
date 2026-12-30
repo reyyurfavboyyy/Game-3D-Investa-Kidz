@@ -34,8 +34,8 @@ func key(code:Key) -> void:
 func _run() -> void:
 	print("TEST PROFILE: ",OS.get_user_data_dir())
 	# Tolak eksekusi langsung dengan profil pemain asli.
-	if ProjectSettings.get_setting("application/config/name")=="Game Investa - Petualangan Ilmu":
-		push_error("Jalankan tes pada salinan proyek dengan config/name berbeda.")
+	if OS.get_user_data_dir().get_file()=="Game Investa - Petualangan Ilmu" or ProjectSettings.get_setting("application/config/name") in ["Game Investa - Petualangan Ilmu","Petualangan Kota Ilmu - Investa Kidz"]:
+		push_error("Jalankan tes pada salinan proyek dengan direktori user:// terisolasi.")
 		quit(1)
 		return
 	change_scene_to_file("res://scenes/main.tscn")
@@ -116,8 +116,30 @@ func _run() -> void:
 		m.save_manager.path=store.path
 		ui.show_home(true,m.save_manager.summary())
 		await tick(.1)
-		check(home.saved_text.text.contains("Level "+label) and int(home.progress.max_value)==8 and int(home.progress.value)==1,label+": kartu lanjutkan dan progres lama")
+		check(home.saved_text.text.contains(label+" • Skor 0 • 0 XP") and home.saved_text.text.contains("Utama 0/12 • Side 0/8") and home.saved_text.text.split("\n").size()==4 and not home.progress.visible and int(home.progress.max_value)==8 and int(home.progress.value)==1,label+": kartu lanjutkan dan progres lama")
 		check(not m.save_manager.read().has("difficulty"),label+": buka menu tidak mengubah save lama")
+		# Kartu harus mengambil angka dari slot sebenarnya, bukan teks contoh.
+		var city_copy:=legacy.duplicate(true)
+		city_copy.erase("school")
+		city_copy["daily"]["location"]="city"
+		city_copy["daily"]["minute"]=780
+		city_copy["completed_main"]=[0,1]
+		city_copy["score"]=10
+		city_copy["side_states"][0]=3
+		city_copy["saved_at"]="2026-08-02 17:45:59"
+		var city_store:=SaveStore.new()
+		city_store.path="user://lobby-city-test-"+nonce+"-"+str(i)+".json"
+		check(city_store.write(city_copy),label+": fixture save kota valid")
+		var city_before:=city_store.read()
+		m.save_manager.path=city_store.path
+		ui.show_home(true,m.save_manager.summary())
+		await tick(.1)
+		var reward:int=int(m.side_manager.definitions[0]["reward"])
+		check(home.saved_text.text=="Hari 1 • 13:00\n%s • Skor 10 • %d XP\nUtama 2/12 • Side 1/8\n02 Agu 2026, 17:45"%[label,reward],label+": empat baris diambil dari save kota aktual")
+		check(city_store.read()==city_before,label+": menampilkan kartu tidak menyimpan ulang")
+		m.save_manager.path=store.path
+		ui.show_home(true,m.save_manager.summary())
+		await tick(.1)
 		home.continue_button.pressed.emit()
 		await tick(.55)
 		s=m.school
