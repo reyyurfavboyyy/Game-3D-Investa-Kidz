@@ -1,5 +1,7 @@
 extends Node3D
 const NPCHeading=preload("res://scripts/npc_heading.gd")
+const AmbientPedestrians=preload("res://scripts/ambient_pedestrians.gd")
+const AmbientAnimals=preload("res://scripts/ambient_animals.gd")
 ## Rutinitas warga: bekerja, merawat taman, istirahat dan menyapa, bukan patroli tanpa tujuan.
 const NONE:=Vector2i(999,999)
 const ROUTINES:={
@@ -36,6 +38,8 @@ var materials:Dictionary={}
 var fountains:Array[Dictionary]=[]
 var birds:Array[Dictionary]=[]
 var kiosks:Array[Node3D]=[]
+var ambient_pedestrians:Node3D
+var ambient_animals:Node3D
 var elapsed:=0.0
 var last_day:=-1
 
@@ -89,6 +93,15 @@ func prepare() -> void:
 		if npc.citizen_name in ["Pak Joko","Bu Nining"]:_place_kiosk(npc,reserved)
 	_make_fountains()
 	_make_birds()
+	# Figuran terpisah dari records, warga misi dan daftar dialog.
+	ambient_pedestrians=AmbientPedestrians.new()
+	ambient_pedestrians.name="AmbientPedestrians"
+	add_child(ambient_pedestrians)
+	ambient_pedestrians.configure(main,schedule)
+	ambient_animals=AmbientAnimals.new()
+	ambient_animals.name="AmbientAnimals"
+	add_child(ambient_animals)
+	ambient_animals.configure(main,schedule)
 	set_physics_process(false)
 
 func _choose_stop(start:Vector2i,anchor:Vector3,seed:int,reserved:Array[Vector2i]) -> Vector2i:
@@ -286,6 +299,9 @@ func _make_birds() -> void:
 			hinge.position.x=s*.08
 			_box(hinge,Vector3(s*.30,0,.025),Vector3(.58,.045,.18),Color("#536778"))
 			wings.append(hinge)
+		# Dua kawanan masing-masing tiga ekor yang sudah ada, tanpa bayangan dinamis.
+		for mesh in bird.find_children("*","MeshInstance3D",true,false):
+			mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var center:=Vector3(-102,11.5,-103) if i<3 else Vector3(-102,11.5,-19)
 		birds.append({"node":bird,"wings":wings,"center":center,"angle":float(i%3)*.9,"height":float(i%3)*.28})
 

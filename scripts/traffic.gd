@@ -16,6 +16,9 @@ var entered:=false
 var stop_reason:="JALAN"
 var controller
 var tail:StandardMaterial3D
+var headlights:StandardMaterial3D
+var headlights_on:=false
+var day_clock:Node
 
 func _ready() -> void:
 	add_to_group("traffic_vehicles")
@@ -30,6 +33,14 @@ func _ready() -> void:
 	tail.emission_energy_multiplier=.15
 	$TailL.material_override=tail
 	$TailR.material_override=tail
+	# Lampu depan hanya material emission, tidak membuat Light3D tambahan.
+	headlights=StandardMaterial3D.new()
+	headlights.albedo_color=Color(1,.94,.56)
+	headlights.roughness=.85
+	headlights.emission=Color(1,.93,.68)
+	headlights.emission_enabled=false
+	$LightL.material_override=headlights
+	$LightR.material_override=headlights
 	if route.size()>=2:
 		position=route[0]
 		var step:Vector3=(route[1]-route[0]).normalized()
@@ -54,7 +65,19 @@ func _release_if_clear() -> void:
 		held_key=Vector2(INF,INF)
 		entered=false
 
+func _update_headlights() -> void:
+	if not is_instance_valid(day_clock):
+		var game:=get_tree().current_scene
+		if game!=null:day_clock=game.get_node_or_null("DayCycle")
+	if not is_instance_valid(day_clock):return
+	var night:bool=day_clock.active and day_clock.phase_name()=="MALAM"
+	if night==headlights_on:return
+	headlights_on=night
+	headlights.emission_enabled=night
+	headlights.emission_energy_multiplier=1.8 if night else 0.0
+
 func _physics_process(delta:float) -> void:
+	_update_headlights()
 	if route.size()<2:return
 	if controller==null:controller=get_tree().get_first_node_in_group("traffic_control")
 	_release_if_clear()
