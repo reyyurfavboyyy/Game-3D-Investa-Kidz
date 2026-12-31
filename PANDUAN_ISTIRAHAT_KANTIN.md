@@ -2,7 +2,11 @@
 
 Saat bel istirahat pukul 09.00, 10 murid kelas yang sebelumnya hanya berdiri di halaman dibagi menjadi kelompok aktivitas. Empat murid berlari, menerima, dan mengoper bola di lapangan; tiga murid berjalan mengantre ke kantin, membeli camilan dan memakannya di area aman; tiga murid lain mengobrol atau berjalan santai. Murid yang sudah mempunyai tugas bantuan/piket tetap bisa ditemui. Tas mereka tetap berada di meja/rak.
 
-Aktivitas berulang mengikuti waktu simulasi, bukan perubahan angka jam. Jadi walaupun waktu sekolah berhenti sementara di pukul 10.00 untuk memberi kesempatan pemain menuntaskan aktivitas opsional, murid terus bergerak. Bel masuk mengakhiri aktivitas dan mengembalikan siswa ke tempat duduk.
+Setelah adegan bel, HUD menghitung mundur 02:00 waktu bermain aktif. Setiap dua detik, jam sekolah maju satu menit dari 09:00 sampai 10:00. Pause, denah, jurnal, dialog, soal dan transaksi kantin tidak menghabiskan waktu. Pemain tetap boleh menekan F di bangku untuk mengakhiri istirahat lebih awal.
+
+Saat tersisa 00:30, pesan “Sebentar lagi masuk kelas!” muncul. Sepuluh murid kelas berjalan kembali; teman yang memberi tugas dan kantin tetap tersedia. Pada 00:00, bel masuk dan transisi layar mengantar pemain dari mana pun di sekolah ke kursinya untuk latihan kelima. Bantuan yang belum selesai tidak mengurangi nilai.
+
+Save saat istirahat menyimpan sisa waktu di school.recess_left. Save lama tanpa data ini mendapat dua menit penuh. Bel dipicu oleh hitung mundur, bukan oleh perubahan angka jam. Uji: tests/recess_timer_test.gd.
 
 ## Kantin Bu Rini
 - Hanya buka pada fase istirahat. Dekati bagian depan konter di sebelah kiri halaman dan tekan F.

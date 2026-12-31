@@ -1,5 +1,5 @@
 extends Node3D
-## Jam permainan tidak memberi batas waktu untuk misi. Satu detik aktif = satu menit game.
+## Satu detik aktif = satu menit game, kecuali istirahat sekolah (09:00–10:00).
 ## Hari bertambah hanya bila pemain memilih tidur di rumah, bukan reset otomatis.
 const HOME_ORIGIN:=Vector3(1600,0,0)
 const HOME_SPAWN:=Vector3(0,.05,.15)
@@ -178,12 +178,16 @@ func _process(delta:float) -> void:
 	# Dialog, kuis, cutscene, peta, pause dan menu tidak menghabiskan waktu.
 	if main.player.controls_enabled and not main.ui.modal_active and not main.map.map_open and not sleeping:
 		var limit:=465.0 if commute else DAY_MAX
+		var advance:=delta
 		if main.school_active and not main.school.all_done():
 			match main.school.period:
 				"morning":limit=535.0
-				"recess":limit=600.0
+				"recess":
+					limit=600.0
+					advance=delta*60.0/main.school.RECESS_SECONDS
+					main._advance_recess(delta)
 				_:limit=SCHOOL_CAP
-		if minutes<limit:minutes=minf(limit,minutes+delta)
+		if minutes<limit:minutes=minf(limit,minutes+advance)
 	home_marker.visible=not home_active and not main.school_active and main.player.global_position.distance_to(home_entrance)>3.0
 	_update_display(false)
 	_update_character_fill()

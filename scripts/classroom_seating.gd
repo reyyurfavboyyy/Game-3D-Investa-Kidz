@@ -35,6 +35,7 @@ var recess_life:Node3D
 var seated:=false
 var transitioning:=false
 var recess:=false
+var returning:=false
 var movement_time:=0.0
 var previous_layer:=2
 var previous_mask:=13
@@ -298,7 +299,10 @@ func recess_bell() -> void:
 	_finish_bell()
 	# Anak melanjutkan langkah sampai tempat masing-masing tanpa terlihat menghilang.
 
-func _start_walk_back() -> void:
+func start_walk_back() -> void:
+	# Peringatan dan bel memakai rute yang sama. Jangan putar ulang rute saat bel.
+	if returning:return
+	returning=true
 	recess_life.stop()
 	movement_time=0
 	for i in range(actors.size()):
@@ -321,16 +325,17 @@ func lesson_bell() -> void:
 	if transitioning:return
 	if seated:release_player()
 	_start_bell("PELAJARAN KEDUA   |   SD INVESTA","KRING... KRING!  |  Bel masuk berbunyi.")
-	_start_walk_back()
+	start_walk_back()
 	await get_tree().create_timer(1.1,false).timeout
 	_camera_local(cut_cam,Vector3(-5.1,2.9,10.0),Vector3(-4,.85,-2.0),65.0)
-	caption.text="Teman-teman kembali ke kelas."
+	caption.text="Saatnya kembali ke kelas."
 	await get_tree().create_timer(1.6,false).timeout
 	# Waktu berjalan dipadatkan dengan fade, sehingga tidak perlu menunggu antrean panjang.
 	var fade:=create_tween()
 	fade.tween_property(curtain,"color:a",1.0,.30)
 	await fade.finished
 	_seat_all()
+	returning=false
 	recess=false
 	_place_player(APPROACH)
 	_camera_local(cut_cam,LESSON_CAMERA,LESSON_TARGET,65.0)
@@ -345,19 +350,21 @@ func lesson_bell() -> void:
 func _seat_all() -> void:
 	recess_life.stop()
 	set_physics_process(false)
-	for i in range(actors.size()):
-		var a:Dictionary=actors[i]
-		var node:Node3D=a["node"]
-		node.position=a["home"]
-		var visual:Node3D=a["visual"]
-		visual.rotation.y=0.0
-		var anim:AnimationPlayer=a["anim"]
-		anim.speed_scale=1.0
-		anim.play("SitRead",.18)
-		anim.seek(fmod(i*.31,3.9),true)
-		a["route"]=[]
-		a["index"]=0
-		a["done"]=true
+	for i in range(actors.size()):_seat_actor(i)
+
+func _seat_actor(i:int) -> void:
+	var a:Dictionary=actors[i]
+	var node:Node3D=a["node"]
+	node.position=a["home"]
+	var visual:Node3D=a["visual"]
+	visual.rotation.y=0.0
+	var anim:AnimationPlayer=a["anim"]
+	anim.speed_scale=1.0
+	anim.play("SitRead",.18)
+	anim.seek(fmod(i*.31,3.9),true)
+	a["route"]=[]
+	a["index"]=0
+	a["done"]=true
 
 func restore_recess() -> void:
 	recess=true
@@ -391,6 +398,9 @@ func _physics_process(delta:float) -> void:
 		var route:Array=a["route"]
 		var index:int=a["index"]
 		if index>=route.size():
+			if returning:
+				_seat_actor(i)
+				continue
 			a["done"]=true
 			if recess and recess_life.active:recess_life.arrive(i)
 			animation.play("Idle",.20)

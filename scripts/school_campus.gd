@@ -14,6 +14,8 @@ var awaiting_arrival:=false
 const SPAWN:=Vector3(-10,.05,-10.4)
 const TOTAL:=8
 const PERIOD_SIZE:=4
+const RECESS_SECONDS:=120.0
+const RETURN_NOTICE:=30.0
 const NAVY:=Color("#375b73")
 const CREAM:=Color("#f1e5cd")
 const BRICK:=Color("#c67856")
@@ -56,6 +58,7 @@ var classroom:Node
 var backpacks:Node3D
 var canteen:Node3D
 var period:="morning"
+var recess_left:=RECESS_SECONDS
 var legacy_completed:=false
 
 func configure(selected_grade:int,visual_style:Node,current_day:int=1) -> void:
@@ -712,7 +715,7 @@ func objective() -> String:
 		if book_state==1:return "Istirahat • Ambil %s dari %s atau kembali ke bangku"%[book_title,helper_name]
 		if book_state==2:return "Istirahat • Serahkan %s ke %s atau kembali ke bangku"%[book_title,friend_name]
 		if clean_state==1:return "Istirahat • Kumpulkan %s %d/3 atau lanjut belajar"%[item_name,collected_litter.size()]
-		return "Istirahat • Jajan, bantu teman, atau kembali ke bangku"
+		return "Istirahat • Jajan, bantu teman, atau ke kelas"
 	return "Belajar • Duduk di bangkumu"
 
 func journal() -> String:
@@ -723,7 +726,9 @@ func map_text() -> String:
 
 func snapshot(global_pos:Vector3) -> Dictionary:
 	var p:Vector3=to_local(global_pos)
-	return {"schedule_version":1,"period":period,"legacy_completed":legacy_completed,"correct":correct.duplicate(),"book_state":book_state,"clean_state":clean_state,"litter":collected_litter.duplicate(),"gate_open":gate_open,"position":[clampf(p.x,-20,20),clampf(p.y,.05,4),clampf(p.z,-20,21.2)]}
+	var data:={"schedule_version":1,"period":period,"legacy_completed":legacy_completed,"correct":correct.duplicate(),"book_state":book_state,"clean_state":clean_state,"litter":collected_litter.duplicate(),"gate_open":gate_open,"position":[clampf(p.x,-20,20),clampf(p.y,.05,4),clampf(p.z,-20,21.2)]}
+	if period=="recess":data["recess_left"]=recess_left
+	return data
 
 func restore(data:Dictionary) -> Vector3:
 	correct.clear()
@@ -745,7 +750,13 @@ func restore(data:Dictionary) -> Vector3:
 		gate_visual.position.x=6.2
 		dismissal.restore_dismissed()
 	elif period=="recess":
+		# Save lama tidak mencatat sisa detik. Berikan istirahat penuh, termasuk di jam 10:00.
+		var left:Variant=data.get("recess_left",RECESS_SECONDS)
+		recess_left=RECESS_SECONDS
+		if (left is float or left is int) and is_finite(float(left)):
+			recess_left=clampf(float(left),0.0,RECESS_SECONDS)
 		classroom.restore_recess()
+		if recess_left<=RETURN_NOTICE:classroom.start_walk_back()
 	_refresh()
 	var pos:Array=data.get("position",[SPAWN.x,SPAWN.y,SPAWN.z])
 	return to_global(Vector3(float(pos[0]),maxf(.05,float(pos[1])),float(pos[2])))

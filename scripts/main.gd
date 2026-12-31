@@ -247,8 +247,16 @@ func _refresh_hud() -> void:
 		learning_record.school_done=school.tasks_done()
 		learning_record.school_total=school.task_total()
 		learning_record.school_side_done=school.side_done()
-		ui.update_school_hud(quiz.grade,school.tasks_done(),school.objective(),school.period_name(),school.side_done(),school.task_total())
-		if school.period=="recess":ui.hud_label.text+=" • Uang saku "+_rupiah(pocket_money)
+		var period_label:String=school.period_name()
+		var objective:String=school.objective()
+		if school.period=="recess":
+			var seconds:=ceili(school.recess_left)
+			period_label+=" %02d:%02d"%[floori(seconds/60.0),seconds%60]
+			objective=objective.trim_prefix("Istirahat • ")
+			if school.recess_left<=SchoolCampus.RETURN_NOTICE:
+				objective="Sebentar lagi masuk kelas!\n"+objective
+		ui.update_school_hud(quiz.grade,school.tasks_done(),objective,period_label,school.side_done(),school.task_total())
+		if school.period=="recess":ui.hud_label.text+="\nUang saku "+_rupiah(pocket_money)
 		return
 	var past:int=0
 	for entry in city_history:past+=int(entry.get("score",0))
@@ -1091,10 +1099,27 @@ func _show_home_report() -> void:
 	player.velocity=Vector3.ZERO
 	ui.show_learning_report(row,learning_record.report_text(row),false)
 
-## Pembelajaran duduk: dua sesi, dengan bel dan jeda bebas di tengahnya.
+## Dua sesi belajar dengan bel dan waktu istirahat.
+# DayCycle memanggil ini hanya saat pemain bebas menjelajah. Jam di HUD
+# bukan pemicu bel: mengatur jam atau memuat save lama tidak memotong istirahat.
+func _advance_recess(delta:float) -> void:
+	if class_transition or class_session or closing or active_npc!=null or school.classroom.transitioning:return
+	var before:=ceili(school.recess_left)
+	school.recess_left=maxf(0.0,school.recess_left-delta)
+	if school.recess_left<0.00001:
+		school.recess_left=0.0
+		_start_class_session()
+		return
+	if before!=ceili(school.recess_left):
+		if before>SchoolCampus.RETURN_NOTICE and school.recess_left<=SchoolCampus.RETURN_NOTICE:
+			school.classroom.start_walk_back()
+		_refresh_hud()
+
 func _start_class_session() -> void:
 	if not school_active or class_session or class_transition or school.all_done():return
-	if not player.controls_enabled or active_npc!=null or not school.classroom.near_seat():return
+	if not player.controls_enabled or active_npc!=null:return
+	var bell_due:bool=school.period=="recess" and school.recess_left<=0.0
+	if not bell_due and not school.classroom.near_seat():return
 	class_transition=true
 	class_token+=1
 	player.controls_enabled=false
@@ -1157,6 +1182,7 @@ func _finish_class_period() -> void:
 	ui.prompt.hide()
 	if school.period=="morning":
 		school.period="recess"
+		school.recess_left=SchoolCampus.RECESS_SECONDS
 		daily.set_time(540.0)
 		school._refresh()
 		await school.classroom.recess_bell()
