@@ -44,7 +44,7 @@ static func _cone(parent:Node3D,nm:String,pos:Vector3,top:float,bottom:float,h:f
 	m.radial_segments=16
 	return _part(parent,nm,m,pos,c,Vector3(1,1,depth))
 
-static func _glasses(parent:Node3D, center:Vector3, spacing:float, radius:float, c:Color) -> void:
+static func _glasses(parent:Node3D, center:Vector3, spacing:float, radius:float, c:Color, pupil:bool=false) -> void:
 	for side in [-1,1]:
 		var ring:=TorusMesh.new()
 		ring.inner_radius=radius-.009
@@ -53,7 +53,7 @@ static func _glasses(parent:Node3D, center:Vector3, spacing:float, radius:float,
 		ring.ring_segments=8
 		var n:=_part(parent,"Frame",ring,center+Vector3(side*spacing,0,0),c,Vector3(1,.8,1))
 		n.rotation.x=PI/2
-		_box(parent,"Temple",center+Vector3(side*(spacing+radius),0,.065),Vector3(.014,.014,.14),c)
+		_box(parent,"Temple",center+Vector3(side*(spacing+radius+(.022 if pupil else 0.0)),0,.122 if pupil else .065),Vector3(.014,.014,.252 if pupil else .14),c).rotation.y=side*.18 if pupil else 0.0
 	_box(parent,"Bridge",center,Vector3(maxf(.025,2*(spacing-radius)),.012,.015),c)
 
 static func _skirt(mesh:ArrayMesh,variant:int,casual:bool=false) -> void:
@@ -75,11 +75,96 @@ static func _skirt(mesh:ArrayMesh,variant:int,casual:bool=false) -> void:
 			st.set_weights(PackedFloat32Array([1-movement,movement*left,movement*(1-left),0]))
 			st.add_vertex(v)
 	st.generate_normals()
-	var mat:=_mat(Color("#30405a") if casual else (Color("#782328") if variant%2==0 else Color("#85272d")))
+	var mat:=_mat(Color("#443353") if casual else (Color("#782328") if variant%2==0 else Color("#85272d")))
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	mat.next_pass=SkinStyle.get_toon_pass()
 	st.set_material(mat)
 	st.commit(mesh)
+
+# ID tokoh tidak berubah saat peran tugas berganti atau saat bertemu di kota.
+const NAMED_PUPILS:={"Dina":30,"Fajar":31,"Lala":32,"Bimo":33,"Ari":34,"Tari":35,"Raka":40,"Siti":41,"Nisa":42}
+const RAKA:=40
+const DINA:=30
+const HAIR_COLORS:=[Color("#2c2330"),Color("#432b24"),Color("#241e23"),Color("#393038"),Color("#2b2020")]
+const ACCENTS:=[Color("#efaa31"),Color("#d3656b"),Color("#5596aa"),Color("#8b78c0"),Color("#eab588")]
+
+static func _width(id:int) -> float:
+	return 1.06 if id==RAKA else .86+float(posmod(id*7,13))*.023
+
+static func _face_length(id:int) -> float:
+	return .92 if id==RAKA else .90+float(posmod(id*5+3,11))*.021
+
+static func _depth(id:int) -> float:
+	return .94+float(posmod(id*11,7))*.024
+
+static func _haircut(id:int,girl:bool) -> String:
+	if girl:
+		if id in [DINA,4,26]:return "double_bun"
+		if id in [32,2,24]:return "bob"
+		if id in [41,0,6]:return "pigtails"
+		return "ponytail"
+	if id in [RAKA,7]:return "curls"
+	if id in [31,5,11]:return "side_part"
+	if id in [33,3]:return "crop"
+	return "quiff"
+
+# Semua bagian rambut sewarna disatukan sekali, bukan satu draw call per ikal.
+static func _lock(st:SurfaceTool,shape:SphereMesh,p:Vector3,size:Vector3,roll:float=0.0) -> void:
+	var pose:=Transform3D(Basis(Vector3.BACK,roll).scaled_local(size),p)
+	st.append_from(shape,0,pose)
+
+static func _hair(pivot:Node3D,id:int,cut:String) -> void:
+	var st:=SurfaceTool.new()
+	var ball:=SphereMesh.new()
+	ball.radius=.5
+	ball.height=1.0
+	ball.radial_segments=10
+	ball.rings=6
+	var color:Color=Color("#372423") if id==RAKA else HAIR_COLORS[posmod(id,HAIR_COLORS.size())]
+	var accent:Color=ACCENTS[posmod(id,ACCENTS.size())]
+	var sign_x:=1.0 if id%3==1 else -1.0
+	# Mahkota menutup ujung rambut runcing lama, tanpa menyentuh mata atau telinga.
+	_lock(st,ball,Vector3(0,1.405,-.038),Vector3(.475,.304,.448))
+	_lock(st,ball,Vector3(0,1.32,.059),Vector3(.432,.382,.282))
+	for side in [-1,1]:
+		_lock(st,ball,Vector3(side*.185,1.349,-.054),Vector3(.109,.212,.25),side*.16)
+	match cut:
+		"curls":
+			for i in range(11):
+				var a:=TAU*float(i)/11.0
+				var r:=.167+.024*cos(3.0*a)
+				_lock(st,ball,Vector3(.185*cos(a),1.424+.022*sin(4.0*a),-.042+.174*sin(a)),Vector3(r*1.1,r*.98,r))
+			for i in range(6):
+				var a:=TAU*float(i)/6.0
+				_lock(st,ball,Vector3(.114*cos(a),1.514+.014*sin(3*a+.6),-.042+.12*sin(a)),Vector3(.18,.164,.18))
+			_lock(st,ball,Vector3(0,1.55,-.045),Vector3(.19,.147,.19))
+		"side_part":
+			_lock(st,ball,Vector3(-.085*sign_x,1.417,-.197),Vector3(.323,.145,.161),.35*sign_x)
+			_lock(st,ball,Vector3(.154*sign_x,1.421,-.147),Vector3(.174,.132,.154),-.45*sign_x)
+		"crop":
+			_lock(st,ball,Vector3(0,1.419,-.156),Vector3(.44,.157,.249))
+		"quiff":
+			for i in range(3):
+				_lock(st,ball,Vector3((i-1)*.112,1.485+.028*i,-.108),Vector3(.161,.221,.272),-.54)
+		"double_bun","pigtails":
+			var high:=cut=="double_bun"
+			for side in [-1,1]:
+				var pos:=Vector3(side*.219,1.517 if high else 1.22,.06)
+				_lock(st,ball,pos,Vector3(.19,.19,.19) if high else Vector3(.15,.38,.164),side*.22)
+				_oval(pivot,"Ribbon",Vector3(side*.185,1.451 if high else 1.353,.048),Vector3(.143,.07,.165),accent).rotation.z=side*.42
+		"bob":
+			for side in [-1,1]:
+				_lock(st,ball,Vector3(side*.193,1.26,.001),Vector3(.138,.414,.278))
+			_lock(st,ball,Vector3(0,1.265,.102),Vector3(.437,.406,.197))
+		"ponytail":
+			_lock(st,ball,Vector3(0,1.333,.194),Vector3(.227,.425,.196))
+			_oval(pivot,"Ribbon",Vector3(0,1.463,.147),Vector3(.212,.088,.18),accent)
+	if cut in ["bob","double_bun","ponytail","pigtails"]:
+		for i in range(3):
+			_lock(st,ball,Vector3((i-1)*.115,1.426+.008*i,-.194+.023*absf(i-1)),Vector3(.194,.173,.14),sign_x*.22)
+		_oval(pivot,"HairClip",Vector3(-.154*sign_x,1.419,-.232),Vector3(.092,.037,.033),accent).rotation.z=.50*sign_x
+	var hair_mesh:=st.commit()
+	_part(pivot,"StudentHair",hair_mesh,Vector3.ZERO,color)
 
 static func student(model:Node3D, variant:int, girl:bool) -> void:
 	model.set_meta("student_variant",variant)
@@ -97,32 +182,22 @@ static func student(model:Node3D, variant:int, girl:bool) -> void:
 	model.set_meta("student_mesh_uniform_bag",updated)
 	model.set_meta("student_outfit","uniform_bag")
 	model.set_meta("student_bag_carried",true)
-	var width:=.86+float(posmod(variant*7,13))*.023
-	# Aksesori ikut bone Head ketika berjalan, membaca, atau bicara.
+	var cut:=_haircut(variant,girl)
+	model.set_meta("student_haircut",cut)
 	var head:=BoneAttachment3D.new()
 	head.name="HeadAccessories"
 	head.bone_name="Head"
 	skel.add_child(head)
 	var pivot:=Node3D.new()
 	head.add_child(pivot)
-	pivot.transform=skel.get_bone_global_rest(skel.find_bone("Head")).affine_inverse()
-	var hair:=Color("#262324")
-	if girl:
-		if variant%3==0:
-			# Rambut bob sebahu dengan dua sisi membingkai pipi.
-			for side in [-1,1]:
-				_oval(pivot,"Bob",Vector3(side*.194*width,1.25,.026),Vector3(.14,.37,.23),hair)
-			_oval(pivot,"BobBack",Vector3(0,1.30,.098),Vector3(.40,.40,.23),hair)
-		elif variant%3==1:
-			for side in [-1,1]:
-				_oval(pivot,"TwinTail",Vector3(side*.21,1.23,.085),Vector3(.14,.40,.15),hair)
-				_oval(pivot,"HairTie",Vector3(side*.21,1.37,.088),Vector3(.15,.055,.16),Color("#e5b36d"))
-		else:
-			_oval(pivot,"Ponytail",Vector3(0,1.27,.18),Vector3(.18,.42,.20),hair)
-			_oval(pivot,"HairTie",Vector3(0,1.43,.15),Vector3(.18,.06,.16),Color("#cd7384"))
-		_box(pivot,"HairClip",Vector3(-.145*width,1.405,-.16),Vector3(.074,.022,.025),Color("#e8b454")).rotation.z=.30
-	if variant%4==0 or variant%7==0:
-		_glasses(pivot,Vector3(0,1.295,-.264),.105*width,.065,Color("#3e3332") if variant%2==0 else Color("#375b73"))
+	# Sesuaikan aksesori dengan bentuk kepala yang sama pada setiap pakaian.
+	var scale_head:=Vector3(_width(variant),_face_length(variant),_depth(variant))
+	var rest:=Transform3D(Basis.from_scale(scale_head),Vector3(0,1.36*(1.0-scale_head.y),0))
+	pivot.transform=skel.get_bone_global_rest(skel.find_bone("Head")).affine_inverse()*rest
+	_hair(pivot,variant,cut)
+	if variant in [RAKA,32,35,4,9,26]:
+		var spacing:=.092+float(posmod(variant*3,7)-3)*.007
+		_glasses(pivot,Vector3(0,1.265,-.258),spacing,.065,Color("#263046") if variant==RAKA else Color("#543642"),true)
 
 static func teacher(npc:CharacterBody3D,outfit:Color=Color("#b87467"),variant:int=0) -> void:
 	# Model dewasa terpisah: Bu Mirna, bukan model warga laki-laki.
@@ -211,9 +286,14 @@ shader_type spatial;
 render_mode diffuse_burley,specular_schlick_ggx;
 uniform vec4 shirt_color : source_color = vec4(0.78,0.77,0.75,1.0);
 uniform vec4 shorts_color : source_color = vec4(0.47,0.13,0.12,1.0);
+uniform bool striped=false;
 void fragment() {
 	float is_shirt = smoothstep(0.700,0.704,UV2.x);
 	ALBEDO = mix(shorts_color.rgb,shirt_color.rgb,is_shirt);
+	if (striped) {
+		float stripe=1.0-smoothstep(0.022,0.026,abs(UV2.x-0.885));
+		ALBEDO=mix(ALBEDO,vec3(0.96,0.81,0.53),stripe);
+	}
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.24;
 }
@@ -222,9 +302,11 @@ void fragment() {
 	material.shader=cloth_shader
 	material.next_pass=SkinStyle.get_toon_pass()
 	if outfit=="casual":
-		var colors:Array[Color]=[Color("#3b8b81"),Color("#c77d45"),Color("#397fae"),Color("#a66c88")]
-		material.set_shader_parameter("shirt_color",colors[posmod(variant,colors.size())])
-		material.set_shader_parameter("shorts_color",Color("#29364d"))
+		# Kaus biru dan celana navy adalah kombinasi khusus pemain.
+		var shirt:=Color("#e47732") if variant==RAKA else (Color("#9b5e9b") if variant==DINA else Color("#338173"))
+		material.set_shader_parameter("shirt_color",shirt)
+		material.set_shader_parameter("striped",variant==RAKA)
+		material.set_shader_parameter("shorts_color",Color("#414739") if variant==RAKA else Color("#443353"))
 	else:
 		material.set_shader_parameter("shirt_color",Color("#c5c5bf"))
 		material.set_shader_parameter("shorts_color",Color("#7d2825"))
@@ -249,10 +331,12 @@ static func set_student_outfit(model:Node3D,outfit:String) -> bool:
 	return true
 
 static func _student_mesh(src:ArrayMesh,variant:int,girl:bool,outfit:String) -> ArrayMesh:
-	var width:=.86+float(posmod(variant*7,13))*.023
-	var length:=.90+float(posmod(variant*5+3,11))*.021
+	var width:=_width(variant)
+	var length:=_face_length(variant)
 	var jaw:=.84+float(posmod(variant*3+1,9))*.045
-	var hair_style:=posmod(variant,5)
+	var depth:=_depth(variant)
+	var eye_scale:=.86+float(posmod(variant*3,5))*.065
+	var eye_offset:=float(posmod(variant*3,7)-3)*.007
 	var head_height:=1.36
 	var updated:=ArrayMesh.new()
 	for s in range(src.get_surface_count()):
@@ -274,24 +358,24 @@ static func _student_mesh(src:ArrayMesh,variant:int,girl:bool,outfit:String) -> 
 				if tc.r>tc.g*1.12 and tc.g>tc.b*1.05 and tc.r>.28:cols[i]=tone
 			# Bentuk pipi, jarak mata, dan hidung berbeda dengan deformasi lokal halus.
 			if v.y>1.13 and v.y<1.40 and v.z<-.13:
-				var eye:=exp(-pow((v.y-1.29)/.065,2.0))*exp(-pow((absf(v.x)-.10)/.085,2.0))
-				v.x+=signf(v.x)*eye*float(posmod(variant*3,7)-3)*.009
+				var eye:=exp(-pow((v.y-1.265)/.069,2.0))*exp(-pow((absf(v.x)-.092)/.073,2.0))
+				v.x+=signf(v.x)*eye*eye_offset
+				v.y+=(v.y-1.265)*eye*(eye_scale-1.0)
 				var nose:=exp(-pow(v.x/.054,2.0)-pow((v.y-1.235)/.066,2.0))
 				v.z+=nose*float(posmod(variant*5,7)-3)*.009
 			var blend:=smoothstep(1.025,1.13,v.y)
 			var chin:=1.0-smoothstep(1.12,1.29,v.y)
 			var sx:=lerpf(1.0,width*lerpf(1.0,jaw,chin),blend)
 			var sy:=lerpf(1.0,length,blend)
-			var sz:=lerpf(1.0,.94+float(posmod(variant*11,7))*.024,blend)
+			var sz:=lerpf(1.0,depth,blend)
 			v.x*=sx
 			v.y=lerpf(v.y,head_height+(v.y-head_height)*sy,blend)
 			v.z*=sz
-			# Ubah siluet rambut asli, bukan hanya warna seragam.
-			var crown:=smoothstep(1.35,1.52,v.y)
-			var flatten:float=[.0,.085,.035,.105,.055][hair_style]
-			if girl:flatten=maxf(flatten,.07)
-			v.y-=crown*flatten
-			v.x+=crown*float(hair_style-2)*.013
+			# Padatkan hanya puncak rambut bawaan. Hindari lipatan/balik normal.
+			var crown:=smoothstep(1.307,1.39,v.y)
+			v.x*=1.0-.27*crown
+			v.z=lerpf(v.z,(v.z+.04)*.67-.04,crown)
+			if v.y>1.37:v.y=1.37+(v.y-1.37)*.46
 			verts[i]=v
 			if i<normals.size():normals[i]=Vector3(normals[i].x/sx,normals[i].y/sy,normals[i].z/sz).normalized()
 		arr[Mesh.ARRAY_VERTEX]=verts

@@ -101,7 +101,7 @@ func configure_profile(data:Dictionary) -> void:
 func configure_city_avatar() -> void:
 	var female_names:Array=["Bu Rani","Dina","Bu Sari","Kak Maya","Bu Intan","Kak Lestari","Kak Wulan","Bu Nining","Kak Rini","Kak Sinta","Bu Tia","Kak Rere"]
 	if citizen_name in ["Dina","Raka"]:
-		use_school_avatar(.94,61 if citizen_name=="Dina" else 62,citizen_name=="Dina")
+		use_school_avatar(.94,0,citizen_name=="Dina")
 		# Saat ditemui di kota, kedua sahabat belajar sudah memakai pakaian santai.
 		preload("res://scripts/school_characters.gd").set_student_outfit(school_avatar,"casual")
 	elif citizen_name in female_names:
@@ -211,7 +211,9 @@ func use_school_avatar(height_scale:float=.93,variant:int=0,girl:bool=false) -> 
 	school_avatar.name="SchoolAvatar"
 	visual.add_child(school_avatar)
 	school_avatar.scale=Vector3.ONE*height_scale
-	preload("res://scripts/school_characters.gd").student(school_avatar,variant,girl)
+	const Characters=preload("res://scripts/school_characters.gd")
+	# Profil ikut nama, bukan urutan spawn atau giliran tugas hari itu.
+	Characters.student(school_avatar,Characters.NAMED_PUPILS.get(citizen_name,variant),girl)
 	var players:=school_avatar.find_children("*","AnimationPlayer",true,false)
 	if not players.is_empty():
 		school_animation=players[0]
