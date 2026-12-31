@@ -119,7 +119,7 @@ func journal_text() -> String:
 	var lines:Array[String]=[]
 	if suspended:lines.append(suspend_reason+"\n")
 	for i in range(states.size()):
-		var line:="%s  |  %s"%[title(i),status_text(i)]
+		var line:="%s • %s"%[title(i),status_text(i)]
 		if state(i)==ACTIVE or state(i)==READY:
 			line+=" → "+str(objective(i)["label"])
 		lines.append(line)

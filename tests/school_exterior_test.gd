@@ -48,9 +48,9 @@ func _run() -> void:
 	check(_free(s,Vector3(5.1,0,4.3),Vector3(10.2,0,9.7)) and _free(s,Vector3(5.2,0,9.9),Vector3(10.8,0,4.3)),"jalur permainan bola bebas")
 	var labels:Array=s.find_children("*","Label3D",true,false)
 	check(not labels.any(func(l):return l.text.begins_with("LEVEL ")),"tanpa level di fasad")
-	check(labels.any(func(l):return l.text.begins_with("SELAMAT PAGI") and l.position.z< -18 and l.visibility_range_end<=13.25),"sapaan statis hanya dekat papan tulis")
-	check(e.get_node("SchoolTitle").text=="SD INVESTA • SEKOLAH CERIA" and e.get_node("ClassTitle").position.x==-10 and e.get_node("LibraryTitle").position.x==9,"papan terpusat dan segaris dengan kedua pintu")
-	var lines:=["07:00 BELAJAR 1","08:00 ISTIRAHAT","10:00 BELAJAR 2","12:00 PULANG"]
+	check(labels.any(func(l):return l.text.begins_with("SELAMAT PAGI") and l.position.z< -18 and l.visibility_range_end<=13.25),"sapaan pagi hanya dekat papan tulis")
+	check(e.get_node("SchoolTitle").text=="SEKOLAH CERIA" and e.get_node("ClassTitle").position.x==-10 and e.get_node("LibraryTitle").position.x==9,"papan terpusat dan segaris dengan kedua pintu")
+	var lines:=["07:00 Jam Pelajaran 1","09:00 Istirahat","10:00 Jam Pelajaran 2","12:00 Pulang"]
 	var last_y:=2.7
 	var fit:=true
 	for i in range(lines.size()):

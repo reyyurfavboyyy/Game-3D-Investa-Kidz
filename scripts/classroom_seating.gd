@@ -56,6 +56,7 @@ func configure(s:Node3D) -> void:
 	seat_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(seat_label)
 	seat_label.global_position=campus.to_global(SEAT+Vector3(0,1.45,0))
+	_relax_seated_arms()
 	_prepare_actors()
 	recess_life=RecessLife.new()
 	recess_life.name="SchoolRecessLife"
@@ -63,6 +64,34 @@ func configure(s:Node3D) -> void:
 	recess_life.configure(self)
 	_install_sit_clip()
 	set_physics_process(false)
+
+func _relax_seated_arms() -> void:
+	# Salinan lokal untuk siswa di bangku dan pemain; GLB serta klip berjalan tetap asli.
+	var reading:Animation=null
+	for student in campus.seated_students:
+		var players:Array[Node]=student.find_children("*","AnimationPlayer",true,false)
+		if players.is_empty():continue
+		var anim:=players[0] as AnimationPlayer
+		if not anim.has_animation("SitRead"):continue
+		if not reading:
+			reading=anim.get_animation("SitRead").duplicate(true) as Animation
+			for side in ["L","R"]:
+				var path:=NodePath("KidzRig/Skeleton3D:UpperArm_"+side)
+				var track:=reading.find_track(path,Animation.TYPE_ROTATION_3D)
+				if track<0:continue
+				# Ruang Spine: siku kiri berada di +X, kanan di -X.
+				# Dekatkan siku ke tubuh dan arahkan tangan sedikit ke depan.
+				var roll:=deg_to_rad(-11.0 if side=="L" else 11.0)
+				var adjust:=Quaternion(Vector3.RIGHT,deg_to_rad(12.0))*Quaternion(Vector3.BACK,roll)
+				for k in reading.track_get_key_count(track):
+					var key:Quaternion=reading.track_get_key_value(track,k)
+					reading.track_set_key_value(track,k,(adjust*key).normalized())
+		var phase:=anim.current_animation_position
+		var library:=anim.get_animation_library("")
+		library.remove_animation("SitRead")
+		library.add_animation("SitRead",reading)
+		anim.play("SitRead",0.0)
+		anim.seek(phase,true)
 
 func _install_sit_clip() -> void:
 	# Kedua GLB mempunyai rig dan path bone identik. Salin klip, bukan ganti mesh.

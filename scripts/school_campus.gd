@@ -29,6 +29,7 @@ var gate:StaticBody3D
 var gate_visual:Node3D
 var gate_label:Label3D
 var gate_label_inside:Label3D
+var greeting_label:Label3D
 var grade:=4
 var day_number:=1
 var routine:=0
@@ -187,7 +188,7 @@ func _build_campus() -> void:
 	for x in [-3.3,3.3]:
 		_box(self,"GatePillar",Vector3(x,2.0,21),Vector3(.7,4.0,.8),NAVY)
 	_box(self,"GateArch",Vector3(0,4.15,21),Vector3(7.2,.65,.85),NAVY)
-	_sign(self,"SD INVESTA",Vector3(0,4.16,21.48),.015,false,Color("#f9d28b"))
+	_sign(self,"SD INVESTA",Vector3(0,4.16,21.48),.012,false,Color("#f9d28b")).double_sided=false
 	gate=StaticBody3D.new()
 	gate.name="LockedSchoolGate"
 	add_child(gate)
@@ -237,8 +238,8 @@ func _build_campus() -> void:
 	add_child(exterior)
 	exterior.build(self)
 	_box(self,"Chalkboard",Vector3(-10,2.85,-18.72),Vector3(7,1.75,.12),Color("#30564b"),false)
-	# Sapaan papan tulis statis, hanya terlihat dari dalam kelas.
-	var greeting_label:=_sign(self,"SELAMAT PAGI\nBelajar bersama",Vector3(-10,2.85,-18.63),.009,false)
+	# Sapaan mengikuti sesi, hanya terlihat dari dalam kelas.
+	greeting_label=_sign(self,"",Vector3(-10,3.255,-18.63),.0057,false)
 	greeting_label.visibility_range_end=13.25
 	greeting_label.double_sided=false
 	greeting_label.outline_size=2
@@ -420,8 +421,8 @@ func _canteen() -> void:
 	_box(self,"CanteenCounter",Vector3(x+.62,.76,z),Vector3(.92,1.52,3.2),WOOD)
 	for i in range(5):
 		_box(self,"SnackBox",Vector3(x+.65,1.60,z-1.12+i*.56),Vector3(.45,.19,.34),[Color("#e5b44d"),Color("#b06f4b"),Color("#a0c97b"),Color("#e69b79"),Color("#eee4bd")][i],false)
-	_box(self,"KioskPlaque",Vector3(x+1.73,2.59,z),Vector3(.13,.53,2.48),Exterior.TEAL,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var label:=_sign(self,"KANTIN",Vector3(x+1.817,2.59,z),.008,false,Color("#f6e5b6"))
+	_box(self,"KioskPlaque",Vector3(x+1.73,2.915,z+.61),Vector3(.13,.58,1.06),Exterior.TEAL,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var label:=_sign(self,"KANTIN",Vector3(x+1.817,2.915,z+.61),.00425,false,Color("#f6e5b6"))
 	label.double_sided=false
 	label.outline_size=2
 	label.rotation.y=PI/2
@@ -504,7 +505,10 @@ func _npc(id:String,nm:String,role:String,p:Vector3,color:Color,child:bool) -> v
 	if child:
 		npc.get_node("Visual").scale=Vector3.ONE*.88
 		npc.use_school_avatar(.89 if id=="clean" else .94,40+["friend","clean","friend2"].find(id),nm!="Raka")
-	elif id=="teacher":Characters.teacher(npc)
+	elif id=="teacher":
+		Characters.teacher(npc)
+		# Sisakan ruang di bawah tulisan papan saat kamera dekat guru.
+		npc.get_node("NameLabel").position.y-=.075
 	else:Characters.adult(npc,false,color)
 	npc.get_node("Hint").hide()
 	npcs.append(npc)
@@ -655,6 +659,15 @@ func _process(_delta:float) -> void:
 		school_audience.volume_db=linear_to_db(maxf(.0001,main.audio.effects_level*(.027 if quiet else .085) if nearby else .0001))
 
 func _refresh() -> void:
+	if greeting_label:
+		if period=="dismissed" or all_done():
+			greeting_label.text="WAKTUNYA PULANG\nSampai jumpa besok"
+		elif period=="afternoon":
+			greeting_label.text="PELAJARAN KEDUA\nAyo belajar lagi"
+		elif period=="recess":
+			greeting_label.text="ISTIRAHAT\nKembali pukul 10:00"
+		else:
+			greeting_label.text="SELAMAT PAGI\nBelajar bersama"
 	if is_instance_valid(canteen):canteen.set_open(period=="recess" and not awaiting_arrival and not all_done())
 	if is_instance_valid(classroom):classroom.set_seat_available(not awaiting_arrival and not all_done() and not classroom.seated and not get_parent().class_transition and period in ["morning","recess","afternoon"])
 	for i in range(litter_nodes.size()):litter_nodes[i].visible=period=="recess" and clean_state==1 and not collected_litter.has(i)

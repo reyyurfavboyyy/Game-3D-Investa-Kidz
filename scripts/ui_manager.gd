@@ -472,13 +472,13 @@ func update_school_hud(grade:int,done:int,objective:String,period:String="PELAJA
 	hud.call_deferred("reset_size")
 
 func show_question(question:Dictionary,npc:String) -> void:
-	_modal("quiz",npc,"LEVEL "+Difficulty.label(material_id).to_upper()+" | "+str(question.get("category","")).to_upper(),str(question["question"]),true)
+	_modal("quiz",npc,Difficulty.label(material_id).to_upper()+" • "+str(question.get("category","")).to_upper(),str(question["question"]),true)
 	quiz_illustration.texture=LearningIllustrations.subject_icon(str(question.get("category","Pengetahuan Umum")))
 	quiz_illustration.show()
 	var labels:Array=[]
 	for i in range(4):labels.append("%s. %s"%[char(65+i),question["options"][i]])
 	_choices(labels)
-	feedback.text=_quiz_instruction(question,"Pilih jawaban yang paling tepat. | Esc: batal")
+	feedback.text=_quiz_instruction(question,"Pilih jawaban yang paling tepat • Esc: batal")
 	feedback.modulate=Color(.76,.84,.89)
 	feedback.show()
 
@@ -490,7 +490,7 @@ func show_feedback(result:Dictionary) -> void:
 	var correct_text:=options[result["correct_index"]].text
 	mode="feedback"
 	body.text=("Hebat! Jawabanmu benar. +10 poin" if result["correct"] else "Belum tepat. Jawaban benar: "+correct_text)+"\n\n"+str(result["explanation"])
-	feedback.text="Tantangan selesai. Terus semangat belajar!"
+	feedback.text="Tantangan selesai"
 	feedback.modulate=Color(.57,1,.69) if result["correct"] else Color(1,.84,.48)
 	feedback.show()
 	badge.text="HASIL TANTANGAN"
@@ -505,7 +505,7 @@ func show_finish(score:int,maximum:int,side_done:int=0,side_total:int=8,xp:int=0
 	primary.show()
 
 func show_journal(message:String,done:int,total:int,xp:int) -> void:
-	_modal("journal","Jurnal Side Quest","LEVEL %s | %d / %d | XP %d"%[Difficulty.label(material_id).to_upper(),done,total,xp],message,false,true)
+	_modal("journal","Jurnal Side Quest","%s • %d/%d • %d XP"%[Difficulty.label(material_id).to_upper(),done,total,xp],message,false,true)
 	body.add_theme_font_size_override("font_size",17)
 	panel.offset_top=-228
 	panel.offset_bottom=228

@@ -371,8 +371,8 @@ func _clear_content() -> void:
 func _render_header(step: int, count: int) -> void:
 	header_icon.texture = Illustrations.texture("festival" if kind=="festival" else "lab" if phase_kind=="science" else phase_kind)
 	title.text = TITLES[phase_kind] if kind!="festival" else "Festival Ilmu  •  "+TITLES[phase_kind]
-	var festival_text := "Tahap %d/3   |   " % (phase_index+1) if kind=="festival" else ""
-	status.text = "%sLevel %s   |   Hari %d   |   Langkah %d/%d" % [festival_text,Difficulty.label(grade),day,mini(step+1,count),count]
+	var festival_text := "Tahap %d/3 • " % (phase_index+1) if kind=="festival" else ""
+	status.text = "%s%s • Hari %d • Langkah %d/%d" % [festival_text,Difficulty.label(grade).to_upper(),day,mini(step+1,count),count]
 	progress.max_value = count
 	progress.value = step
 	content.add_theme_constant_override("separation",6 if phase_kind=="crossing" else 9)
@@ -504,7 +504,7 @@ func _show_market() -> void:
 	var list: Array[String] = []
 	for id in required_cart:
 		list.append("%dx %s" % [required_cart[id],ITEMS[int(id)]])
-	goal.text = "Uang belanja: %s   |   Daftar: %s" % [_rupiah(budget),", ".join(list)]
+	goal.text = "Uang belanja: %s • Daftar: %s" % [_rupiah(budget),", ".join(list)]
 	if market_stage==0:
 		content.add_child(_label("Pilih jumlah barang di keranjang. Cocokkan dengan daftar belanja.",18))
 		var grid := GridContainer.new()
@@ -693,7 +693,7 @@ func _phase_done() -> void:
 	_clear_content()
 	goal.text = "Latihan selesai!"
 	var message := "Semua langkah berhasil diselesaikan.\n"
-	message += "Percobaan: %d  |  Petunjuk setelah keliru: %d\n" % [attempts if kind=="festival" and phase_index==2 else phase_attempts,mistakes if kind=="festival" and phase_index==2 else phase_mistakes]
+	message += "Percobaan: %d • Petunjuk setelah keliru: %d\n" % [attempts if kind=="festival" and phase_index==2 else phase_attempts,mistakes if kind=="festival" and phase_index==2 else phase_mistakes]
 	message += "Tetap berlatih. Keliru adalah bagian dari belajar."
 	if phase_kind=="science": message += "\nMateri: "+str(science_data[0])
 	var celebration := PanelContainer.new()

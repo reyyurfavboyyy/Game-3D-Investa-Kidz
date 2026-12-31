@@ -10,7 +10,7 @@ const GOLD:=Color("#ffc861")
 const RED:=Color("#db5142")
 const FLAG_POS:=Vector3(-14.65,0,1.25)
 const FLAG_SHADER=preload("res://shaders/school_flag.gdshader")
-const SCHEDULE:=["07:00 BELAJAR 1","08:00 ISTIRAHAT","10:00 BELAJAR 2","12:00 PULANG"]
+const SCHEDULE:=["07:00 Jam Pelajaran 1","09:00 Istirahat","10:00 Jam Pelajaran 2","12:00 Pulang"]
 var pieces:Dictionary={}
 var flag_material:ShaderMaterial
 var elapsed:=0.0
@@ -134,20 +134,21 @@ func _plaque(label:String,caption:String,p:Vector3,w:float,h:float) -> void:
 	_text(label,caption,p+Vector3(0,0,.133),w-.55,h-.205,TRIM)
 
 func _boards() -> void:
-	_plaque("SchoolTitle","SD INVESTA • SEKOLAH CERIA",Vector3(0,4.28,-.025),8.25,1.03)
+	_plaque("SchoolTitle","SEKOLAH CERIA",Vector3(0,4.15,-.025),5.35,.78)
 	# Papan ruang tepat segaris dengan pintu, di depan bel dan tiang kanopi.
 	_plaque("ClassTitle","RUANG KELAS",Vector3(-10,3.94,-.025),3.28,.71)
 	_plaque("LibraryTitle","PERPUSTAKAAN",Vector3(9,3.94,-.025),3.7,.71)
-	# Dua bidang fasad penuh pengganti kaca; tidak ada teks di atas jendela.
-	var x:=-.5
-	_block(Vector3(x,2.11,-4.73),Vector3(3.0,2.17,.125),TIMBER)
-	_block(Vector3(x,2.11,-4.651),Vector3(2.83,2.0,.046),HONEY)
-	_block(Vector3(x,2.83,-4.616),Vector3(2.71,.445,.036),NAVY)
-	_text("ScheduleTitle","JADWAL HARI INI",Vector3(x,2.83,-4.586),2.49,.365,TRIM)
+	# Tengah bukaan dua tiang. Dudukan menonjol melewati ambang jendela.
+	var x:=0.0
+	_block(Vector3(x,2.11,-4.71),Vector3(2.78,2.03,.20),TIMBER)
+	_block(Vector3(x,2.11,-4.55),Vector3(3.0,2.17,.125),TIMBER)
+	_block(Vector3(x,2.11,-4.471),Vector3(2.83,2.0,.046),HONEY)
+	_block(Vector3(x,2.83,-4.436),Vector3(2.71,.445,.036),NAVY)
+	_text("ScheduleTitle","JADWAL HARI INI",Vector3(x,2.83,-4.406),2.49,.365,TRIM)
 	for i in range(4):
 		var y:=2.395-i*.35
-		_block(Vector3(x,y,-4.615),Vector3(2.71,.326,.032),TRIM if i%2==0 else Color("#e1ede0"))
-		_text("Schedule"+str(i),SCHEDULE[i],Vector3(x,y,-4.585),2.50,.307,NAVY)
+		_block(Vector3(x,y,-4.435),Vector3(2.71,.326,.032),TRIM if i%2==0 else Color("#e1ede0"))
+		_text("Schedule"+str(i),SCHEDULE[i],Vector3(x,y,-4.405),2.50,.307,NAVY)
 	x=-15.825
 	_block(Vector3(x,2.145,-4.73),Vector3(2.65,1.77,.12),TIMBER)
 	_block(Vector3(x,2.145,-4.65),Vector3(2.49,1.60,.057),HONEY)

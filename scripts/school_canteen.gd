@@ -50,10 +50,6 @@ func configure(school: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Placeholder bawaan dibuat visual-only; sembunyikan agar tidak menumpuk barang baru.
 	for child in campus.get_children():
-		if child is Label3D and child.text=="KANTIN":
-			# Ukuran tulisan lama menutupi wajah penjaga dan daftar harga.
-			child.pixel_size = .0080
-			child.position.y = 2.59
 		if child is Node3D and (str(child.name).begins_with("SnackBox") or (absf(child.position.x+16.55)<.03 and absf(child.position.y-1.60)<.035 and absf(child.position.z-7.30)<1.20)):
 			child.hide()
 	_build_counter()
@@ -158,13 +154,14 @@ func _build_counter() -> void:
 						var fruit := _oval(goods,"Pisang",a+Vector3(.055*cos(t*PI/2),.035*(1.0-cos(t*PI/2)),t*.155),Vector3(.069,.077,.102),Color("#efd069"))
 						fruit.rotation.y = t*.35
 					_box(goods,"Tangkai",a+Vector3(.015,.06,-.185),Vector3(.035,.04,.05),Color("#78653e"))
-	# Kedua papan menempel di depan konter, tidak tertutup dagangan atau nama Bu Rini.
-	var board:=_box(self,"MenuBoard",Vector3(-16.101,.81,6.51),Vector3(.055,1.10,1.44),Color("#324f58"))
-	var inset:=_box(self,"MenuBoardInset",Vector3(-16.065,.81,6.51),Vector3(.021,1.006,1.34),Color("#f2e2b7"))
-	var prices:=_label3d(self,"MenuPrices",Vector3(-16.041,.81,6.51),"MENU KANTIN\nRoti  3.000\nSusu  4.000\nAir  2.000\nPisang  2.500",.00365,Color("#2e4855"),36)
+	# Harga di lis atap, di atas antrean. Ikuti harga barang, bukan salinan angka.
+	var board:=_box(self,"MenuBoard",Vector3(-15.47,2.915,6.31),Vector3(.13,.58,2.12),Color("#324f58"))
+	var inset:=_box(self,"MenuBoardInset",Vector3(-15.394,2.915,6.31),Vector3(.024,.50,2.04),Color("#f2e2b7"))
+	var menu:="Roti %s    Susu %s\nAir %s    Pisang %s"%[_rupiah(ITEMS.roti.price),_rupiah(ITEMS.susu.price),_rupiah(ITEMS.air.price),_rupiah(ITEMS.pisang.price)]
+	var prices:=_label3d(self,"MenuPrices",Vector3(-15.37,2.915,6.31),menu,.0035,Color("#2e4855"),36)
 	prices.outline_size=0
-	var plaque:=_box(self,"ShopSignBoard",Vector3(-16.101,.91,8.04),Vector3(.055,.64,1.47),Color("#314d5a"))
-	status_sign = _label3d(self,"ShopSign",Vector3(-16.055,.91,8.04),"",.0038,PALE,38)
+	var plaque:=_box(self,"ShopSignBoard",Vector3(-16.101,.91,7.30),Vector3(.055,.64,1.47),Color("#314d5a"))
+	status_sign = _label3d(self,"ShopSign",Vector3(-16.055,.91,7.30),"",.0038,PALE,38)
 	status_sign.outline_size=1
 	for piece in [board,inset,prices,plaque,status_sign]:
 		piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

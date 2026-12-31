@@ -265,6 +265,56 @@ func _place_kiosk(npc:Node3D,reserved:Array[Vector2i]) -> void:
 	schedule._paint(Rect2(Vector2(chosen)-Vector2(1.55,1.55),Vector2(3.1,3.1)),1.0,true)
 	kiosks.append(booth)
 
+# Jari-jari dan tinggi lokal tiap profil diputar 16 sisi seperti KolamSolid.
+# Seluruh ornamen menjadi satu mesh, tanpa collider dan tanpa bayangan tambahan.
+func _fountain_band(st:SurfaceTool,lo:Vector2,hi:Vector2,color:Color) -> void:
+	st.set_color(color)
+	for i in range(16):
+		var a:=Vector2.from_angle(TAU*i/16.0)
+		var b:=Vector2.from_angle(TAU*(i+1)/16.0)
+		var p:=Vector3(a.x*lo.x,lo.y,a.y*lo.x)
+		var q:=Vector3(b.x*lo.x,lo.y,b.y*lo.x)
+		var r:=Vector3(b.x*hi.x,hi.y,b.y*hi.x)
+		var s:=Vector3(a.x*hi.x,hi.y,a.y*hi.x)
+		st.set_normal((s-p).cross(q-p).normalized())
+		for v in [p,q,r,p,r,s]:st.add_vertex(v)
+
+func _park_bowl(top:Node3D) -> void:
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stone:=Color("#eadabe")
+	var trim:=Color("#fff1d5")
+	var slate:=Color("#56818a")
+	# Tinggi diukur dari lantai taman; bibir luar tetap dalam radius asli 6,5.
+	_fountain_band(st,Vector2(6.27,1.10),Vector2(6.5,1.21),slate)
+	_fountain_band(st,Vector2(6.5,1.21),Vector2(6.5,1.29),stone)
+	_fountain_band(st,Vector2(6.5,1.29),Vector2(6.04,1.29),trim)
+	_fountain_band(st,Vector2(6.04,1.29),Vector2(6.04,1.13),stone)
+	# Kaki bertingkat, mangkuk dan cerat di atas tiang asli.
+	_fountain_band(st,Vector2(1.26,1.14),Vector2(1.15,1.34),slate)
+	_fountain_band(st,Vector2(1.15,1.34),Vector2(.86,1.34),trim)
+	_fountain_band(st,Vector2(.86,1.34),Vector2(.54,1.64),stone)
+	_fountain_band(st,Vector2(.54,1.86),Vector2(1.32,2.28),stone)
+	_fountain_band(st,Vector2(1.32,2.28),Vector2(1.37,2.38),slate)
+	_fountain_band(st,Vector2(1.37,2.38),Vector2(1.37,2.48),stone)
+	_fountain_band(st,Vector2(1.37,2.48),Vector2(1.21,2.48),trim)
+	_fountain_band(st,Vector2(1.21,2.48),Vector2(1.21,2.43),stone)
+	_fountain_band(st,Vector2(1.21,2.43),Vector2(.22,2.43),Color("#47c2ce"))
+	_fountain_band(st,Vector2(.22,2.43),Vector2(.15,2.65),slate)
+	_fountain_band(st,Vector2(.15,2.65),Vector2(.025,2.65),trim)
+	var mat:=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.vertex_color_is_srgb=true
+	st.set_material(mat)
+	st.index()
+	var bowl:=MeshInstance3D.new()
+	bowl.name="MangkukTaman"
+	bowl.mesh=st.commit()
+	bowl.position.y=-top.position.y
+	bowl.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bowl.visibility_range_end=155
+	top.add_child(bowl)
+
 func _make_fountains() -> void:
 	for district_name in ["Bukit Hijau","Taman Raya"]:
 		var district:Node3D=main.get_node("WorldExpansion").district_nodes[district_name]
@@ -286,7 +336,11 @@ func _make_fountains() -> void:
 		holder.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(holder)
 		holder.global_position=top.global_position+Vector3(0,.52,0)
-		fountains.append({"node":holder,"batch":batch})
+		var park:bool=district_name=="Taman Raya"
+		if park:
+			_park_bowl(top)
+			holder.global_position.y=district.global_position.y+2.65
+		fountains.append({"node":holder,"batch":batch,"park":park})
 
 func _make_birds() -> void:
 	for i in range(6):
@@ -323,7 +377,15 @@ func _process(delta:float) -> void:
 			var t:=fposmod(elapsed*.82+float(i%12)/12.0,1.0)
 			var a:=floorf(float(i)/12.0)*TAU/3.0+elapsed*.20
 			var pos:=Vector3(cos(a)*t*2.4,t*(1.0-t)*4.6,sin(a)*t*2.4)
-			info["batch"].set_instance_transform(i,Transform3D(Basis.IDENTITY,pos))
+			var drop:=Basis.IDENTITY
+			if info["park"]:
+				# Tiga pancaran dari cerat ke air kolam (2,65 turun ke 1,16).
+				var radial:=Vector3(cos(a),0,sin(a))
+				pos=radial*(3.1*t)+Vector3.UP*(t*(1.0-t)*6.8-1.49*t)
+				var tangent:=(radial*3.1+Vector3.UP*(5.31-13.6*t)).normalized()
+				var across:=radial.cross(Vector3.UP)
+				drop=Basis(across*.76,tangent*2.15,across.cross(tangent)*.76)
+			info["batch"].set_instance_transform(i,Transform3D(drop,pos))
 	for info in birds:
 		var bird:Node3D=info["node"]
 		var c:Vector3=info["center"]

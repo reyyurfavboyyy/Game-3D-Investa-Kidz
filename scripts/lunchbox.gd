@@ -137,7 +137,7 @@ func open_box() -> void:
 	main.ui.feedback.text="Lapar %d%%  •  Haus %d%%\nMakin kecil angkanya, makin kenyang dan segar."%[roundi(hunger),roundi(thirst)]
 	main.ui.feedback.modulate=Color(.55,.9,.8)
 	main.ui.feedback.show()
-	main.ui.primary.text="SIMPAN BEKAL" if held!="" else "KEMBALI"
+	main.ui.primary.text="Simpan bekal" if held!="" else "Kembali"
 	main.ui.primary.show()
 
 func choose(index:int) -> void:
