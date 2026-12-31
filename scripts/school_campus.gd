@@ -1,5 +1,5 @@
 extends Node3D
-const Difficulty=preload("res://scripts/difficulty.gd")
+const Exterior=preload("res://scripts/school_exterior.gd")
 ## Bab 1: Hari sekolah. Tugas akademik terpisah dari nilai kuis kota.
 const NPC=preload("res://scenes/npc.tscn")
 const Characters=preload("res://scripts/school_characters.gd")
@@ -173,7 +173,7 @@ func _build_campus() -> void:
 	# Kampus sekarang benar-benar terhubung ke trotoar utara kota.
 	_box(self,"EntranceWalk",Vector3(0,.038,24.5),Vector3(6.0,.045,5.5),GRAY,false)
 	var yard:=_box(self,"SchoolYard",Vector3(0,.013,5),Vector3(28,.026,33),GRAY,false)
-	if is_instance_valid(style):yard.get_node("Visual").material_override=style._get_surface(2,Color(.62,.63,.58))
+	if is_instance_valid(style):yard.get_node("Visual").material_override=style._get_surface(2,Color(.71,.69,.615))
 	# Batas kampus solid. Celah 6 unit hanya pada gerbang depan.
 	_box(self,"WallNorth",Vector3(0,1.8,-21),Vector3(42,3.6,.35),CREAM)
 	_box(self,"WallWest",Vector3(-21,1.8,0),Vector3(.35,3.6,42),CREAM)
@@ -219,25 +219,26 @@ func _build_campus() -> void:
 	_facade_section(-17.3,-11.4)
 	_facade_section(-8.6,7.6)
 	_facade_section(10.4,17.3)
-	_doorway(-10.0,"LEVEL "+Difficulty.label(grade).to_upper())
-	_doorway(9.0,"PERPUSTAKAAN")
-	_box(self,"SchoolRoof",Vector3(0,4.65,-12),Vector3(35.7,.45,15),BRICK)
-	_box(self,"RoofTrim",Vector3(0,4.46,-4.65),Vector3(35.7,.28,.55),NAVY,false)
+	_doorway(-10.0)
+	_doorway(9.0)
+	_box(self,"SchoolRoof",Vector3(0,4.65,-12),Vector3(35.7,.45,15),CREAM)
+	_box(self,"RoofTrim",Vector3(0,4.46,-4.65),Vector3(35.7,.28,.55),Exterior.TRIM,false)
 	_box(self,"Veranda",Vector3(0,4.0,-2.7),Vector3(34,.24,4.5),NAVY)
 	for x in [-16.5,-4.4,4.4,16.5]:
-		_box(self,"VerandaPillar",Vector3(x,1.96,-.8),Vector3(.36,3.92,.36),CREAM)
-		_box(self,"ColumnBase",Vector3(x,.34,-.8),Vector3(.48,.68,.48),NAVY,false)
-	# Atap miring dan papan nama statis berada di depan fasad, tidak billboard.
-	var front_roof:=_box(self,"RoofSouth",Vector3(0,5.55,-8.2),Vector3(36,.24,8.0),BRICK,false)
-	front_roof.rotation.x=deg_to_rad(19)
-	var back_roof:=_box(self,"RoofNorth",Vector3(0,5.55,-15.8),Vector3(36,.24,8.0),BRICK,false)
-	back_roof.rotation.x=deg_to_rad(-19)
-	_box(self,"RidgeCap",Vector3(0,6.88,-12),Vector3(36,.23,.36),Color("#a85a42"),false)
-	_box(self,"SchoolNameBoard",Vector3(0,4.47,-.36),Vector3(12.5,.66,.16),NAVY,false)
-	_sign(self,"SD INVESTA  •  SEKOLAH CERIA",Vector3(0,4.46,-.24),.014,false,Color("#f9d28b"))
-	_box(self,"CoveredWalkway",Vector3(0,.028,-2.6),Vector3(34,.035,4.6),GRAY,false)
+		_box(self,"VerandaPillar",Vector3(x,1.96,-.8),Vector3(.245,3.92,.245),Exterior.TRIM)
+		_box(self,"ColumnBase",Vector3(x,.26,-.8),Vector3(.385,.52,.385),NAVY,false)
+	var walk:=_box(self,"CoveredWalkway",Vector3(0,.028,-2.6),Vector3(34,.035,4.6),GRAY,false)
+	if is_instance_valid(style):walk.get_node("Visual").material_override=style._get_surface(3,Color("#d6b588"))
+	var exterior:=Exterior.new()
+	exterior.name="SchoolExterior"
+	add_child(exterior)
+	exterior.build(self)
 	_box(self,"Chalkboard",Vector3(-10,2.85,-18.72),Vector3(7,1.75,.12),Color("#30564b"),false)
-	_sign(self,"SELAMAT PAGI\nBelajar bersama",Vector3(-10,2.85,-18.48),.012,false)
+	# Sapaan papan tulis statis, hanya terlihat dari dalam kelas.
+	var greeting_label:=_sign(self,"SELAMAT PAGI\nBelajar bersama",Vector3(-10,2.85,-18.63),.009,false)
+	greeting_label.visibility_range_end=13.25
+	greeting_label.double_sided=false
+	greeting_label.outline_size=2
 	# Tiga baris nyata, dua meja per sisi, lorong tengah selebar sekitar 2 m.
 	for r in range(3):
 		for col in range(4):
@@ -291,26 +292,20 @@ func _build_campus() -> void:
 		for row in range(4):
 			_box(self,"RackDivider",Vector3(x,.28+row*.53,-17.4),Vector3(1.4,.08,.62),NAVY,false)
 			for k in range(4):_box(self,"LibraryBook",Vector3(x-.50+k*.30,.53+row*.53,-17.22),Vector3(.20,.34,.35),[BRICK,NAVY,Color("#e6b755"),GRASS][(row+k)%4],false)
-	# Papan jadwal terpasang di lorong, bukan teks mengambang.
-	_box(self,"NoticeBoard",Vector3(-3,1.82,-4.57),Vector3(2.8,1.76,.13),WOOD,false)
-	_sign(self,"JADWAL HARI INI",Vector3(-3,2.48,-4.43),.008,false,Color("#fff0ca"))
-	for i in range(4):
-		_box(self,"NoticePaper",Vector3(-3,1.12+.34*i,-4.47),Vector3(2.22,.28,.05),Color("#f3e4bd"),false)
-		_sign(self,["12.00 PULANG","10.00 BELAJAR 2","09.00 ISTIRAHAT","07.00 BELAJAR 1"][i],Vector3(-3,1.12+.34*i,-4.39),.0054,false,Color("#394e5c"))
 	for x in [-12,12]:
 		for z in [3,12]:
 			AssetKit.place(self,"tree-small",Vector3(x+(-4 if x<0 else 4),0,z),Vector3(2.4,4.8,2.4),0,true,false)
 	# Lapangan dan marka tanpa mengganggu jalur menuju gerbang.
-	var court:=_box(self,"SportCourt",Vector3(8,.026,7.5),Vector3(10,.025,11),Color("#b5a477"),false)
+	_box(self,"SportCourt",Vector3(8,.026,7.5),Vector3(10,.025,11),Color("#42978c"),false)
 	for x in [3.0,13.0]:
 		_box(self,"CourtLine",Vector3(x,.051,7.5),Vector3(.10,.014,11),Color.WHITE,false)
 	for z in [2.0,13.0]:
 		_box(self,"CourtLine",Vector3(8,.051,z),Vector3(10,.014,.10),Color.WHITE,false)
 	_box(self,"BasketPost",Vector3(13.8,1.7,7.5),Vector3(.23,3.4,.23),NAVY)
 	_box(self,"Backboard",Vector3(13.45,3.15,7.5),Vector3(.14,.8,1.2),CREAM,false)
-	_box(self,"FlagPole",Vector3(-13.2,2.5,7),Vector3(.13,5,.13),NAVY)
-	_box(self,"FlagRed",Vector3(-12.44,4.5,7),Vector3(1.4,.43,.04),Color("#c84c4c"),false)
-	_box(self,"FlagWhite",Vector3(-12.44,4.07,7),Vector3(1.4,.43,.04),Color.WHITE,false)
+	# Satu tiang, sesuai posisi alas bendera di SchoolExterior.
+	var pole:=_box(self,"FlagPole",Exterior.FLAG_POS+Vector3(0,3.18,0),Vector3(.13,6.36,.13),NAVY)
+	pole.get_node("Visual").hide()
 	# Detail halaman: pagar berwarna, bangku dan tanaman.
 	for x in [-21.0,21.0]:
 		_box(self,"SideWallTrim",Vector3(x,.5,0),Vector3(.44,1.0,42),NAVY,false)
@@ -320,7 +315,7 @@ func _build_campus() -> void:
 	for x in [-16.5,16.5]:
 		_box(self,"BenchSeat",Vector3(x,.54,16.0),Vector3(2.0,.18,.72),WOOD)
 		_box(self,"BenchBack",Vector3(x,.94,16.28),Vector3(2.0,.58,.13),WOOD)
-		AssetKit.place(self,"planter",Vector3(x,.02,-.4),Vector3(1.3,.65,1.1),0,true,false)
+		AssetKit.place(self,"planter",Vector3(signf(x)*18.36,.0,-3.55),Vector3(1.3,.65,1.1),0,true,false)
 	_canteen()
 	# Kotak sampah dan pot di area piket.
 	_box(self,"WasteBin",Vector3(17.5,.57,13),Vector3(.75,1.14,.75),Color("#437c63"))
@@ -375,29 +370,42 @@ func _facade_section(a:float,b:float) -> void:
 	var span:float=width/cells
 	for i in range(cells):
 		var x:float=a+span*(i+.5)
-		var pane:=_box(self,"WindowGlass",Vector3(x,2.17,-5),Vector3(span-.26,1.84,.13),Color("#79b5c9"),true)
+		# Bidang mading dan jadwal tetap memakai bentuk penghalang jendela lama.
+		var blank:=is_equal_approx(x,-.5) or is_equal_approx(x,-15.825)
+		var pane:=_box(self,"WallPanel" if blank else "WindowGlass",Vector3(x,2.17,-5),Vector3(span-.26,1.84,.13),CREAM if blank else Color("#79b5c9"),true)
+		_box(self,"WindowJamb",Vector3(a+span*i,2.17,-5),Vector3(.26,1.9,.42),Exterior.TRIM,true)
+		if blank:
+			_box(self,"WallFacing",Vector3(x,2.17,-4.90),Vector3(span-.26,1.84,.20),CREAM,false)
+			continue
 		var glass:=StandardMaterial3D.new()
-		glass.albedo_color=Color(.34,.67,.77,.43)
+		glass.albedo_color=Color(.32,.65,.79,.48)
 		glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-		glass.roughness=.20
+		glass.roughness=.27
+		glass.metallic_specular=.28
 		pane.get_node("Visual").material_override=glass
 		pane.get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_box(self,"WindowMullion",Vector3(x,2.17,-4.90),Vector3(.11,1.89,.16),NAVY,false)
-		_box(self,"WindowHorizontal",Vector3(x,2.16,-4.90),Vector3(span-.14,.10,.17),NAVY,false)
-		_box(self,"WindowJamb",Vector3(a+span*i,2.17,-5),Vector3(.26,1.9,.42),CREAM,true)
-		_box(self,"WindowSill",Vector3(x,1.23,-4.83),Vector3(span,.15,.48),NAVY,false)
+		for dx in [-.5,0.0,.5]:
+			var rail:=_box(self,"WindowMullion",Vector3(x+dx*(span-.31),2.17,-4.891),Vector3(.084,1.87,.13),Exterior.TRIM,false)
+			rail.get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for y in [1.28,2.53,3.043]:
+			var bar:=_box(self,"WindowHorizontal",Vector3(x,y,-4.873),Vector3(span-.23,.09,.13),Exterior.TRIM,false)
+			bar.get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_box(self,"WindowSill",Vector3(x,1.23,-4.83),Vector3(span,.15,.48),Exterior.TIMBER,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_box(self,"WindowEnd",Vector3(b,2.17,-5),Vector3(.20,1.9,.42),CREAM,true)
+	_box(self,"WallStripe",Vector3(mid,.747,-4.755),Vector3(width,.088,.085),Exterior.HONEY,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _doorway(x:float,caption:String) -> void:
+func _doorway(x:float) -> void:
 	_box(self,"DoorLintel",Vector3(x,3.55,-5),Vector3(2.8,1.30,.40),CREAM)
+	_box(self,"DoorCasing",Vector3(x,2.92,-4.757),Vector3(2.93,.19,.17),Exterior.TIMBER,false)
 	for side in [-1.0,1.0]:
-		_box(self,"DoorFrame",Vector3(x+side*1.30,1.44,-4.96),Vector3(.16,2.88,.22),NAVY,false)
-		# Pintu berada pada posisi terbuka, rapat sisi kusen. Jalan masuk tetap lega.
+		_box(self,"DoorFrame",Vector3(x+side*1.30,1.44,-4.86),Vector3(.16,2.88,.22),Exterior.TIMBER,false)
+		# Dua daun pintu terbuka ke dalam; posisi dan ukuran collider tetap.
 		var door:=_box(self,"OpenDoor",Vector3(x+side*1.22,1.30,-5.66),Vector3(1.16,2.6,.13),WOOD,true)
 		door.rotation.y=PI/2
-		_box(door,"DoorHandle",Vector3(.37,0,.1),Vector3(.09,.10,.1),Color("#d3b875"),false)
-	_box(self,"RoomSign",Vector3(x,3.56,-4.73),Vector3(4.4,.61,.13),NAVY,false)
-	_sign(self,caption,Vector3(x,3.56,-4.59),.011,false,Color("#f8d78f"))
+		for y in [-.65,.54]:
+			_box(door,"DoorInset",Vector3(0,y,-side*.068),Vector3(.926,1,.028),Exterior.TIMBER,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_box(door,"DoorPanel",Vector3(0,y,-side*.093),Vector3(.81,.862,.028),Exterior.HONEY,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_box(door,"DoorHandle",Vector3(.37,0,-side*.11),Vector3(.16,.056,.10),Exterior.GOLD,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _canteen() -> void:
 	var x:float=-17.2
@@ -409,7 +417,10 @@ func _canteen() -> void:
 	_box(self,"CanteenCounter",Vector3(x+.62,.76,z),Vector3(.92,1.52,3.2),WOOD)
 	for i in range(5):
 		_box(self,"SnackBox",Vector3(x+.65,1.60,z-1.12+i*.56),Vector3(.45,.19,.34),[Color("#e5b44d"),Color("#b06f4b"),Color("#a0c97b"),Color("#e69b79"),Color("#eee4bd")][i],false)
-	var label:=_sign(self,"KANTIN",Vector3(x+1.77,2.52,z),.014,false,Color("#f6e5b6"))
+	_box(self,"KioskPlaque",Vector3(x+1.73,2.59,z),Vector3(.13,.53,2.48),Exterior.TEAL,false).get_node("Visual").cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var label:=_sign(self,"KANTIN",Vector3(x+1.817,2.59,z),.008,false,Color("#f6e5b6"))
+	label.double_sided=false
+	label.outline_size=2
 	label.rotation.y=PI/2
 	_box(self,"CanteenBench",Vector3(-14.7,.45,10.0),Vector3(.64,.18,2.0),WOOD)
 	_box(self,"CanteenBenchBack",Vector3(-15.0,.83,10.0),Vector3(.16,.60,2.0),WOOD,false)

@@ -158,13 +158,16 @@ func _build_counter() -> void:
 						var fruit := _oval(goods,"Pisang",a+Vector3(.055*cos(t*PI/2),.035*(1.0-cos(t*PI/2)),t*.155),Vector3(.069,.077,.102),Color("#efd069"))
 						fruit.rotation.y = t*.35
 					_box(goods,"Tangkai",a+Vector3(.015,.06,-.185),Vector3(.035,.04,.05),Color("#78653e"))
-	# Papan harga di belakang meja, menghadap pelanggan (+X).
-	_box(self,"MenuBoard",Vector3(-18.40,2.04,6.34),Vector3(.06,1.05,1.68),Color("#324f58"))
-	_box(self,"MenuBoardInset",Vector3(-18.36,2.04,6.34),Vector3(.015,.96,1.57),Color("#f2e2b7"))
-	_label3d(self,"MenuPrices",Vector3(-18.34,2.04,6.34),"MENU KANTIN\nRoti  3.000\nSusu  4.000\nAir  2.000\nPisang  2.500",.0041,Color("#2e4855"),36)
-	# Papan depan: pelanggan dapat melihat harga ringkas dan jam buka.
-	_box(self,"ShopSignBoard",Vector3(-16.107,1.04,7.30),Vector3(.045,.38,2.05),Color("#485f68"))
-	status_sign = _label3d(self,"ShopSign",Vector3(-16.077,1.04,7.30),"",.0043,PALE,38)
+	# Kedua papan menempel di depan konter, tidak tertutup dagangan atau nama Bu Rini.
+	var board:=_box(self,"MenuBoard",Vector3(-16.101,.81,6.51),Vector3(.055,1.10,1.44),Color("#324f58"))
+	var inset:=_box(self,"MenuBoardInset",Vector3(-16.065,.81,6.51),Vector3(.021,1.006,1.34),Color("#f2e2b7"))
+	var prices:=_label3d(self,"MenuPrices",Vector3(-16.041,.81,6.51),"MENU KANTIN\nRoti  3.000\nSusu  4.000\nAir  2.000\nPisang  2.500",.00365,Color("#2e4855"),36)
+	prices.outline_size=0
+	var plaque:=_box(self,"ShopSignBoard",Vector3(-16.101,.91,8.04),Vector3(.055,.64,1.47),Color("#314d5a"))
+	status_sign = _label3d(self,"ShopSign",Vector3(-16.055,.91,8.04),"",.0038,PALE,38)
+	status_sign.outline_size=1
+	for piece in [board,inset,prices,plaque,status_sign]:
+		piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Tapak penjaga di belakang meja, tidak mengganggu antrean di depan.
 	_box(self,"VendorStep",Vector3(-17.78,.14,7.30),Vector3(.73,.26,.78),WOOD)
 	shutter = Node3D.new()

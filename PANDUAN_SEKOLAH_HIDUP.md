@@ -13,3 +13,11 @@ Pembaruan berdasarkan tangkapan layar pengguna: fasad kelas lama terlalu terbuka
 File utama: scripts/school_campus.gd, scripts/npc.gd, scripts/main.gd; model assets/models/InvestaStudent-Rigged.glb dengan Idle, Walk, Run, Talk, SitRead. build_student_rig.py menghasilkan model turunan terpisah menggunakan Blender 4.4; model utama InvestaKidz-Rigged.glb tetap.
 Tes school_life_test.gd memeriksa 12 animasi duduk, 6 patroli bergerak, bel/ambience, kamera, pintu dan collision jendela. school_test.gd memeriksa semua tugas dan save, serta pembukaan gerbang.
 Jalankan F8 lalu F5. Pilih Mulai Petualangan untuk melihat posisi awal baru atau Lanjutkan untuk save yang ada.
+## Fasad dan halaman SD Investa
+
+- scripts/school_exterior.gd: pelana bertekstur geometri genteng dan kanopi, lisplang, bingkai tiga papan, mading Karya Siswa dan papan jadwal. Warna genteng mengikuti konstanta TILE. Balok lis, bingkai, garis lapangan dan perabot dibagi dalam MultiMesh per warna. Tanpa lampu atau bayangan tambahan pada dekorasi baru.
+- scripts/school_campus.gd: titik pintu, tabrakan utama, kursi, meja, spawn, rak dan posisi para tokoh tetap. Dua bidang jendela dibuat menjadi dinding untuk mading dan jadwal dengan bentuk collider yang sama. SELAMAT PAGI adalah teks statis di papan tulis bagian dalam, terlihat sampai 13,25 unit. Informasi level tetap di HUD, bukan di fasad.
+- Papan jadwal statis mengikuti contoh 07:00, 08:00, 10:00 dan 12:00. Hanya teks di papan; logika bel lama tetap memulai istirahat pada 09:00 setelah empat kegiatan pagi. Untuk mengganti teks papan, lihat SCHEDULE di school_exterior.gd.
+- shaders/school_flag.gdshader: tiang dan Merah Putih dipindah dari antrean kantin ke tepi halaman. Kain memakai phase dari node yang berhenti saat pause, bukan TIME global.
+- scripts/school_canteen.gd: harga dan status toko terpisah di muka konter, tanpa mengubah pembelian. scripts/ui_manager.gd: hanya label kontrol kiri bawah mendapat latar berujung bulat mengikuti panjang teks.
+- tests/school_exterior_test.gd: pemeriksaan koridor, pintu, kantin, jalur gerbang dan bola, posisi belajar, label, pause dan resume. Jalankan pada profil user:// terpisah dari save pribadi.

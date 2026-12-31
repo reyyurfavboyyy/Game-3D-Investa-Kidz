@@ -85,12 +85,17 @@ func _ready() -> void:
 	help_label.text="WASD/Panah Jalan • Shift Lari • J Jurnal • ESC Pause"
 	help_label.modulate=Color(.93,.96,.98)
 	help_label.add_theme_color_override("font_outline_color",Color(.04,.08,.12,.90))
-	help_label.add_theme_constant_override("outline_size",4)
+	help_label.add_theme_constant_override("outline_size",2)
+	# StyleBox pada label yang sama: otomatis tersembunyi saat pause, modal atau peta.
+	var pill:=_style(Color(.025,.075,.115,.70),15,Color.TRANSPARENT,0,11)
+	pill.content_margin_top=5
+	pill.content_margin_bottom=5
+	help_label.add_theme_stylebox_override("normal",pill)
 	root.add_child(help_label)
 	help_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	help_label.offset_left=18
-	help_label.offset_right=610
-	help_label.offset_top=-36
+	help_label.offset_right=18+ceilf(help_label.get_combined_minimum_size().x)
+	help_label.offset_top=-12-ceilf(help_label.get_combined_minimum_size().y)
 	help_label.offset_bottom=-12
 	help_label.hide()
 	prompt=_label(20,true)
