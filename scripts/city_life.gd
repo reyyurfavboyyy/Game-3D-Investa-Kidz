@@ -72,12 +72,13 @@ func prepare() -> void:
 		label.name="CityActivity"
 		label.font_size=29
 		label.pixel_size=.0052
-		label.outline_size=7
+		label.outline_size=9
+		label.outline_modulate=Color("#111e2e")
 		label.modulate=Color("#9be5e0")
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		label.visibility_range_end=13
 		npc.add_child(label)
-		label.position.y=npc.get_node("NameLabel").position.y-.20
+		label.position.y=npc.get_node("NameLabel").position.y-.235
 		label.hide()
 		var props:Dictionary={}
 		for action in actions:
@@ -165,8 +166,9 @@ func _round(parent:Node3D,p:Vector3,size:Vector3,c:Color) -> MeshInstance3D:
 
 func _make_hand_prop(npc:Node3D,kind:String) -> Node3D:
 	var limb:Node3D=npc.arms[1]
-	var pos:=Vector3(.0,-.42,-.045)
+	var pos:=Vector3(.095,-.607,-.222) if npc.adult_avatar else Vector3(.0,-.42,-.045)
 	var neutral:=Basis.IDENTITY
+	if npc.adult_avatar and kind in ["read","write"]:neutral=Basis(Vector3.RIGHT,-.82)
 	if is_instance_valid(npc.school_avatar):
 		var skels:Array[Node]=npc.school_avatar.find_children("*","Skeleton3D",true,false)
 		if skels.is_empty():return null

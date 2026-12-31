@@ -192,11 +192,9 @@ func _build_vendor() -> void:
 	Characters.teacher(vendor,Color("#65a79a"),1)
 	vendor.visual.rotation.y = -PI/2.0
 	vendor.visual.set_meta("school_role","female_canteen_vendor")
-	_box(vendor.visual,"Apron",Vector3(0,1.10,-.155),Vector3(.31,.44,.032),Color("#f2d5a5"))
-	_box(vendor.visual,"ApronPocket",Vector3(0,.99,-.183),Vector3(.17,.12,.023),Color("#ae7e58"))
-	for side in [-1,1]:
-		_box(vendor.visual,"ApronStrap",Vector3(side*.103,1.36,-.112),Vector3(.040,.16,.04),Color("#f2d5a5")).rotation.z=side*.15
-	vendor.get_node("NameLabel").position.y = 1.99
+	# Celemek menyatu dengan busana baru. Label di depan lis KANTIN.
+	vendor.get_node("NameLabel").position = Vector3(.34,vendor.adult_avatar.height-.23,-.67)
+	vendor.get_node("NameLabel").pixel_size=.005
 	vendor.get_node("NameLabel").modulate = Color("#fff2c5")
 	vendor.get_node("NameLabel").visibility_range_end = 11.0
 	vendor.get_node("Hint").hide()

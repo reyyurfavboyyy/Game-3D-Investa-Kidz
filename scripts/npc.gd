@@ -27,6 +27,7 @@ var legs:Array[Node3D]=[]
 var head_pivot:Node3D
 var mouth:MeshInstance3D
 var marker:Label3D
+var adult_avatar:RefCounted
 var school_avatar:Node3D
 var school_animation:AnimationPlayer
 var school_clip:String=""
@@ -109,7 +110,25 @@ func configure_city_avatar() -> void:
 	elif citizen_name in female_names:
 		preload("res://scripts/school_characters.gd").teacher(self,shirt_color,absi(citizen_name.hash())%7)
 		visual.set_meta("city_gender","female")
-	else:visual.set_meta("city_gender","male")
+	else:
+		visual.set_meta("city_gender","male")
+		preload("res://scripts/school_characters.gd").adult(self,false,shirt_color)
+
+func position_labels(height:float) -> void:
+	visual.set_meta("actor_height",height)
+	$NameLabel.position.y=height+(.45 if is_in_group("npc_citizens") else .24)
+	$Hint.position.y=height+.77
+	$Hint.font_size=32
+	$Dialogue.position.y=height+.80
+	marker.position.y=height+.91
+	if name=="School_teacher":$NameLabel.visibility_range_end=6.5
+	$NameLabel.font_size=29
+	marker.font_size=42
+	marker.pixel_size=.009
+	for text_node:Label3D in [$NameLabel,$Hint,$Dialogue,marker]:
+		text_node.outline_size=9
+		text_node.outline_modulate=Color("#111e2e")
+
 
 func _refresh_marker() -> void:
 	if marker==null:return
@@ -203,7 +222,7 @@ func complete_quest() -> void:
 	quest_completed=true
 	_refresh_marker()
 
-func use_school_avatar(height_scale:float=.93,variant:int=0,girl:bool=false) -> void:
+func use_school_avatar(_height_scale:float=.93,variant:int=0,girl:bool=false) -> void:
 	# Model siswa terpisah dari model utama; collider dan logika dialog tetap.
 	var packed:=load("res://assets/models/InvestaStudent-Rigged.glb") as PackedScene
 	if not packed:return
@@ -212,10 +231,10 @@ func use_school_avatar(height_scale:float=.93,variant:int=0,girl:bool=false) -> 
 	school_avatar=packed.instantiate()
 	school_avatar.name="SchoolAvatar"
 	visual.add_child(school_avatar)
-	school_avatar.scale=Vector3.ONE*height_scale
 	const Characters=preload("res://scripts/school_characters.gd")
 	# Profil ikut nama, bukan urutan spawn atau giliran tugas hari itu.
 	Characters.student(school_avatar,Characters.NAMED_PUPILS.get(citizen_name,variant),girl)
+	position_labels(Characters.fit_student(school_avatar))
 	var players:=school_avatar.find_children("*","AnimationPlayer",true,false)
 	if not players.is_empty():
 		school_animation=players[0]
@@ -281,7 +300,7 @@ func _physics_process(delta:float) -> void:
 		var a:=Vector2(global_position.x-goal.x,global_position.z-goal.z).length()
 		if b-a<delta*.16 and wanted_moving:city_blocked+=delta
 		else:city_blocked=maxf(0,city_blocked-delta*2)
-	phase+=delta*7.5
+	phase+=delta*(clampf(actual_step.length()/maxf(delta,.001)*4.2,3.8,10.0) if actual_step.length()>.001 else 7.5)
 	var actual_speed:=Vector2(get_real_velocity().x,get_real_velocity().z).length()
 	var moving:=actual_speed>.15
 	if is_instance_valid(school_animation):
@@ -299,13 +318,14 @@ func _physics_process(delta:float) -> void:
 	var activity_pose:bool=is_instance_valid(city_life) and city_life.pose_active(self,moving)
 	for i in range(2):
 		var sign_value:float=1 if i==0 else -1
-		var arm_target:float=-sign_value*swing*.50
-		if talking and i==1:arm_target=(-.65-.30*wave)*gesture_amount
+		var arm_target:float=-sign_value*swing*.44+.05+.03*sin(phase*.21+i)
+		if talking and i==1:arm_target=(.65+.30*wave)*gesture_amount
 		if not activity_pose:
 			arms[i].rotation.x=lerpf(arms[i].rotation.x,arm_target,mix)
 			arms[i].rotation.z=lerpf(arms[i].rotation.z,.12*wave*gesture_amount if talking and i==1 else 0.0,mix)
 		legs[i].rotation.x=lerpf(legs[i].rotation.x,sign_value*swing*.48,mix)
-	visual.position.y=lerpf(visual.position.y,absf(swing)*.035 if moving else .004*sin(phase*.4),mix)
+	if adult_avatar:adult_avatar.update(self)
+	else:visual.position.y=lerpf(visual.position.y,absf(swing)*.035 if moving else .004*sin(phase*.4),mix)
 	if not activity_pose:
 		head_pivot.rotation.x=lerpf(head_pivot.rotation.x,.07*wave if talking else 0.0,mix)
 		head_pivot.rotation.y=lerpf(head_pivot.rotation.y,0,mix)
@@ -314,6 +334,8 @@ func _physics_process(delta:float) -> void:
 
 func set_hint(active:bool) -> void:
 	$Hint.visible=active and not talking and city_home_state==0 and quest_accessible
+	if visual.has_meta("actor_height"):
+		marker.position.y=float(visual.get_meta("actor_height"))+(1.20 if $Hint.visible else .91)
 
 func set_quest_accessible(available:bool) -> void:
 	quest_accessible=available

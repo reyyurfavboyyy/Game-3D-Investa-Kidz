@@ -1,11 +1,11 @@
 extends Node3D
 ## Figuran murni: hanya Visual dari scene warga, tanpa NPC.gd/collider/dialog/save.
 ## Dua orang per lingkar trotoar tetap. Pemeriksaan clearance hanya saat dibuat.
-const NPC_SCENE=preload("res://scenes/npc.tscn")
+const Adult=preload("res://scripts/adult_avatar.gd")
+const Characters=preload("res://scripts/school_characters.gd")
 const RoadNetwork=preload("res://scripts/road_network.gd")
 const ZONES:=[Vector2(0,23),Vector2(-84,0),Vector2(-84,84)]
 const SHIRTS:=[Color("#6daab6"),Color("#d39b72"),Color("#9b91c7"),Color("#78a66b"),Color("#d47883"),Color("#7795c8")]
-const HAIRS:=[Color("#3c3029"),Color("#2c2529"),Color("#634936"),Color("#373131"),Color("#573b28"),Color("#4c3b36")]
 const WALK_HEIGHT:=.045
 const STEP_SAMPLE:=.4
 const LANE_OFFSET:=.45
@@ -129,52 +129,26 @@ func _create_routes() -> void:
 			route_data.append(c.duplicate())
 			break
 
-func _material(color:Color) -> StandardMaterial3D:
-	var m:=StandardMaterial3D.new()
-	m.albedo_color=color
-	m.roughness=.85
-	return m
-
 func _create_walker(route_index:int,member:int) -> void:
-	# Instansiasi tidak pernah masuk scene tree; NPC._ready maupun grupnya tidak aktif.
-	var source:=NPC_SCENE.instantiate()
-	var visual:=source.get_node("Visual") as Node3D
-	source.remove_child(visual)
-	# Hapus owner lama agar tidak mereferensikan NPC yang dibuang.
-	for item in visual.find_children("*","",true,false):item.owner=null
-	visual.owner=null
-	source.free()
+	# Hanya pivot visual, bukan NPC misi. Tidak membuat body atau collider.
 	var root:=Node3D.new()
-	root.name="PejalanAmbient_%02d"%(walkers.size()+1)
-	add_child(root)
-	root.add_child(visual)
 	var index:=walkers.size()
-	var shirt:=_material(SHIRTS[index%SHIRTS.size()])
-	var hair:=_material(HAIRS[index%HAIRS.size()])
-	var trousers:=_material([Color("#40516c"),Color("#67564e"),Color("#465b51")][index%3])
-	for part in ["Torso","ArmL","ArmR"]:visual.get_node(part).material_override=shirt
-	visual.get_node("Hair").material_override=hair
-	for part in ["LegL","LegR"]:visual.get_node(part).material_override=trousers
-	visual.scale=Vector3.ONE*[.90,.97,1.0,.94,.92,.98][index%6]
+	root.name="PejalanAmbient_%02d"%(index+1)
+	add_child(root)
+	var visual:=Node3D.new()
+	visual.name="Visual"
+	root.add_child(visual)
 	var arms:Array[Node3D]=[]
 	var legs:Array[Node3D]=[]
-	var shoes:Array[MeshInstance3D]=[]
-	for side in ["L","R"]:
-		var arm:Node3D=visual.get_node("Arm"+side)
-		var shoulder:=Node3D.new()
-		visual.add_child(shoulder)
-		shoulder.position=arm.position+Vector3(0,.22,0)
-		arm.reparent(shoulder,true)
-		arms.append(shoulder)
-		var leg:Node3D=visual.get_node("Leg"+side)
-		var shoe:MeshInstance3D=visual.get_node("Shoe"+side)
-		var hip:=Node3D.new()
-		visual.add_child(hip)
-		hip.position=leg.position+Vector3(0,.24,0)
-		leg.reparent(hip,true)
-		shoe.reparent(hip,true)
-		legs.append(hip)
-		shoes.append(shoe)
+	for i in 2:
+		arms.append(Node3D.new())
+		legs.append(Node3D.new())
+		visual.add_child(arms[i])
+		visual.add_child(legs[i])
+	var head:=Node3D.new()
+	visual.add_child(head)
+	var adult:=Adult.new()
+	adult.build(visual,arms,legs,head,26+index,index%2==0,SHIRTS[index],Characters)
 	for item in visual.find_children("*","MeshInstance3D",true,false):
 		item.visibility_range_end=58.0
 		# Bayangan dari matahari tidak diperlukan untuk figuran kecil di kejauhan.
@@ -187,7 +161,7 @@ func _create_walker(route_index:int,member:int) -> void:
 	root.global_position=points[start_index].lerp(points[target_index],.16)
 	root.rotation.y=atan2(-direction.x,-direction.z)
 	# Kecepatan sama dalam satu lingkar agar dua orang tidak saling menyusul.
-	walkers.append({"node":root,"visual":visual,"arms":arms,"legs":legs,"shoes":shoes,"route_index":route_index,"target":target_index,"speed":[1.02,1.19,1.10][route_index],"breath":TAU*float(posmod((index+1)*619,997))/997.0,"phase":float(index)*1.37,"walk_distance":0.0})
+	walkers.append({"node":root,"visual":visual,"arms":arms,"legs":legs,"shoes":adult.shoes,"adult":adult,"route_index":route_index,"target":target_index,"speed":[1.02,1.19,1.10][route_index],"breath":TAU*float(posmod((index+1)*619,997))/997.0,"phase":float(index)*1.37,"walk_distance":0.0})
 
 func _process(delta:float) -> void:
 	if not ready_to_walk or not is_instance_valid(main):return
@@ -224,12 +198,8 @@ func _process(delta:float) -> void:
 			var leg:Node3D=info["legs"][i]
 			arm.rotation.x=lerpf(arm.rotation.x,.07+.025*breath-wave*.43*sign_value,blend)
 			leg.rotation.x=lerpf(leg.rotation.x,wave*.42*sign_value,blend)
-		var visual:Node3D=info["visual"]
-		var torso:Node3D=visual.get_node("Torso")
-		torso.scale.y=1.0+.009*breath
-		torso.rotation.y=lerp_angle(torso.rotation.y,-.065*wave+.012*breath,blend)
-		# Jaga telapak terendah tepat pada permukaan trotoar (.075) sepanjang ayunan.
-		var bottom:=INF
-		for shoe in info["shoes"]:
-			bottom=minf(bottom,(shoe.global_transform*shoe.get_aabb()).position.y)
-		if is_finite(bottom):visual.position.y+=.075-bottom
+		var adult:RefCounted=info["adult"]
+		adult.torso.position.y=.005*breath
+		adult.torso.rotation.y=lerp_angle(adult.torso.rotation.y,-.055*wave+.012*breath,blend)
+		adult.head.rotation.y=.065*breath
+		adult.plant(.075)

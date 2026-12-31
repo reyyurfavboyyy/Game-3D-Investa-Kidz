@@ -1,4 +1,5 @@
 extends RefCounted
+const Adult=preload("res://scripts/adult_avatar.gd")
 const Motion=preload("res://scripts/character_motion.gd")
 const SkinStyle=preload("res://scripts/skin_style.gd")
 static var outfit_sources:Dictionary={}
@@ -36,14 +37,6 @@ static func _box(parent:Node3D,nm:String,pos:Vector3,size:Vector3,c:Color) -> Me
 	var m:=BoxMesh.new()
 	m.size=size
 	return _part(parent,nm,m,pos,c)
-
-static func _cone(parent:Node3D,nm:String,pos:Vector3,top:float,bottom:float,h:float,c:Color, depth:float=1.0) -> MeshInstance3D:
-	var m:=CylinderMesh.new()
-	m.top_radius=top
-	m.bottom_radius=bottom
-	m.height=h
-	m.radial_segments=16
-	return _part(parent,nm,m,pos,c,Vector3(1,1,depth))
 
 static func _glasses(parent:Node3D, center:Vector3, spacing:float, radius:float, c:Color, pupil:bool=false) -> void:
 	for side in [-1,1]:
@@ -202,61 +195,35 @@ static func student(model:Node3D, variant:int, girl:bool) -> void:
 		var spacing:=.092+float(posmod(variant*3,7)-3)*.007
 		_glasses(pivot,Vector3(0,1.265,-.258),spacing,.065,Color("#263046") if variant==RAKA else Color("#543642"),true)
 
-static func teacher(npc:CharacterBody3D,outfit:Color=Color("#b87467"),variant:int=0) -> void:
-	# Model dewasa terpisah: Bu Mirna, bukan model warga laki-laki.
-	var visual:Node3D=npc.visual
-	for old in visual.find_children("*","MeshInstance3D",true,false):old.hide()
-	visual.set_meta("school_role","female_teacher")
-	var skin:Color=[Color("#bd8866"),Color("#d2a17d"),Color("#9f7155"),Color("#e0b092")][variant%4]
-	var hair:=Color("#27201f")
-	var blouse:=outfit
-	var dark:=Color("#524d59")
-	var cream:=Color("#f1dfc8")
-	_cone(visual,"LongSkirt",Vector3(0,.52,0),.18,.245,.81,dark,.78)
-	_cone(visual,"Waistband",Vector3(0,.935,0),.18,.18,.075,dark,.78)
-	_oval(visual,"Blouse",Vector3(0,1.15,0),Vector3(.45,.48,.27),blouse)
-	_cone(visual,"BlouseHem",Vector3(0,.99,0),.19,.18,.16,blouse,.76)
-	_oval(visual,"Neck",Vector3(0,1.40,0),Vector3(.13,.19,.13),skin)
-	for side in [-1,1]:
-		var leg:Node3D=npc.legs[0 if side==-1 else 1]
-		leg.position=Vector3(side*.10,.36,0)
-		_box(leg,"TeacherShoe",Vector3(0,-.285,-.055),Vector3(.15,.13,.24),dark)
-		var collar:=_box(visual,"Collar",Vector3(side*.064,1.33,-.13),Vector3(.095,.12,.025),cream)
-		collar.rotation.z=side*.36
-	_box(visual,"TeacherBadge",Vector3(-.11,1.195,-.145),Vector3(.095,.055,.025),cream)
-	_box(visual,"BlouseSeam",Vector3(0,1.15,-.142),Vector3(.014,.24,.012),Color("#93584c"))
-	for i in range(2):
-		var ap:Node3D=npc.arms[i]
-		var side:float=-1.0 if i==0 else 1.0
-		ap.position=Vector3(side*.24,1.32,0)
-		var sleeve:=_oval(ap,"Sleeve",Vector3(side*.025,-.18,0),Vector3(.15,.39,.15),blouse)
-		sleeve.rotation.z=side*.14
-		_oval(ap,"Hand",Vector3(side*.047,-.40,0),Vector3(.105,.16,.11),skin)
-	var h:Node3D=npc.head_pivot
-	h.position=Vector3(0,1.42,0)
-	_oval(h,"Face",Vector3(0,.19,-.015),Vector3(.35,.43,.33),skin)
-	_oval(h,"HairCap",Vector3(0,.29,.027),Vector3(.38,.33,.36),hair)
-	if variant%3==0:_oval(h,"HairBun",Vector3(0,.30,.20),Vector3(.21,.23,.18),hair)
-	elif variant%3==1:
-		_oval(h,"HairBack",Vector3(0,.08,.095),Vector3(.37,.49,.25),hair)
-		for side in [-1,1]:_oval(h,"HairSide",Vector3(side*.16,.08,.045),Vector3(.10,.42,.17),hair)
-	else:_oval(h,"Ponytail",Vector3(0,.08,.22),Vector3(.18,.46,.19),hair)
-	for side in [-1,1]:
-		_oval(h,"Ear",Vector3(side*.17,.18,-.018),Vector3(.075,.105,.075),skin)
-		_oval(h,"Earring",Vector3(side*.184,.13,-.03),Vector3(.027,.035,.026),Color("#f2c06b"))
-		var fringe:=_oval(h,"SideSweep",Vector3(side*.10,.305,-.118),Vector3(.18,.14,.14),hair)
-		fringe.rotation.z=side*.35
-		_oval(h,"EyeWhite",Vector3(side*.073,.205,-.161),Vector3(.095,.055,.045),cream)
-		_oval(h,"Iris",Vector3(side*.073,.205,-.184),Vector3(.041,.046,.025),Color("#4c3129"))
-		_oval(h,"Pupil",Vector3(side*.073,.205,-.197),Vector3(.023,.030,.012),Color("#1e1a1b"))
-		_oval(h,"EyeHighlight",Vector3(side*.073-.007,.216,-.204),Vector3(.012,.013,.007),Color.WHITE)
-		_oval(h,"Brow",Vector3(side*.073,.253,-.16),Vector3(.09,.019,.023),hair).rotation.z=side*.13
-	_oval(h,"Nose",Vector3(0,.165,-.177),Vector3(.064,.075,.063),skin)
-	_oval(h,"Lips",Vector3(0,.105,-.157),Vector3(.10,.028,.034),Color("#8a4948"))
-	if variant%2==0:_glasses(h,Vector3(0,.205,-.207),.073,.059,Color("#533d48"))
-	npc.get_node("NameLabel").position.y=2.10
-	npc.get_node("Hint").position.y=2.38
-	npc.marker.position.y=2.52
+# Ukuran netral dihitung dari mesh tubuh dan rambut pada rest pose.
+static func fit_student(model:Node3D) -> float:
+	var sk:Skeleton3D=model.find_children("*","Skeleton3D",true,false)[0]
+	var body:MeshInstance3D=model.get_meta("student_mesh_instance")
+	var high:=body.get_aabb().end.y
+	var attachment:=sk.get_node("HeadAccessories") as BoneAttachment3D
+	var rest:=sk.get_bone_global_rest(sk.find_bone("Head"))
+	for item in attachment.find_children("*","MeshInstance3D",true,false):
+		var local:Transform3D=attachment.global_transform.affine_inverse()*item.global_transform
+		high=maxf(high,(rest*local*item.get_aabb()).end.y)
+	var id:=int(model.get_meta("student_variant"))
+	var height:float=Adult.player_height()*(.966+posmod(id*5,8)*.009)
+	model.scale=Vector3.ONE*height/(high-body.get_aabb().position.y)
+	model.set_meta("actor_height",height)
+	return height
+
+static func adult(npc:CharacterBody3D,female:bool,outfit:Color) -> void:
+	var id:=Adult.PEOPLE.find(npc.citizen_name)
+	if id<0:id=posmod(npc.citizen_name.hash(),Adult.PEOPLE.size())
+	var avatar:=Adult.new()
+	avatar.build(npc.visual,npc.arms,npc.legs,npc.head_pivot,id,female,outfit,load("res://scripts/school_characters.gd"))
+	npc.adult_avatar=avatar
+	npc.position_labels(avatar.height)
+	avatar.update(npc)
+
+static func teacher(npc:CharacterBody3D,outfit:Color=Color("#b87467"),_variant:int=0) -> void:
+	npc.visual.set_meta("school_role","female_teacher")
+	adult(npc,true,outfit)
+	# Pertahankan bentuk dan posisi collider guru lama.
 	var col:=npc.get_node("SolidCollision") as CollisionShape3D
 	var shape:=col.shape.duplicate() as CapsuleShape3D
 	shape.height=1.93

@@ -436,8 +436,7 @@ func _seated_student(p:Vector3,variant:int,book:Node3D=null) -> void:
 	var model:Node3D=packed.instantiate()
 	holder.add_child(model)
 	Characters.student(model,variant,variant%2==0)
-	var scale_factor:float=.88+float(posmod(variant,4))*.025
-	model.scale=Vector3.ONE*scale_factor
+	Characters.fit_student(model)
 	model.position.y=.035
 	var anims:=model.find_children("*","AnimationPlayer",true,false)
 	if not anims.is_empty():
@@ -503,6 +502,7 @@ func _npc(id:String,nm:String,role:String,p:Vector3,color:Color,child:bool) -> v
 		npc.get_node("Visual").scale=Vector3.ONE*.88
 		npc.use_school_avatar(.89 if id=="clean" else .94,40+["friend","clean","friend2"].find(id),nm!="Raka")
 	elif id=="teacher":Characters.teacher(npc)
+	else:Characters.adult(npc,false,color)
 	npc.get_node("Hint").hide()
 	npcs.append(npc)
 	npc_ids[npc]=id
