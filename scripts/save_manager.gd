@@ -84,6 +84,18 @@ func validate(data:Variant)->bool:
 			if not prices.has(item) or not _integer(qty) or int(qty)<1 or int(qty)>5:return false
 			spent+=int(prices[item])*int(qty)
 		if spent+int(wallet["balance"])!=10000:return false
+		if wallet.has("lunchbox"):
+			var box:Variant=wallet["lunchbox"]
+			if not box is Dictionary or not box.get("eaten") is Dictionary:return false
+			for field in ["hunger","thirst"]:
+				var value:Variant=box.get(field)
+				if not (value is int or value is float) or not is_finite(float(value)) or float(value)<0 or float(value)>100:return false
+			for key in box["eaten"]:
+				var amount:Variant=box["eaten"][key]
+				if not _integer(amount) or int(amount)<1 or int(amount)>int(wallet["purchases"].get(key,0)):return false
+			var held:Variant=box.get("held")
+			if not held is String:return false
+			if held!="" and int(wallet["purchases"].get(held,0))<=int(box["eaten"].get(held,0)):return false
 	if data.has("city_round"):
 		if not _integer(data["city_round"]) or int(data["city_round"])<1 or int(data["city_round"])>day_number:return false
 	if data.has("city_history"):

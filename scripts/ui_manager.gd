@@ -20,6 +20,7 @@ signal report_confirmed
 signal story_action(index:int)
 var story_new:Button
 signal wardrobe_selected(index:int)
+signal snack_selected(index:int)
 var hud:PanelContainer
 var hud_label:Label
 var day_label:Label
@@ -566,6 +567,7 @@ func _on_option_pressed(index:int) -> void:
 		"daily_rest":day_rest_selected.emit(index)
 		"story_level","story_confirm","home_confirm":story_action.emit(index)
 		"wardrobe":wardrobe_selected.emit(index)
+		"lunchbox":snack_selected.emit(index)
 		"finish":restart_pressed.emit()
 		"pause","pause_load","pause_menu":pause_action.emit(index)
 
@@ -576,6 +578,7 @@ func _on_primary_pressed() -> void:
 	elif mode=="story_end":story_action.emit(0)
 	elif mode=="finish":free_roam_pressed.emit()
 	elif mode=="journal":journal_closed.emit()
+	elif mode=="lunchbox":snack_selected.emit(-1)
 
 func show_learning_feedback(heading:String,words:String,at_school:bool,certificate:bool) -> void:
 	_modal("feedback",heading,"PENGHARGAAN" if certificate else "HASIL PRAKTIK",words,true,true)

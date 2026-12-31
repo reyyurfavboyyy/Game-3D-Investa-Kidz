@@ -52,6 +52,7 @@ const DAILY_ALLOWANCE:=10000
 const CANTEEN_PRICES:Dictionary={"roti":3000,"susu":4000,"air":2000,"pisang":2500}
 var pocket_money:=DAILY_ALLOWANCE
 var canteen_purchases:Dictionary={}
+var lunchbox:=preload("res://scripts/lunchbox.gd").new()
 # Permintaan otomatis digabung jika masih berada di percakapan atau transisi.
 var autosave_pending:=false
 var autosave_backgrounded:=false
@@ -131,6 +132,9 @@ func _ready() -> void:
 	wardrobe.name="WardrobeManager"
 	add_child(wardrobe)
 	wardrobe.configure(self)
+	lunchbox.name="Lunchbox"
+	add_child(lunchbox)
+	lunchbox.configure(self)
 	ui.wardrobe_selected.connect(wardrobe.choose)
 	learning=LearningMinigames.new()
 	learning.name="LearningMinigames"
@@ -173,7 +177,7 @@ func _has_game_session() -> bool:
 
 func _can_save_game() -> bool:
 	if not _has_game_session() or not is_instance_valid(learning) or not is_instance_valid(wardrobe):return false
-	if active_npc!=null or closing or class_session or class_transition or daily.sleeping or learning.active or wardrobe.transitioning:return false
+	if lunchbox.eating or active_npc!=null or closing or class_session or class_transition or daily.sleeping or learning.active or wardrobe.transitioning:return false
 	if daily.home_active and not is_instance_valid(daily.interior):return false
 	if school_active:
 		if not is_instance_valid(school) or not is_instance_valid(school.dismissal) or school.dismissal.cinematic:return false
@@ -295,6 +299,7 @@ func _on_side_changed(id:int) -> void:
 	map.track_side(side_manager.selected)
 
 func _physics_process(_delta:float) -> void:
+	if lunchbox.eating:return
 	if is_instance_valid(daily) and daily.home_active:
 		nearest=null
 		nearest_litter=-1
@@ -359,6 +364,7 @@ func _school_physics() -> void:
 	if not player.controls_enabled or class_session or class_transition:ui.prompt.text=""
 	elif not school.all_done() and school.classroom.near_seat():
 		ui.prompt.text="F  |  Duduk dan mulai pelajaran" if school.period!="recess" else "F  |  Akhiri istirahat dan duduk"
+	elif lunchbox.quick_ready():ui.prompt.text=lunchbox.prompt()
 	elif school.period=="recess" and school.canteen.near_counter(player):ui.prompt.text="F  |  Jajan di kantin"
 	elif nearest_litter>=0:ui.prompt.text="F  |  Ambil "+school.item_name
 	else:ui.set_interact_hint(nearest.citizen_name if nearest!=null else "")
@@ -379,6 +385,10 @@ func _unhandled_input(event:InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if school_active and player.controls_enabled and not closing:
+		if event.is_action_pressed("talk") and lunchbox.quick_ready():
+			get_viewport().set_input_as_handled()
+			lunchbox.consume(lunchbox.held)
+			return
 		if event.is_action_pressed("talk") and not class_transition and not school.all_done() and school.classroom.near_seat():
 			get_viewport().set_input_as_handled()
 			_start_class_session()
@@ -419,7 +429,14 @@ func _input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var escape:bool=event.keycode==KEY_ESCAPE or event.physical_keycode==KEY_ESCAPE
 		var journal:bool=event.keycode==KEY_J or event.physical_keycode==KEY_J
-		if escape and ui.mode in ["story_level","story_confirm","home_confirm"]:
+		var box_key:bool=event.keycode==KEY_B or event.physical_keycode==KEY_B
+		if ui.mode=="lunchbox" and (escape or box_key):
+			get_viewport().set_input_as_handled()
+			lunchbox.choose(-1)
+		elif box_key and player.controls_enabled:
+			lunchbox.open_box()
+			if ui.mode=="lunchbox":get_viewport().set_input_as_handled()
+		elif escape and ui.mode in ["story_level","story_confirm","home_confirm"]:
 			get_viewport().set_input_as_handled()
 			_story_action(3 if ui.mode=="story_level" else 0)
 		elif escape and ui.mode=="wardrobe":
@@ -869,7 +886,7 @@ func _save_game() -> bool:
 	data["city_history"]=city_history.duplicate(true)
 	data["learning"]=learning_record.snapshot()
 	data["wardrobe"]=wardrobe.snapshot()
-	data["canteen"]={"day":daily.day,"balance":pocket_money,"purchases":canteen_purchases.duplicate(true)}
+	data["canteen"]={"day":daily.day,"balance":pocket_money,"purchases":canteen_purchases.duplicate(true),"lunchbox":lunchbox.snapshot()}
 	var saved:bool=save_manager.write(data)
 	if saved:autosave_pending=false
 	return saved
@@ -1127,6 +1144,7 @@ func _start_class_session() -> void:
 	ui.hud.hide()
 	ui.prompt.hide()
 	if school.period=="recess":
+		lunchbox.held="" # Sisa porsi tetap di kotak bekal sampai pulang.
 		school.period="afternoon"
 		daily.set_time(600.0)
 		school._refresh()
@@ -1206,12 +1224,14 @@ func _rupiah(value:int) -> String:
 func _reset_canteen_day() -> void:
 	pocket_money=DAILY_ALLOWANCE
 	canteen_purchases.clear()
+	lunchbox.reset()
 
 func _restore_canteen(data:Dictionary) -> void:
 	_reset_canteen_day()
 	if int(data.get("day",0))!=daily.day:return
 	pocket_money=clampi(int(data.get("balance",DAILY_ALLOWANCE)),0,DAILY_ALLOWANCE)
 	canteen_purchases=data.get("purchases",{}).duplicate(true)
+	lunchbox.restore(data.get("lunchbox",{}))
 
 func _open_canteen() -> void:
 	if not school_active or school.period!="recess" or class_transition or active_npc!=null or not player.controls_enabled or ui.modal_active:return
@@ -1231,12 +1251,14 @@ func _on_canteen_purchase(item:String,price:int) -> void:
 	if not CANTEEN_PRICES.has(item) or int(CANTEEN_PRICES[item])!=price or price>pocket_money:return
 	pocket_money-=price
 	canteen_purchases[item]=int(canteen_purchases.get(item,0))+1
+	lunchbox.held=item
 	school.canteen.set_balance(pocket_money)
 	audio.play_effect("ui_click",.4)
 	_refresh_hud()
 
 func _on_canteen_closed() -> void:
 	if ui.mode!="canteen":return
+	if school.canteen.session_items>0 and not close_requested:_request_autosave()
 	ui.close_modal()
 	if not class_transition:player.controls_enabled=true
 	_refresh_hud()

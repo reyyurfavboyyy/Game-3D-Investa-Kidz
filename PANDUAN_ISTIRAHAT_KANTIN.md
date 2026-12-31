@@ -16,3 +16,11 @@ Save saat istirahat menyimpan sisa waktu di school.recess_left. Save lama tanpa 
 - Penjual melayani murid yang mengantre, tanpa mengurangi saldo pemain. Saat bel masuk, kantin ditutup.
 
 Kode baru: scripts/school_recess_life.gd, scripts/school_canteen.gd. Integrasi: classroom_seating.gd, school_campus.gd, main.gd, save_manager.gd. Jalankan tests/school_recess_life_test.gd dan tests/canteen_integration_test.gd pada profil uji terisolasi untuk verifikasi.
+
+## Bekal pemain
+- Begitu panel kantin ditutup, barang terakhir ada di tangan. Tekan F mengikuti petunjuk untuk makan/minum. Jika berada di dekat kursi, barang tugas atau NPC, tindakan di situ tetap diprioritaskan. Untuk membeli lagi, gunakan B lalu SIMPAN BEKAL sebelum menekan F di konter.
+- Tekan B atau klik tombol bekal saat berdiri untuk memilih porsi lain. Pilih nama makanan/minuman untuk langsung mengonsumsinya. B, Esc atau SIMPAN BEKAL menyimpan barang tanpa memakannya. Membaca isi kotak dan animasi konsumsi tidak menghabiskan waktu istirahat.
+- Roti mengurangi lapar 45 poin, pisang 30; air putih mengurangi haus 50 poin, susu 35. Persentase 0 berarti kenyang atau tidak haus. Persentase bertambah mengikuti waktu permainan dan dibatasi 100. Tidak ada hukuman, perubahan kecepatan, nilai atau XP.
+- Bel masuk menyimpan sisa porsi secara otomatis. Setelah bel pulang, kotak bisa dibuka lagi di sekolah, kota dan rumah. Bekal berlaku hingga akhir hari. Pagi berikutnya kebutuhan dan porsi kembali nol, uang saku diperbarui.
+- Jumlah pembelian tetap dipakai untuk memeriksa pengeluaran. Data opsional canteen.lunchbox mencatat jumlah yang sudah dimakan/diminum, persentase lapar dan haus, serta barang di tangan. Pembelian hari ini pada save lama dianggap belum dikonsumsi. Game menyimpan otomatis saat menutup kantin setelah membeli dan setelah animasi konsumsi selesai.
+- Implementasi: scripts/lunchbox.gd dan scripts/snack_visual.gd. Tes: tests/lunchbox_test.gd, tests/canteen_integration_test.gd, tests/recess_timer_test.gd.

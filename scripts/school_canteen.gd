@@ -407,7 +407,7 @@ func attempt_purchase(item: String) -> bool:
 		paid_session += price
 		session_items += 1
 		set_balance(balance)
-		receipt.text = "Struk: "+str(ITEMS[item].name)+" • "+_rupiah(price)+". Sisa "+_rupiah(balance)+".\nBu Rini: Terima kasih, selamat menikmati!"
+		receipt.text = "Struk: "+str(ITEMS[item].name)+" • "+_rupiah(price)+". Sisa "+_rupiah(balance)+".\nTutup kantin, lalu tekan F untuk makan atau minum. Tekan B untuk membuka bekal."
 		receipt.add_theme_color_override("font_color",MINT)
 		ambient_purchase()
 	else:
