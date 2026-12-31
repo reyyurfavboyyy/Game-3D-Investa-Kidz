@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload("res://scripts/character_motion.gd")
 const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Sepuluh murid asli beraktivitas saat istirahat, bukan salinan NPC baru.
 ## Jalur halaman diperiksa collider; bola adalah properti visual permainan operan.
@@ -282,7 +283,7 @@ func _go(i:int,target:Vector3,speed:float,delta:float,run:bool=false) -> bool:
 			return false
 		node.position=Vector3(next.x,.035,next.z)
 		states[i]["moved"]=float(states[i]["moved"])+step
-		_play(i,"Run" if run else "Walk",.83 if run else 1.0)
+		_play(i,"Run" if run else "Walk",Motion.pace(step/delta,run,visual.scale.y))
 		return false
 	_play(i,"Idle")
 	return false

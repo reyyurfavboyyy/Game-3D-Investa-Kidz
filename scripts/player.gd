@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const Motion=preload("res://scripts/character_motion.gd")
 signal audio_event(event:String,strength:float)
 ## Lompatan natural: persiapan, impuls fisik, fase udara, redam saat mendarat.
 @export var speed:float=3.9
@@ -36,6 +37,8 @@ func _ready() -> void:
 	var animations:=model_pivot.find_children("*","AnimationPlayer",true,false)
 	if not animations.is_empty():
 		animation=animations[0]
+		var skeletons:=model_pivot.find_children("*","Skeleton3D",true,false)
+		if not skeletons.is_empty():Motion.install(animation,skeletons[0])
 		for clip in ["Idle","Walk","Run","Talk"]:
 			if animation.has_animation(clip):animation.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
 		for clip in ["JumpPrep","JumpPrepRun","Jump","JumpRun","Fall","FallRun","Land","LandRun"]:
@@ -44,7 +47,11 @@ func _ready() -> void:
 
 func _play(clip:String,blend:float=.16) -> void:
 	if is_instance_valid(animation) and animation.has_animation(clip) and current_clip!=clip:
+		# Pertahankan fase kaki ketika Shift ditekan atau dilepas.
+		var change_pace:=current_clip in ["Walk","Run"] and clip in ["Walk","Run"] and animation.is_playing() and animation.current_animation_length>0
+		var phase:=animation.current_animation_position/animation.current_animation_length if change_pace else 0.0
 		animation.play(clip,blend)
+		if change_pace:animation.seek(phase*animation.get_animation(clip).length,false)
 		current_clip=clip
 
 func _fit_clip(seconds:float) -> void:
@@ -179,7 +186,7 @@ func _physics_process(delta:float) -> void:
 		_fit_clip(land_duration)
 	elif real_speed>.22:
 		_play("Run" if sprint else "Walk",.14)
-		if animation:animation.speed_scale=clampf(real_speed/(run_speed if sprint else speed)*1.25,.65,1.55)
+		if animation:animation.speed_scale=Motion.pace(real_speed,sprint)
 	else:_play("Idle",.17)
 
 	# Langkah dihitung dari jarak aktual saat kaki berpijak, bukan tombol input.

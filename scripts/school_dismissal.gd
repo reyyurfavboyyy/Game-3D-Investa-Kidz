@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload("res://scripts/character_motion.gd")
 const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Sutradara adegan pulang: bel, persiapan serempak, rute kelas -> gerbang.
 ## Setelah kamera kembali, siswa tetap berjalan sampai benar-benar keluar.
@@ -296,7 +297,7 @@ func _move_actor(a:Dictionary,delta:float,i:int) -> void:
 	if anim.current_animation!="Walk":
 		anim.get_animation("Walk").loop_mode=Animation.LOOP_LINEAR
 		anim.play("Walk",.18)
-	anim.speed_scale=1.20
+	anim.speed_scale=Motion.pace(minf(v.length()/delta,float(a["speed"])),false,anim.get_parent().global_basis.y.length())
 
 func _physics_process(delta:float) -> void:
 	elapsed+=delta

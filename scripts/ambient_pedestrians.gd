@@ -187,7 +187,7 @@ func _create_walker(route_index:int,member:int) -> void:
 	root.global_position=points[start_index].lerp(points[target_index],.16)
 	root.rotation.y=atan2(-direction.x,-direction.z)
 	# Kecepatan sama dalam satu lingkar agar dua orang tidak saling menyusul.
-	walkers.append({"node":root,"visual":visual,"arms":arms,"legs":legs,"shoes":shoes,"route_index":route_index,"target":target_index,"speed":[1.02,1.19,1.10][route_index],"phase":float(index)*1.37,"walk_distance":0.0})
+	walkers.append({"node":root,"visual":visual,"arms":arms,"legs":legs,"shoes":shoes,"route_index":route_index,"target":target_index,"speed":[1.02,1.19,1.10][route_index],"breath":TAU*float(posmod((index+1)*619,997))/997.0,"phase":float(index)*1.37,"walk_distance":0.0})
 
 func _process(delta:float) -> void:
 	if not ready_to_walk or not is_instance_valid(main):return
@@ -214,16 +214,20 @@ func _process(delta:float) -> void:
 			root.global_position+=step*distance
 			info["walk_distance"]=float(info["walk_distance"])+distance
 			info["phase"]=float(info["phase"])+distance*7.2
+		info["breath"]=float(info["breath"])+delta*(1.55+.09*int(info["route_index"]))
+		var breath:=sin(float(info["breath"]))
 		var wave:=sin(float(info["phase"])) if moving else 0.0
 		var blend:=1.0-exp(-11.0*delta)
 		for i in range(2):
 			var sign_value:=1.0 if i==0 else -1.0
 			var arm:Node3D=info["arms"][i]
 			var leg:Node3D=info["legs"][i]
-			arm.rotation.x=lerpf(arm.rotation.x,-wave*.49*sign_value,blend)
+			arm.rotation.x=lerpf(arm.rotation.x,.07+.025*breath-wave*.43*sign_value,blend)
 			leg.rotation.x=lerpf(leg.rotation.x,wave*.42*sign_value,blend)
 		var visual:Node3D=info["visual"]
-		visual.position.y=lerpf(visual.position.y,absf(wave)*.025,blend)
+		var torso:Node3D=visual.get_node("Torso")
+		torso.scale.y=1.0+.009*breath
+		torso.rotation.y=lerp_angle(torso.rotation.y,-.065*wave+.012*breath,blend)
 		# Jaga telapak terendah tepat pada permukaan trotoar (.075) sepanjang ayunan.
 		var bottom:=INF
 		for shoe in info["shoes"]:

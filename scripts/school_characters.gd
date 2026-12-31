@@ -1,4 +1,5 @@
 extends RefCounted
+const Motion=preload("res://scripts/character_motion.gd")
 const SkinStyle=preload("res://scripts/skin_style.gd")
 static var outfit_sources:Dictionary={}
 static var cloth_shader:Shader
@@ -173,6 +174,8 @@ static func student(model:Node3D, variant:int, girl:bool) -> void:
 	var meshes:=model.find_children("*","MeshInstance3D",true,false)
 	if heads.is_empty() or meshes.is_empty():return
 	var skel:=heads[0] as Skeleton3D
+	var anims:=model.find_children("*","AnimationPlayer",true,false)
+	if not anims.is_empty():Motion.install(anims[0],skel,str(variant))
 	var part:=meshes[0] as MeshInstance3D
 	var src:=part.mesh as ArrayMesh
 	if not src:return

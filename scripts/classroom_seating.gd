@@ -1,4 +1,5 @@
 extends Node3D
+const Motion=preload("res://scripts/character_motion.gd")
 const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Kursi pemain, kamera belajar, dan adegan bel istirahat singkat.
 ## Jadwal, bank soal, status misi, dan save tetap dikelola oleh Main/SchoolCampus.
@@ -423,5 +424,5 @@ func _physics_process(delta:float) -> void:
 			continue
 		node.position=Vector3(next.x,.035,next.z)
 		if animation.current_animation!="Walk":animation.play("Walk",.18)
-		animation.speed_scale=1.20
+		animation.speed_scale=Motion.pace(minf(v.length()/delta,2.25),false,visual.scale.y)
 	if remaining==0:set_physics_process(false)

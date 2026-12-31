@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const Motion=preload("res://scripts/character_motion.gd")
 const NPCHeading=preload("res://scripts/npc_heading.gd")
 ## Warga berjalan, berpaling ke pemain dan memberi gestur saat dialog.
 @export var citizen_name:String="Warga"
@@ -43,6 +44,7 @@ var city_saved_mask:=15
 
 func _ready() -> void:
 	add_to_group("npc_citizens")
+	phase=TAU*float(posmod(get_instance_id()*619,997))/997.0
 	var material:=StandardMaterial3D.new()
 	material.albedo_color=shirt_color
 	$Visual/Torso.material_override=material
@@ -280,12 +282,15 @@ func _physics_process(delta:float) -> void:
 		if b-a<delta*.16 and wanted_moving:city_blocked+=delta
 		else:city_blocked=maxf(0,city_blocked-delta*2)
 	phase+=delta*7.5
-	var moving:=Vector2(get_real_velocity().x,get_real_velocity().z).length()>.15
+	var actual_speed:=Vector2(get_real_velocity().x,get_real_velocity().z).length()
+	var moving:=actual_speed>.15
 	if is_instance_valid(school_animation):
 		var idle_clip:String=city_life.avatar_clip(self) if is_instance_valid(city_life) and city_home_state==0 else "Idle"
 		_school_play("Talk" if talking else ("Walk" if moving else idle_clip))
-		if moving:school_animation.speed_scale=.83
-		else:school_animation.speed_scale=1.0
+		school_animation.speed_scale=Motion.pace(actual_speed,false,school_avatar.scale.y) if school_clip=="Walk" else 1.0
+		# Model siswa sudah bergerak lewat skeleton; jangan gandakan pantulan pivot lama.
+		if is_instance_valid(city_life):city_life.decorate(self,delta,moving)
+		return
 	var swing:=sin(phase) if moving else 0.0
 	var mix:=1-exp(-12*delta)
 	if talking:talk_phase+=delta
