@@ -39,6 +39,8 @@ var closing:=false
 var main_finished_announced:=false
 var profiles:Array=[]
 var city_history:Array=[]
+var restart_grade:=0
+var unlock_free_play:=false
 var learning:CanvasLayer
 var learning_record=LearningRecord.new()
 var active_learning_kind:=""
@@ -103,6 +105,7 @@ func _ready() -> void:
 	camera.name="DialogueCamera"
 	add_child(camera)
 	ui.grade_selected.connect(_on_grade_selected)
+	ui.story_action.connect(_story_action)
 	ui.dialogue_selected.connect(_on_dialogue_selected)
 	ui.answer_selected.connect(_on_answer_selected)
 	ui.continue_pressed.connect(_on_continue_pressed)
@@ -206,7 +209,7 @@ func _continue_window_close() -> void:
 	# yang sudah dinilai. Animasi/transisi yang sudah dimulai diberi waktu selesai.
 	if learning.active:learning.close_activity()
 	if is_instance_valid(school) and is_instance_valid(school.canteen) and school.canteen.shop_active:school.canteen.close_shop()
-	if daily.sleeping and ui.mode=="daily_report":daily.cancel_sleep_report()
+	if daily.sleeping:daily.cancel_sleep_report()
 	if not class_transition and class_session and not learning.active:
 		if school.period_finished():_finish_class_period()
 		else:_leave_class_session()
@@ -252,6 +255,9 @@ func _refresh_hud() -> void:
 	ui.update_hud(quiz.grade,quiz.score,quiz.collected,quest_npcs.size(),side_manager.completed,side_npcs.size(),side_manager.xp,past+quiz.score)
 	var obj:Dictionary=side_manager.objective(side_manager.selected)
 	ui.set_side_tracker(str(obj.get("label","")))
+	if learning_record.free_play and obj.is_empty():
+		var focus:=learning_record.focus_subject(learning_record.recent_days())
+		ui.side_tracker.text="Mode bebas • "+("Jelajahi kota" if focus.is_empty() else "Latihan "+focus)
 	if is_instance_valid(daily) and daily.commute and not daily.home_active:
 		ui.side_tracker.text="Berangkat ke sekolah • Ikuti arah tujuan"
 		ui.side_tracker.show()
@@ -405,7 +411,10 @@ func _input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var escape:bool=event.keycode==KEY_ESCAPE or event.physical_keycode==KEY_ESCAPE
 		var journal:bool=event.keycode==KEY_J or event.physical_keycode==KEY_J
-		if escape and ui.mode=="wardrobe":
+		if escape and ui.mode in ["story_level","story_confirm","home_confirm"]:
+			get_viewport().set_input_as_handled()
+			_story_action(3 if ui.mode=="story_level" else 0)
+		elif escape and ui.mode=="wardrobe":
 			get_viewport().set_input_as_handled()
 			wardrobe.cancel_menu()
 		elif class_session and not class_transition and escape:
@@ -435,9 +444,31 @@ func _close_journal() -> void:
 	player.controls_enabled=true
 
 func _on_grade_selected(grade:int) -> void:
+	if ui.home.has_save and not save_manager.read().is_empty():
+		restart_grade=grade
+		ui.show_restart_confirm(grade,true)
+		return
+	_begin_new_game(grade)
+
+func _begin_new_game(grade:int) -> void:
 	if not quiz.start_game(grade,quest_npcs.size()):
 		ui.show_error("Bank soal belum lengkap. Periksa data/questions.json.")
 		return
+	# Mulai ulang dari rapor tidak melewati reload scene seperti menu pause.
+	if daily.sleeping:daily.cancel_sleep_report()
+	unlock_free_play=false
+	autosave_pending=false
+	main_finished_announced=false
+	nearest=null
+	side_manager.xp=0
+	side_manager.completed=0
+	side_manager.selected=-1
+	side_manager.states.fill(SideQuests.AVAILABLE)
+	for npc in citizens:npc.read_topics.clear()
+	for npc in side_npcs:npc.set_side_state(SideQuests.AVAILABLE)
+	for npc in quest_npcs:
+		npc.quest_completed=false
+		npc._refresh_marker()
 	city_history.clear()
 	_reset_canteen_day()
 	learning_record.reset(1,0)
@@ -475,6 +506,10 @@ func _create_school(grade:int) -> void:
 func _prepare_commute() -> void:
 	# Catat hasil kemarin sebelum membuka rangkaian pertanyaan baru.
 	learning_record.archive(_current_report())
+	if unlock_free_play:
+		learning_record.free_play=true
+		unlock_free_play=false
+		daily.commute=false
 	learning_record.next_day(daily.day,side_manager.xp)
 	_reset_canteen_day()
 	wardrobe.prepare_next_day()
@@ -486,7 +521,8 @@ func _prepare_commute() -> void:
 		npc._refresh_marker()
 	_create_school(quiz.grade)
 	school_active=false
-	school.open_for_arrival()
+	if learning_record.free_play:school.open_after_school()
+	else:school.open_for_arrival()
 	map._clear_waypoint()
 	_refresh_hud()
 
@@ -1004,6 +1040,49 @@ func _show_before_sleep() -> void:
 	var row:Dictionary=_current_report()
 	ui.show_learning_report(row,learning_record.report_text(row),true)
 	await ui.report_confirmed
+	if daily.sleeping and learning_record.can_finish():
+		_show_finale()
+		# Tidak mengarsipkan dua kali: _prepare_commute tetap satu-satunya pengarsip.
+		await ui.report_confirmed
+
+func _show_finale() -> void:
+	var row:=_current_report()
+	ui.show_story_end(row,learning_record.finale_text(row,side_manager.completed,side_npcs.size(),side_manager.xp),learning_record.recent_days(row).size())
+
+func _story_action(index:int) -> void:
+	match ui.mode:
+		"story_end":
+			if not daily.sleeping:return
+			if index==1:ui.show_story_level()
+			elif index==0:
+				unlock_free_play=true
+				ui.report_confirmed.emit()
+		"story_level":
+			if index==3:_show_finale()
+			elif index>=0 and index<Difficulty.IDS.size():
+				restart_grade=Difficulty.IDS[index]
+				ui.show_restart_confirm(restart_grade,false)
+		"story_confirm","home_confirm":
+			if index==0:
+				if ui.mode=="home_confirm":ui.show_grade_selection(true,save_manager.summary())
+				else:_show_finale()
+			elif index==1 and restart_grade in Difficulty.IDS:
+				_begin_new_game(restart_grade)
+
+# Bila ada materi yang perlu diulang, arahkan ke NPC terkait, bukan memaksa kuis.
+func suggested_quest() -> Node:
+	var focus:=""
+	if learning_record.free_play:focus=learning_record.focus_subject(learning_record.recent_days())
+	var pool:Array=quiz.round_pool(quiz.grade,quiz.round_number) if not focus.is_empty() else []
+	var first:Node
+	for npc in quest_npcs:
+		if npc.quest_completed:continue
+		if not first:first=npc
+		if pool.is_empty():break
+		var id:int=npc.quest_index
+		var category:String="Keselamatan Jalan" if id==9 else str(pool[id]["category"])
+		if category==focus:return npc
+	return first
 
 func _show_home_report() -> void:
 	var row:Dictionary=_current_report()

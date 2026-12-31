@@ -4,7 +4,7 @@ Menu awal tidak lagi langsung menampilkan soal/pemilihan kelas. Home menampilkan
 
 - LANJUTKAN: membaca save lokal jika valid. Kartu SAVE TERAKHIR memperlihatkan empat baris: hari/jam, level/skor/XP, misi utama/sampingan, serta tanggal Indonesia tanpa detik. Nilai berasal dari save yang tervalidasi, bukan contoh tetap.
 - Judul kartu tetap SAVE TERAKHIR; jika semua misi selesai penghitung menampilkan totalnya. Tidak ada reset save otomatis.
-- MAIN BARU: submenu EASY, NORMAL, HARD. Membuka menu atau memilih level tidak langsung menghapus save lama. Slot dapat diperbarui setelah peristiwa autosave saat bermain atau lewat simpan manual.
+- MAIN BARU: submenu EASY, NORMAL, HARD. Jika ada save, konfirmasi diperlukan sesudah memilih level. BATAL kembali ke pilihan level tanpa mengubah slot lama. Slot dapat diperbarui setelah peristiwa autosave saat bermain atau lewat simpan manual.
 - Pengaturan: slider musik/efek suara tersinkron dengan pause dan tetap memakai audio_settings.cfg terpisah.
 - CARA MAIN: daftar kontrol. Keluar: konfirmasi. Kembali/Esc menutup submenu.
 - UI memakai Control/CanvasLayer dengan gradien, tombol fokus/hover, lebar judul dan tombol yang menyesuaikan jendela, serta kartu progres dengan jarak aman dari tepi bawah. Nama proyek tampil sebagai Petualangan Kota Ilmu - Investa Kidz. Pengaturan custom_user_dir_name mempertahankan folder user:// sebelumnya agar save dan pengaturan audio lama tetap terbaca.

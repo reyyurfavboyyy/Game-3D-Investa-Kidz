@@ -1,18 +1,18 @@
-# Aktivitas belajar, rapor, dan Festival Ilmu
+# Aktivitas belajar dan akhir cerita
 
-## Cara mencoba
-- Bu Mirna (sekolah): latihan kedua adalah pengelompokan IPA. Latihan tetap tiga, tugas sekolah tetap lima.
-- Bu Intan (Permukiman Ceria): minigame simulasi menyeberang, memperhatikan zebra cross, sinyal pejalan kaki, dan kendaraan.
-- Pak Joko (Pasar dan Terminal): pilih jumlah barang di keranjang, hitung total harga, lalu ketik kembalian.
-- Mulai hari keempat, latihan ketiga Bu Mirna menjadi Festival Ilmu jika sertifikat belum diraih. Tiga praktik diselesaikan berturut-turut. Pemain tetap dapat bermain setelah festival.
-- Jika jawaban praktik keliru, petunjuk muncul dan pemain dapat mencoba lagi. Keluar dari praktik sebelum selesai tidak menuntaskan quest.
-- Pukul 21.00 aktivitas kota ditutup seperti biasa. Di rumah, tekan J untuk melihat rapor; F dekat ranjang membuka pilihan istirahat. Pilih tidur, baca rapor harian, tekan TIDUR untuk lanjut ke animasi tidur dan pagi hari berikutnya.
+## Empat hari pertama
+- Mulai pelajaran dengan F di bangku. Ada dua sesi, masing-masing empat latihan. Latihan kedua berupa praktik IPA. Saat istirahat pemain boleh membantu teman. Setelah latihan kedelapan, bel pulang berbunyi.
+- Hari keempat, latihan terakhir adalah Festival Ilmu bila sertifikat belum diraih. Selesaikan praktik IPA, belanja dan menyeberang. Membatalkan kegiatan tidak memberikan sertifikat. Setelah berhasil, pemain tetap dapat pulang, berganti pakaian dan menjelajah sampai jam malam pukul 21:00.
+- Di kota, Bu Intan menawarkan simulasi menyeberang dan Pak Joko menawarkan praktik belanja. Praktik yang belum benar boleh diulang.
+- Di rumah, J hanya membuka rapor untuk dibaca. F di ranjang dan memilih tidur setelah pukul 17:00 membuka Rapor Harian. Tekan TIDUR untuk melihat Rapor 4 Hari jika sertifikat sudah diperoleh. Sebelum itu, tidur tetap melanjutkan hari sekolah berikutnya.
 
-## Penyimpanan
-learning_minigames.gd menyajikan aktivitas interaktif dengan waktu dunia dijeda.
-learning_record.gd mencatat percobaan, koreksi, hasil praktik, rapor (14 hari terakhir), dan sertifikat. main.gd menyimpan catatan ini sebagai bagian opsional learning di save JSON. Save lama tetap dapat dimuat. Nilai kota harian dan XP sampingan tetap terpisah. Rapor menampilkan Ringkasan, Kegiatan, Catatan, dan tombol TIDUR; kegiatan yang dibatalkan tidak dicatat sebagai selesai. Sertifikat adalah penghargaan di dalam game, bukan dokumen resmi sekolah.
+## Dua pilihan di akhir cerita
+- LANJUT MAIN: bangun di rumah pukul 07:00 dalam mode bebas. Tidak wajib sekolah. Baju santai, pintu keluar, misi, jam malam dan tidur tetap berfungsi. Sertifikat, XP dan status misi sampingan tetap ada. Seperti biasa, nilai kota diakumulasi dan 12 slot utama dibuka lagi dengan latihan hari baru. Skor utama harian kembali nol.
+- MAIN BARU: pilih level lalu konfirmasi. BATAL kembali ke rapor akhir. Memilih level saja tidak mereset apa pun. Setelah konfirmasi, permainan mulai lagi di sekolah pada Hari 1. Slot diganti saat penyimpanan berikutnya, termasuk autosave. Konfirmasi juga berlaku jika memilih level baru lewat lobi dengan save valid.
+- Rapor akhir memakai maksimal empat rapor harian berbeda, termasuk hari ini. Jumlah bantuan adalah banyaknya kegiatan membantu, bukan jumlah teman unik. XP dan misi sampingan bersifat kumulatif, bukan penjumlahan berulang. Jika data lama kurang lengkap, judul Rapor Akhir menyebut jumlah hari yang tercatat di bagian pencapaian. Save lama yang melewati Hari 4 tanpa penanda akhir bisa melihat penutup saat tidur setelah meraih sertifikat.
+- Saran latihan mengikuti jumlah kesalahan terbesar dalam empat rapor terakhir. Tanpa kesalahan, pemain bebas memilih. Ketika keluar rumah tanpa tujuan atau misi sampingan terpilih, penunjuk arah mengutamakan NPC yang sesuai saran. Kuis tetap boleh dikerjakan dalam urutan apa pun.
+- Hari 5 dan 6 memakai 36 soal tambahan (6 soal IPA/umum per level per hari) dari data/free_city_questions.json. Mulai Hari 7, enam paket berputar kembali. Angka matematika terus berganti. Sistem tidak menjanjikan soal unik tanpa batas.
 
-sleep_sequence.gd menggerakkan visual karakter ke tempat tidur tanpa memindahkan collider ke atas ranjang; kamera menyorot, layar menggelap, hari berganti dan animasi serta kontrol kembali. Quest kota tetap dimulai ulang sesuai hari.
-
-## Pengujian
-Gunakan salinan proyek dengan nama aplikasi berbeda atau slot uji terpisah. tests/learning_integration_test.gd menguji alur dialog, praktik, penutupan jam malam, rapor, sleep, festival, dan save/load. tests/sleep_sequence_test.gd memeriksa pose dan transisi.
+## Teknis dan pengujian
+- learning_record.gd menyimpan maksimal 14 rapor, sertifikat dan penanda opsional free_play dalam learning. Festival adalah penghargaan di dalam game, bukan sertifikat resmi. main.gd dan day_cycle.gd memastikan satu kali pergantian hari dan penyimpanan setelah bangun. Menutup permainan sebelum mengonfirmasi rapor tidak memajukan hari.
+- Gunakan profil uji terisolasi dengan nama dan direktori user berbeda. tests/learning_integration_test.gd memeriksa Festival dari bangku sekolah sampai bel pulang. tests/story_end_test.gd memeriksa rangkuman, konfirmasi di rumah dan lobi, transisi mode bebas, soal baru serta kompatibilitas save. tests/sleep_sequence_test.gd memeriksa animasi tidur.

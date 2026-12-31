@@ -1,0 +1,488 @@
+{
+  "4": [
+    {
+      "1": {
+        "id": "bebas_4_0",
+        "question": "Udara di dalam balon membuatnya mengembang. Apa yang ditunjukkan percobaan ini?",
+        "category": "IPA",
+        "options": [
+          "Udara menempati ruang",
+          "Udara selalu panas",
+          "Balon menghasilkan air",
+          "Udara tidak punya volume"
+        ],
+        "answer": 0,
+        "explanation": "Udara mengisi ruang di dalam balon dan mendorong dindingnya."
+      },
+      "2": {
+        "id": "bebas_4_2",
+        "question": "Peta taman memakai gambar buku kecil. Di mana kamu mencari arti gambar itu?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Skala peta",
+          "Garis tepi",
+          "Legenda peta",
+          "Tanggal pembuatan"
+        ],
+        "answer": 2,
+        "explanation": "Legenda menjelaskan arti simbol pada peta."
+      },
+      "5": {
+        "id": "bebas_4_1",
+        "question": "Di mana bayangan tongkat muncul ketika senter menyinari dari kiri?",
+        "category": "IPA",
+        "options": [
+          "Di kiri senter",
+          "Di kanan tongkat",
+          "Di dalam senter",
+          "Di atas lampu"
+        ],
+        "answer": 1,
+        "explanation": "Tongkat menghalangi cahaya yang bergerak dari kiri ke kanan."
+      },
+      "6": {
+        "id": "bebas_4_5",
+        "question": "Dua kelompok ingin memakai lapangan yang sama. Apa solusi paling adil?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Mengusir kelompok lain",
+          "Membagi waktu bermain",
+          "Mengunci lapangan",
+          "Mengambil semua bola"
+        ],
+        "answer": 1,
+        "explanation": "Jadwal bergiliran memberi kesempatan kepada kedua kelompok."
+      },
+      "8": {
+        "id": "bebas_4_3",
+        "question": "Bagian apa yang bergetar saat kamu memetik gitar?",
+        "category": "IPA",
+        "options": [
+          "Gagang pintu",
+          "Pedal",
+          "Kunci rumah",
+          "Senar"
+        ],
+        "answer": 3,
+        "explanation": "Getaran senar menghasilkan bunyi."
+      },
+      "11": {
+        "id": "bebas_4_4",
+        "question": "Mengapa es batu di atas meja lama-lama mencair?",
+        "category": "IPA",
+        "options": [
+          "Menerima panas",
+          "Kehilangan cahaya",
+          "Menyerap debu",
+          "Kehilangan udara"
+        ],
+        "answer": 0,
+        "explanation": "Panas dari lingkungan mengubah es menjadi air."
+      }
+    },
+    {
+      "1": {
+        "id": "bebas_4_6",
+        "question": "Kincir kecil di depan kipas berputar. Apa yang mendorongnya?",
+        "category": "IPA",
+        "options": [
+          "Cahaya lampu",
+          "Air tanah",
+          "Udara bergerak",
+          "Bayangan"
+        ],
+        "answer": 2,
+        "explanation": "Aliran udara mendorong bilah kincir."
+      },
+      "2": {
+        "id": "bebas_4_8",
+        "question": "Kamu menemukan dompet di perpustakaan. Kepada siapa sebaiknya diserahkan?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Petugas perpustakaan",
+          "Orang asing di luar",
+          "Teman yang ingin jajan",
+          "Pembeli di kantin"
+        ],
+        "answer": 0,
+        "explanation": "Petugas dapat membantu mencari pemiliknya."
+      },
+      "5": {
+        "id": "bebas_4_7",
+        "question": "Bahan mana yang paling tepat untuk jendela agar cahaya masuk?",
+        "category": "IPA",
+        "options": [
+          "Karton tebal",
+          "Batu bata",
+          "Papan kayu",
+          "Kaca bening"
+        ],
+        "answer": 3,
+        "explanation": "Kaca bening meneruskan cahaya."
+      },
+      "6": {
+        "id": "bebas_4_11",
+        "question": "Apa arti tanda panah utara pada denah?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Menghitung penduduk",
+          "Menandai jam buka",
+          "Menunjukkan harga",
+          "Menunjukkan arah"
+        ],
+        "answer": 3,
+        "explanation": "Arah utara membantu menentukan arah lain pada denah."
+      },
+      "8": {
+        "id": "bebas_4_9",
+        "question": "Benda mana yang bisa ditarik magnet?",
+        "category": "IPA",
+        "options": [
+          "Gelas kaca",
+          "Paku besi",
+          "Penggaris kayu",
+          "Sedotan plastik"
+        ],
+        "answer": 1,
+        "explanation": "Besi termasuk bahan yang ditarik magnet."
+      },
+      "11": {
+        "id": "bebas_4_10",
+        "question": "Apa yang dibutuhkan mata untuk melihat benda di ruang gelap?",
+        "category": "IPA",
+        "options": [
+          "Angin",
+          "Bunyi",
+          "Cahaya",
+          "Panas"
+        ],
+        "answer": 2,
+        "explanation": "Cahaya yang dipantulkan benda harus mencapai mata."
+      }
+    }
+  ],
+  "5": [
+    {
+      "1": {
+        "id": "bebas_5_0",
+        "question": "Dua kain sama basah dijemur di tempat teduh. Mana yang lebih cepat kering?",
+        "category": "IPA",
+        "options": [
+          "Kain dilipat rapat",
+          "Kain terkena angin",
+          "Kain dalam plastik tertutup",
+          "Kain dalam ember berisi air"
+        ],
+        "answer": 1,
+        "explanation": "Angin membawa uap air sehingga penguapan lebih cepat."
+      },
+      "2": {
+        "id": "bebas_5_2",
+        "question": "Pada peta, 1 cm mewakili 200 m. Dua taman berjarak 3 cm. Berapa jarak sebenarnya?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "203 m",
+          "60 m",
+          "2.000 m",
+          "600 m"
+        ],
+        "answer": 3,
+        "explanation": "Tiga kali 200 meter sama dengan 600 meter."
+      },
+      "5": {
+        "id": "bebas_5_1",
+        "question": "Mengapa gagang panci sering dibuat dari kayu?",
+        "category": "IPA",
+        "options": [
+          "Kayu menghasilkan listrik",
+          "Kayu menyerap semua cahaya",
+          "Kayu lambat menghantarkan panas",
+          "Kayu dapat mencairkan logam"
+        ],
+        "answer": 2,
+        "explanation": "Kayu adalah isolator panas sehingga gagang tidak cepat panas."
+      },
+      "6": {
+        "id": "bebas_5_5",
+        "question": "Koperasi memilih ketua dengan suara terbanyak. Apa yang harus dihitung?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Usia setiap calon",
+          "Urutan nama calon",
+          "Suara sah tiap calon",
+          "Jumlah meja di ruangan"
+        ],
+        "answer": 2,
+        "explanation": "Suara sah menentukan hasil pemilihan."
+      },
+      "8": {
+        "id": "bebas_5_3",
+        "question": "Saat bersepeda, rem membuat roda melambat. Gaya apa yang paling berperan?",
+        "category": "IPA",
+        "options": [
+          "Gaya gesek",
+          "Gaya magnet",
+          "Gaya listrik",
+          "Gaya apung"
+        ],
+        "answer": 0,
+        "explanation": "Gesekan pada sistem rem menghambat putaran roda."
+      },
+      "11": {
+        "id": "bebas_5_4",
+        "question": "Tetes air muncul di luar gelas es yang tidak bocor. Dari mana air itu berasal?",
+        "category": "IPA",
+        "options": [
+          "Es menembus kaca",
+          "Uap air di udara",
+          "Kaca mencair",
+          "Udara menjadi es batu"
+        ],
+        "answer": 1,
+        "explanation": "Uap air mengembun ketika menyentuh permukaan gelas yang dingin."
+      }
+    },
+    {
+      "1": {
+        "id": "bebas_5_6",
+        "question": "Biji dalam wadah bertutup kapas lembap mulai tumbuh. Bagian apa yang biasanya muncul lebih dahulu?",
+        "category": "IPA",
+        "options": [
+          "Bunga",
+          "Buah",
+          "Duri batang",
+          "Akar kecil"
+        ],
+        "answer": 3,
+        "explanation": "Akar pertama tumbuh untuk menyerap air dan menambatkan kecambah."
+      },
+      "2": {
+        "id": "bebas_5_8",
+        "question": "Petani menjual mangga lewat pedagang yang membawanya ke pasar. Apa peran pedagang?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Produsen mangga",
+          "Distributor",
+          "Konsumen akhir",
+          "Penanam bibit"
+        ],
+        "answer": 1,
+        "explanation": "Distributor menyalurkan barang dari produsen ke pembeli."
+      },
+      "5": {
+        "id": "bebas_5_7",
+        "question": "Mengapa suara di ruang kosong lebih bergema daripada di ruang bertirai tebal?",
+        "category": "IPA",
+        "options": [
+          "Tirai menyerap sebagian bunyi",
+          "Tirai membuat udara hilang",
+          "Dinding kosong menyerap semua bunyi",
+          "Kain mempercepat bunyi"
+        ],
+        "answer": 0,
+        "explanation": "Permukaan keras memantulkan bunyi, sedangkan kain menyerap sebagiannya."
+      },
+      "6": {
+        "id": "bebas_5_11",
+        "question": "Warga ingin mengetahui alasan taman jarang dikunjungi. Cara mana paling tepat?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Mewawancarai warga sekitar",
+          "Menebak dari warna pagar",
+          "Menghitung jumlah batu",
+          "Menyalin jadwal bus"
+        ],
+        "answer": 0,
+        "explanation": "Wawancara memberi informasi langsung dari pengguna taman."
+      },
+      "8": {
+        "id": "bebas_5_9",
+        "question": "Di rantai makanan rumput, belalang, katak, hewan mana yang langsung memakan produsen?",
+        "category": "IPA",
+        "options": [
+          "Katak",
+          "Elang",
+          "Belalang",
+          "Ular"
+        ],
+        "answer": 2,
+        "explanation": "Rumput adalah produsen dan dimakan langsung oleh belalang."
+      },
+      "11": {
+        "id": "bebas_5_10",
+        "question": "Mengapa jalan berumput menyerap lebih banyak air hujan daripada aspal rapat?",
+        "category": "IPA",
+        "options": [
+          "Rumput menolak semua air",
+          "Aspal mengubah air menjadi udara",
+          "Air hanya jatuh di tanah",
+          "Tanah berpori meloloskan air"
+        ],
+        "answer": 3,
+        "explanation": "Pori tanah memberi jalan bagi air untuk meresap."
+      }
+    }
+  ],
+  "6": [
+    {
+      "1": {
+        "id": "bebas_6_0",
+        "question": "Dua lampu dipasang paralel ke baterai. Jika satu lampu dilepas, apa yang terjadi pada lampu lain?",
+        "category": "IPA",
+        "options": [
+          "Pasti padam",
+          "Berubah menjadi sakelar",
+          "Tetap menyala",
+          "Berhenti terhubung ke baterai"
+        ],
+        "answer": 2,
+        "explanation": "Cabang kedua masih memiliki jalur arus tertutup."
+      },
+      "2": {
+        "id": "bebas_6_2",
+        "question": "Sebuah berita mencantumkan angka tanpa asal data. Apa yang dilakukan sebelum membagikannya?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Periksa sumber dan tanggal data",
+          "Tambahkan judul heboh",
+          "Bagikan secepat mungkin",
+          "Hapus semua angkanya"
+        ],
+        "answer": 0,
+        "explanation": "Sumber dan tanggal membantu menilai apakah informasi dapat dipercaya."
+      },
+      "5": {
+        "id": "bebas_6_1",
+        "question": "Dua tanaman sejenis disiram sama banyak. Satu di tempat terang, satu di ruang gelap. Faktor apa yang diuji?",
+        "category": "IPA",
+        "options": [
+          "Jenis tanaman",
+          "Jumlah air",
+          "Ukuran daun awal",
+          "Paparan cahaya"
+        ],
+        "answer": 3,
+        "explanation": "Perlakuan yang sengaja dibedakan adalah paparan cahaya."
+      },
+      "6": {
+        "id": "bebas_6_5",
+        "question": "Jadwal kunjungan dua kelas bertabrakan. Apa keputusan yang paling mewakili musyawarah?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Tetapkan jadwal tanpa bertanya",
+          "Batalkan semua kunjungan",
+          "Utamakan kelas yang paling keras",
+          "Sepakati jadwal bersama kedua kelas"
+        ],
+        "answer": 3,
+        "explanation": "Musyawarah mempertimbangkan kepentingan semua pihak."
+      },
+      "8": {
+        "id": "bebas_6_3",
+        "question": "Kota mengganti sebagian beton dengan taman resapan. Apa dampak langsung ketika hujan?",
+        "category": "IPA",
+        "options": [
+          "Hujan berhenti total",
+          "Aliran air di permukaan berkurang",
+          "Volume sungai selalu nol",
+          "Air tanah langsung menguap"
+        ],
+        "answer": 1,
+        "explanation": "Lebih banyak air meresap sehingga lebih sedikit yang mengalir di permukaan."
+      },
+      "11": {
+        "id": "bebas_6_4",
+        "question": "Sebuah tuas dipakai mengangkat batu. Bagaimana memperkecil gaya tangan untuk beban yang sama?",
+        "category": "IPA",
+        "options": [
+          "Perpendek lengan kuasa",
+          "Perbesar massa batu",
+          "Perpanjang lengan kuasa",
+          "Dekatkan tangan ke titik tumpu"
+        ],
+        "answer": 2,
+        "explanation": "Lengan kuasa yang panjang menghasilkan momen yang sama dengan gaya lebih kecil."
+      }
+    },
+    {
+      "1": {
+        "id": "bebas_6_6",
+        "question": "Dua lampu disusun seri. Mengapa keduanya padam jika satu dilepas?",
+        "category": "IPA",
+        "options": [
+          "Satu-satunya jalur arus terputus",
+          "Baterai berubah kutub",
+          "Hambatan kabel hilang",
+          "Lampu lain berubah menjadi isolator"
+        ],
+        "answer": 0,
+        "explanation": "Rangkaian seri hanya punya satu jalur untuk arus."
+      },
+      "2": {
+        "id": "bebas_6_8",
+        "question": "Toko membeli barang dari luar negeri untuk dijual di Indonesia. Apa nama kegiatan itu?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Ekspor",
+          "Barter lokal",
+          "Impor",
+          "Produksi rumah tangga"
+        ],
+        "answer": 2,
+        "explanation": "Impor adalah pemasukan barang dari luar negeri."
+      },
+      "5": {
+        "id": "bebas_6_7",
+        "question": "Dalam percobaan menyaring air keruh dengan pasir, mengapa hasil yang jernih belum tentu aman diminum?",
+        "category": "IPA",
+        "options": [
+          "Semua mineral pasti hilang",
+          "Mikroorganisme masih mungkin ada",
+          "Air berubah menjadi gas",
+          "Pasir selalu menghasilkan garam"
+        ],
+        "answer": 1,
+        "explanation": "Kejernihan saja tidak membuktikan air bebas dari mikroorganisme."
+      },
+      "6": {
+        "id": "bebas_6_11",
+        "question": "Satu desa panen padi berlebih, desa lain panen sayur berlebih. Apa manfaat berdagang bagi keduanya?",
+        "category": "Pengetahuan Umum",
+        "options": [
+          "Keduanya berhenti menanam",
+          "Kebutuhan pangan saling terpenuhi",
+          "Semua biaya angkut hilang",
+          "Kedua hasil panen selalu sama"
+        ],
+        "answer": 1,
+        "explanation": "Perbedaan hasil produksi memungkinkan kedua desa saling melengkapi."
+      },
+      "8": {
+        "id": "bebas_6_9",
+        "question": "Di kolam, ikan kecil dimakan ikan besar. Jika jumlah ikan besar turun, apa yang mungkin terjadi lebih dulu bila faktor lain tetap?",
+        "category": "IPA",
+        "options": [
+          "Semua ikan kecil punah",
+          "Air langsung habis",
+          "Semua tumbuhan mati",
+          "Ikan kecil bertambah"
+        ],
+        "answer": 3,
+        "explanation": "Lebih sedikit pemangsa berarti lebih banyak ikan kecil dapat bertahan."
+      },
+      "11": {
+        "id": "bebas_6_10",
+        "question": "Kertas hitam dan putih yang sama tebal dijemur berdampingan. Mengapa kertas hitam biasanya lebih panas?",
+        "category": "IPA",
+        "options": [
+          "Lebih banyak menyerap radiasi",
+          "Memantulkan semua cahaya",
+          "Tidak menerima energi",
+          "Menghasilkan listrik sendiri"
+        ],
+        "answer": 0,
+        "explanation": "Permukaan gelap umumnya menyerap lebih banyak energi cahaya daripada permukaan terang."
+      }
+    }
+  ]
+}

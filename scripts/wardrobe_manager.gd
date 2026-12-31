@@ -84,10 +84,8 @@ func before_exit_home() -> bool:
 	elif not main.daily.return_home_required() and not main.map.waypoint_active:
 		if main.side_manager.selected>=0:main.map.track_side(main.side_manager.selected)
 		else:
-			for npc in main.quest_npcs:
-				if not npc.quest_completed:
-					main.map._set_waypoint(npc.global_position)
-					break
+			var npc:Node=main.suggested_quest()
+			if npc:main.map._set_waypoint(npc.global_position)
 	return true
 
 func remind() -> void:

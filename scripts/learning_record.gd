@@ -11,6 +11,7 @@ var subjects: Dictionary = {}
 var activities: Dictionary = {}
 var reports: Array = []
 var certificate: Dictionary = {}
+var free_play := false
 
 func reset(new_day: int, baseline: int = 0) -> void:
 	day = new_day
@@ -22,6 +23,7 @@ func reset(new_day: int, baseline: int = 0) -> void:
 	activities.clear()
 	reports.clear()
 	certificate.clear()
+	free_play = false
 
 func next_day(new_day: int, baseline: int) -> void:
 	day = new_day
@@ -75,7 +77,7 @@ func _add_attempts(subject: String, attempts: int, mistakes: int) -> void:
 	subjects[subject] = stat
 
 func report(grade: int, city_score: int, city_done: int, city_total: int, xp: int) -> Dictionary:
-	return {"day":day,"grade":grade,"school_done":school_done,"school_total":school_total,"school_side_done":school_side_done,"city_score":city_score,"city_done":city_done,"city_total":city_total,"xp":maxi(0,xp-xp_start),"subjects":subjects.duplicate(true),"activities":activities.duplicate(true),"certificate":certificate.duplicate(true)}
+	return {"day":day,"free_play":free_play,"grade":grade,"school_done":school_done,"school_total":school_total,"school_side_done":school_side_done,"city_score":city_score,"city_done":city_done,"city_total":city_total,"xp":maxi(0,xp-xp_start),"subjects":subjects.duplicate(true),"activities":activities.duplicate(true),"certificate":certificate.duplicate(true)}
 
 func archive(row: Dictionary) -> void:
 	if not reports.is_empty() and int(reports[-1].get("day",0)) == day: reports[-1] = row.duplicate(true)
@@ -83,11 +85,63 @@ func archive(row: Dictionary) -> void:
 	# Rapor terbaru saja disimpan agar ukuran file tidak terus membesar.
 	while reports.size() > 14: reports.pop_front()
 
+# Gunakan satu rapor per hari. Save lama mungkin tidak memiliki keempat hari.
+func can_finish() -> bool:
+	return day >= 4 and not free_play and not certificate.is_empty()
+
+func recent_days(current: Dictionary = {}) -> Array:
+	var by_day := {}
+	for row in reports:
+		by_day[int(row["day"])] = row
+	if not current.is_empty(): by_day[int(current["day"])] = current
+	var days := by_day.keys()
+	days.sort()
+	var rows := []
+	for n in days.slice(maxi(0,days.size()-4)):
+		rows.append(by_day[n])
+	return rows
+
+func focus_subject(rows: Array) -> String:
+	var best := ""
+	var most := 0
+	for subject in SUBJECTS:
+		var count := 0
+		for row in rows:
+			count += int(row["subjects"].get(subject,{}).get("mistakes",0))
+		if count > most:
+			most = count
+			best = subject
+	return best
+
+func finale_text(current: Dictionary, side_done: int, side_total: int, xp: int) -> String:
+	var rows := recent_days(current)
+	var school := 0
+	var total := 0
+	var helped := 0
+	var score := 0
+	var quests := 0
+	var available := 0
+	for row in rows:
+		school += int(row["school_done"])
+		total += int(row["school_total"])
+		helped += int(row["school_side_done"])
+		score += int(row["city_score"])
+		quests += int(row["city_done"])
+		available += int(row["city_total"])
+	var subject := focus_subject(rows)
+	var next := "Pilih sendiri tantangan berikutnya" if subject.is_empty() else "Saran latihan: "+subject
+	return "\n\n".join([
+		"FESTIVAL ILMU\nKamu meraih Sertifikat Festival pada Hari %d!" % int(certificate["day"]),
+		"PENCAPAIAN • %d HARI TERCATAT\nSekolah %d/%d • Membantu teman %d kali\nNilai kota %d • Utama %d/%d • Side %d/%d • %d XP" % [rows.size(),school,total,helped,score,quests,available,side_done,side_total,xp],
+		"MODE BEBAS • HARI %d\n%s\nBesok kamu bebas menjelajah dan melanjutkan misi sampingan." % [day+1,next]
+	])
+
 func report_text(row: Dictionary) -> String:
 	# Format presentasi saja; nilai, arsip, dan syarat sertifikat tetap dari row.
 	var school_line := "Sekolah: %d/%d" % [int(row.get("school_done",0)),int(row.get("school_total",5))]
 	# Rapor format lama (lima tugas) tidak memiliki bantuan teman terpisah.
 	if int(row.get("school_total",5)) == 8: school_line += " • Bantuan teman: %d/2" % int(row.get("school_side_done",0))
+	if row.get("free_play",false): school_line = "Mode bebas • Jelajah kota"
 	var summary: Array[String] = [
 		"RINGKASAN",
 		school_line,
@@ -116,7 +170,7 @@ func report_text(row: Dictionary) -> String:
 	return "\n\n".join(["\n".join(summary),"\n".join(activities_text),"\n".join(notes)])
 
 func snapshot() -> Dictionary:
-	return {"day":day,"school_done":school_done,"school_total":school_total,"school_side_done":school_side_done,"xp_start":xp_start,"subjects":subjects.duplicate(true),"activities":activities.duplicate(true),"reports":reports.duplicate(true),"certificate":certificate.duplicate(true)}
+	return {"day":day,"free_play":free_play,"school_done":school_done,"school_total":school_total,"school_side_done":school_side_done,"xp_start":xp_start,"subjects":subjects.duplicate(true),"activities":activities.duplicate(true),"reports":reports.duplicate(true),"certificate":certificate.duplicate(true)}
 
 func _valid_metrics(value: Variant, keys: Array) -> Dictionary:
 	var clean: Dictionary = {}
@@ -150,10 +204,11 @@ func restore(value: Variant, current_day: int, baseline: int, school_tasks: int,
 	subjects = _valid_metrics(value.get("subjects"),SUBJECTS)
 	activities = _valid_metrics(value.get("activities"),KINDS)
 	certificate = _valid_certificate(value.get("certificate"),current_day)
+	free_play = current_day > 4 and not certificate.is_empty() and value.get("free_play",false) is bool and value.get("free_play",false)
 	var old: Variant = value.get("reports")
 	if old is Array:
 		for row in old.slice(maxi(0,old.size()-14)):
 			if not row is Dictionary: continue
 			var n := _number(row,"day",0,100000)
 			if n < 1 or n >= current_day: continue
-			reports.append({"day":n,"grade":_number(row,"grade",4,6),"school_done":_number(row,"school_done",0,8),"school_total":_number(row,"school_total",5,8),"school_side_done":_number(row,"school_side_done",0,2),"city_score":_number(row,"city_score",0,120),"city_done":_number(row,"city_done",0,12),"city_total":_number(row,"city_total",12,12),"xp":_number(row,"xp",0,120),"subjects":_valid_metrics(row.get("subjects"),SUBJECTS),"activities":_valid_metrics(row.get("activities"),KINDS),"certificate":_valid_certificate(row.get("certificate"),n)})
+			reports.append({"day":n,"free_play":row.get("free_play",false) is bool and row.get("free_play",false),"grade":_number(row,"grade",4,6),"school_done":_number(row,"school_done",0,8),"school_total":_number(row,"school_total",5,8),"school_side_done":_number(row,"school_side_done",0,2),"city_score":_number(row,"city_score",0,120),"city_done":_number(row,"city_done",0,12),"city_total":_number(row,"city_total",12,12),"xp":_number(row,"xp",0,120),"subjects":_valid_metrics(row.get("subjects"),SUBJECTS),"activities":_valid_metrics(row.get("activities"),KINDS),"certificate":_valid_certificate(row.get("certificate"),n)})

@@ -17,6 +17,8 @@ signal audio_levels_changed(music:float,sfx:float)
 signal sound_requested(key:String)
 signal day_rest_selected(index:int)
 signal report_confirmed
+signal story_action(index:int)
+var story_new:Button
 signal wardrobe_selected(index:int)
 var hud:PanelContainer
 var hud_label:Label
@@ -208,6 +210,16 @@ func _ready() -> void:
 	report_footer.alignment=BoxContainer.ALIGNMENT_END
 	column.add_child(report_footer)
 	report_footer.hide()
+	report_footer.add_theme_constant_override("separation",12)
+	story_new=_button()
+	story_new.text="MAIN BARU"
+	story_new.custom_minimum_size.x=170
+	story_new.alignment=HORIZONTAL_ALIGNMENT_CENTER
+	report_footer.add_child(story_new)
+	story_new.hide()
+	story_new.pressed.connect(func():
+		if mode=="story_end":story_action.emit(1)
+	)
 	home=HomeScreen.new()
 	home.name="HomeScreen"
 	root.add_child(home)
@@ -300,6 +312,7 @@ func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:b
 	primary.custom_minimum_size.x=180 if is_report else 0
 	primary.alignment=HORIZONTAL_ALIGNMENT_CENTER if is_report else HORIZONTAL_ALIGNMENT_LEFT
 	report_footer.visible=is_report
+	story_new.hide()
 	modal_actions.visible=not is_report
 	story_row.visible=not is_report
 	report_sections.visible=is_report
@@ -432,8 +445,9 @@ func set_day_status(status:String) -> void:
 	day_label.visible=not status.is_empty()
 	hud.call_deferred("reset_size")
 
-func show_day_rest(day:int,clock:String,can_sleep:bool) -> void:
+func show_day_rest(day:int,clock:String,can_sleep:bool,finale:bool=false) -> void:
 	var msg:="Sudah sore. Tidur untuk memulai Hari %d. Nilai hari ini dicatat. Besok ada kuis baru; XP dan misi sampingan tetap tersimpan."%(day+1) if can_sleep else "Masih siang. Beristirahat sampai pukul 17:30, atau kembali menjelajahi kota."
+	if can_sleep and finale:msg="Festival Ilmu selesai! Baca rapor harian dan lihat hasil petualanganmu sebelum tidur."
 	_modal("daily_rest","Rumahmu","HARI %d  |  %s"%[day,clock],msg,false,true)
 	_choices(["Tidur sampai besok" if can_sleep else "Istirahat sampai sore","Kembali bermain"])
 
@@ -550,6 +564,7 @@ func _on_option_pressed(index:int) -> void:
 		"dialogue":dialogue_selected.emit(index)
 		"quiz":answer_selected.emit(index)
 		"daily_rest":day_rest_selected.emit(index)
+		"story_level","story_confirm","home_confirm":story_action.emit(index)
 		"wardrobe":wardrobe_selected.emit(index)
 		"finish":restart_pressed.emit()
 		"pause","pause_load","pause_menu":pause_action.emit(index)
@@ -558,6 +573,7 @@ func _on_primary_pressed() -> void:
 	sound_requested.emit("ui_click")
 	if mode in ["feedback","city_intro","learning_report"]:continue_pressed.emit()
 	elif mode=="daily_report":report_confirmed.emit()
+	elif mode=="story_end":story_action.emit(0)
 	elif mode=="finish":free_roam_pressed.emit()
 	elif mode=="journal":journal_closed.emit()
 
@@ -590,6 +606,24 @@ func show_learning_report(row:Dictionary,words:String,for_sleep:bool) -> void:
 	feedback.hide()
 	primary.text="TIDUR" if for_sleep else "KEMBALI"
 	primary.show()
+
+func show_story_end(row:Dictionary,words:String,days:int) -> void:
+	show_learning_report(row,words,true)
+	mode="story_end"
+	title.text="Rapor 4 Hari" if days==4 else "Rapor Akhir"
+	badge.text="CERITA TAMAT • "+Difficulty.label(int(row.grade)).to_upper()
+	panel.offset_left=-380
+	panel.offset_right=380
+	story_new.show()
+	primary.text="LANJUT MAIN"
+
+func show_story_level() -> void:
+	_modal("story_level","Main baru","PILIH LEVEL","Pilih tantangan untuk petualangan berikutnya. Progresmu belum berubah.",false)
+	_choices(Difficulty.BUTTON_LABELS+["KEMBALI"])
+
+func show_restart_confirm(grade:int,from_home:bool) -> void:
+	_modal("home_confirm" if from_home else "story_confirm","Mulai dari Hari 1?",Difficulty.label(grade).to_upper(),"Save lama akan diganti saat permainan baru tersimpan. Skor, XP, misi dan sertifikat dimulai dari awal.",false)
+	_choices(["BATAL","YA, MAIN BARU"])
 
 func show_class_question(question:Dictionary,index:int,period:String) -> void:
 	show_question(question,"Bu Mirna")

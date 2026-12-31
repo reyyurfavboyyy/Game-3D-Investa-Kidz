@@ -5,6 +5,7 @@ var bank:Dictionary={}
 var grade:int=0
 var round_number:=1
 var daily_bank:Dictionary={}
+var free_bank:Dictionary={}
 var score:int=0
 var collected:int=0
 var total_quests:int=12
@@ -22,6 +23,10 @@ func _ready() -> void:
 	if f2:
 		var parsed2=JSON.parse_string(f2.get_as_text())
 		if parsed2 is Dictionary:daily_bank=parsed2
+	var extra:=FileAccess.open("res://data/free_city_questions.json",FileAccess.READ)
+	if extra:
+		var content:Variant=JSON.parse_string(extra.get_as_text())
+		if content is Dictionary:free_bank=content
 	if bank.is_empty():push_error("Bank soal tidak ditemukan atau tidak valid.")
 
 func _shuffle_math_order(order:Array[int],rng:RandomNumberGenerator) -> void:
@@ -33,10 +38,19 @@ func _shuffle_math_order(order:Array[int],rng:RandomNumberGenerator) -> void:
 		order[other]=item
 
 func round_pool(selected_grade:int,selected_round:int) -> Array:
-	var module:=posmod(selected_round-1,4)+1
+	# Hari 5–6 memakai dua paket baru, lalu keempat paket dasar bergilir lagi.
+	var module:=posmod(selected_round-1,6)+1
+	var extra_index:=module-5
+	if module>4:module-=4
 	var original:Array=bank.get(str(selected_grade),[]) if module==1 else daily_bank.get(str(module),{}).get(str(selected_grade),[])
 	if selected_round<=4:return original
 	var pool:Array=original.duplicate(true)
+	var packs:Array=free_bank.get(str(selected_grade),[])
+	if extra_index>=0 and extra_index<packs.size():
+		var pack:Dictionary=packs[extra_index]
+		for key in pack:
+			var index:=int(key)
+			if index in [1,2,5,6,8,11] and index<pool.size():pool[index]=pack[key].duplicate(true)
 	# Untuk setiap kelas dan blok empat ronde, setiap slot menerima seluruh
 	# peringkat angka benar tepat sekali. Permutasi baru per blok tetap acak
 	# dan stabil saat pool dipanggil ulang untuk hari yang sama.

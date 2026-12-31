@@ -376,7 +376,7 @@ func show_rest() -> void:
 		return
 	main.player.controls_enabled=false
 	main.player.velocity=Vector3.ZERO
-	main.ui.show_day_rest(day,clock_text(),minutes>=1020)
+	main.ui.show_day_rest(day,clock_text(),minutes>=1020,main.learning_record.can_finish())
 
 func rest_choice(index:int) -> void:
 	if main.ui.mode!="daily_rest" or not home_active or sleeping:return
@@ -392,7 +392,7 @@ func rest_choice(index:int) -> void:
 func cancel_sleep_report() -> void:
 	# Tutup aplikasi sebelum tombol "Tidur sampai pagi" ditekan:
 	# lepas penantian rapor tanpa mengubah hari atau memulai animasi tidur.
-	if not sleeping or main.ui.mode!="daily_report":return
+	if not sleeping or main.ui.mode not in ["daily_report","story_end","story_level","story_confirm"]:return
 	sleeping=false
 	main.ui.close_modal()
 	main.player.controls_enabled=true
@@ -412,7 +412,7 @@ func _sleep(show_report:bool=false) -> void:
 	await sequence.fall_asleep()
 	if not is_instance_valid(main):return
 	day+=1
-	commute=true
+	commute=not main.learning_record.free_play
 	set_time(420.0)
 	main._prepare_commute()
 	sequence.prepare_wake()
