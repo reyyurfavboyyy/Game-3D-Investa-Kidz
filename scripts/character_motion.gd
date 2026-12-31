@@ -1,6 +1,6 @@
 extends Node
 ## Lapisan visual untuk kedua GLB dengan rig identik. Klip dihitung sekali,
-## lalu dipakai bersama oleh AnimationPlayer. Tidak menulis ke resource impor.
+## dengan cache terpisah untuk pemain dan siswa. Tidak menulis ke resource impor.
 const STEPS:=48
 const LOOPS:=["Idle","Walk","Run"]
 const ROADS=preload("res://scripts/road_network.gd")
@@ -21,8 +21,10 @@ var rest_inverse:Array[Transform3D]=[]
 var idle_phase:=0.0
 var facing:=0.0
 var first_frame:=true
+var shoulders:Array[int]=[]
+var shoulder_space:=0.0
 
-static func install(anim:AnimationPlayer,sk:Skeleton3D,identity:String="") -> void:
+static func install(anim:AnimationPlayer,sk:Skeleton3D,identity:String="",hero:bool=false) -> void:
 	if anim.has_node("CharacterMotion"):return
 	# Jika kelak GLB diganti, jangan menerapkan track ke rig yang tidak cocok.
 	if not sk or sk.get_bone_count()!=15 or not anim.has_animation_library(""):return
@@ -30,10 +32,11 @@ static func install(anim:AnimationPlayer,sk:Skeleton3D,identity:String="") -> vo
 		if sk.find_bone(bone)<0:return
 	var source:=anim.get_animation_library("")
 	var library:=AnimationLibrary.new()
-	if clips.is_empty():
-		for key in LOOPS:clips[key]=_make_clip(sk,key)
+	var group:=hero_clips if hero else clips
+	if group.is_empty():
+		for key in LOOPS:group[key]=_make_clip(sk,key,hero)
 	for key in source.get_animation_list():
-		library.add_animation(key,clips.get(key,source.get_animation(key)))
+		library.add_animation(key,group.get(key,source.get_animation(key)))
 	anim.remove_animation_library("")
 	anim.add_animation_library("",library)
 	var motion:=new()
@@ -41,6 +44,8 @@ static func install(anim:AnimationPlayer,sk:Skeleton3D,identity:String="") -> vo
 	motion.player=anim
 	motion.skeleton=sk
 	motion.rig=sk.get_parent() as Node3D
+	if hero:
+		motion.shoulders.assign([sk.find_bone("UpperArm_L"),sk.find_bone("UpperArm_R")])
 	for side in ["L","R"]:
 		var idx:=sk.find_bone("Foot_"+side)
 		motion.feet.append(idx)
@@ -111,7 +116,76 @@ static func _pose(t:float,key:String) -> Dictionary:
 		pose["Foot_"+side]=Vector3(leg.z-leg.x+leg.y,0,-roll)
 	return pose
 
-static func _make_clip(sk:Skeleton3D,key:String) -> Animation:
+# Pose khusus pemain. Sumbu gambar karakter: depan -Z, atas +Y, melintang +X.
+# Setiap baris: sudut paha, fleksi lutut, sudut telapak terhadap lantai.
+const HERO_RUN:=[
+	Vector3(43,23,11),Vector3(35,32,4),Vector3(26,39,0),Vector3(16,34,0),
+	Vector3(1,24,-3),Vector3(-16,20,-12),Vector3(-30,19,-24),Vector3(-36,26,-36),
+	Vector3(-33,42,-45),Vector3(-24,84,-58),Vector3(-9,116,-68),Vector3(9,120,-62),
+	Vector3(29,115,-51),Vector3(52,106,-35),Vector3(62,77,-13),Vector3(55,42,9)]
+static var hero_clips:Dictionary={}
+
+static func player_pace(actual:float,sprinting:bool,walk_speed:float,sprint_speed:float) -> float:
+	# Satu putaran = dua pijakan. Jangan melambat ketika Shift baru ditekan
+	# atau dilepas: fase dan frekuensi tetap mengikuti laju horizontal nyata.
+	var walk_hz:=pace(minf(actual,walk_speed),false)/.80
+	var ratio:=clampf((actual-walk_speed)/maxf(.01,sprint_speed-walk_speed),0.0,1.0)
+	var hz:=lerpf(walk_hz,2.62,ratio)
+	return hz*(.60 if sprinting else .80)
+
+static func _player_pose(pose:Dictionary,t:float,key:String) -> void:
+	var theta:=TAU*t
+	var stride:=cos(theta)
+	if key=="Idle":
+		# Sekitar 8 derajat tersisa dari A-pose impor, tangan di luar celana.
+		for side in ["L","R"]:
+			var s:=1.0 if side=="L" else -1.0
+			pose["UpperArm_"+side].z=-s*33.7
+			pose["Forearm_"+side]=Vector3(21.0+1.7*sin(theta+.4*s),0,-s*.9)
+		return
+	if key=="Walk":
+		# Pertahankan langkah jalan lama. Hanya punggung ikut menyiapkan lari.
+		pose["Spine"].x=-8.6+.55*cos(2.0*theta)
+		pose["Head"].x+=3.2
+		pose["Forearm_L"].z-=6.0
+		pose["Forearm_R"].z+=6.0
+		return
+	pose["Hip"]=Vector3(0,7.5*stride,0)
+	pose["Spine"]=Vector3(-12.6+.95*cos(2.0*theta),-15.8*stride,-1.6*sin(theta))
+	pose["Head"]=Vector3(7.5+.75*sin(2.0*theta-.38),5.2*stride,.9*sin(theta))
+	for side in ["L","R"]:
+		var s:=1.0 if side=="L" else -1.0
+		var u:=fposmod(t+(0.0 if s>0 else .5),1.0)*HERO_RUN.size()
+		var i:=floori(u)
+		var count:=HERO_RUN.size()
+		var leg:Vector3=HERO_RUN[i].cubic_interpolate(HERO_RUN[(i+1)%count],HERO_RUN[(i+count-1)%count],HERO_RUN[(i+2)%count],u-i)
+		pose["Thigh_"+side]=Vector3(leg.x,0,0)
+		pose["Shin_"+side]=Vector3(-leg.y,0,0)
+		pose["Foot_"+side]=Vector3(leg.z-leg.x+leg.y,0,0)
+		var drive:=-s*cos(theta+.23)
+		pose["UpperArm_"+side]=Vector3(-10.0+48.0*drive,0,s*(9.0-1.5*drive))
+		pose["Forearm_"+side]=Vector3(84.0+5.0*drive,0,s*(1.0-20.0*smoothstep(.15,1.0,drive)))
+		pose["Hand_"+side]=Vector3(-2.0+4.0*drive,s*8,-s*4)
+
+# Sudut lengan ditentukan di bidang gerak badan, bukan dengan menambah
+# Euler X lokal siku pada lengan yang sudah dirotasi dari pose impor.
+static func _arm_basis(segment:Vector3,pitch:float,flare:float) -> Basis:
+	var rest_roll:=atan2(segment.x,-segment.y)
+	var rest_pitch:=atan2(-segment.z,Vector2(segment.x,segment.y).length())
+	return Basis(Vector3.RIGHT,deg_to_rad(pitch)-rest_pitch)*Basis(Vector3.BACK,deg_to_rad(flare)-rest_roll)
+
+static func _swing(sk:Skeleton3D,pose:Dictionary,side:String) -> Dictionary:
+	var arm:Vector3=pose["UpperArm_"+side]
+	var elbow:Vector3=pose["Forearm_"+side]
+	var shoulder:=sk.get_bone_global_rest(sk.find_bone("UpperArm_"+side)).origin
+	var joint:=sk.get_bone_global_rest(sk.find_bone("Forearm_"+side)).origin
+	var wrist:=sk.get_bone_global_rest(sk.find_bone("Hand_"+side)).origin
+	var upper:=_arm_basis(joint-shoulder,arm.x,arm.z)
+	var lower:=_arm_basis(wrist-joint,arm.x+elbow.x,elbow.z)
+	# Buang rotasi yang sudah diwarisi dari bahu sebelum konversi ke bone lokal.
+	return {"UpperArm_"+side:upper,"Forearm_"+side:upper.inverse()*lower}
+
+static func _make_clip(sk:Skeleton3D,key:String,hero:bool) -> Animation:
 	var a:=Animation.new()
 	a.length=4.2 if key=="Idle" else (.60 if key=="Run" else .80)
 	a.loop_mode=Animation.LOOP_LINEAR
@@ -133,10 +207,17 @@ static func _make_clip(sk:Skeleton3D,key:String) -> Animation:
 		if key!="Idle":
 			offset=Vector3(.012*roll,-.022-(.020 if key=="Run" else .011)*cos(TAU*2*t),0)
 		a.position_track_insert_key(xyz,at,origin+offset)
-		var pose:=_pose(t,key)
+		var pose:Dictionary={} if hero and key=="Run" else _pose(t,key)
+		var overrides:Dictionary={}
+		if hero:
+			_player_pose(pose,t,key)
+			if key=="Run":
+				for side in ["L","R"]:overrides.merge(_swing(sk,pose,side))
 		for i in sk.get_bone_count():
-			var deg:Vector3=pose[String(sk.get_bone_name(i))]
+			var bone:=String(sk.get_bone_name(i))
+			var deg:Vector3=pose[bone]
 			var change:=Basis(Vector3.RIGHT,deg_to_rad(deg.x))*Basis(Vector3.UP,deg_to_rad(deg.y))*Basis(Vector3.BACK,deg_to_rad(deg.z))
+			if overrides.has(bone):change=overrides[bone]
 			# Sumbu lokal tiap sendi berbeda. Ubah rotasi model ke ruang induknya.
 			var parent:=sk.get_bone_parent(i)
 			var basis_inv:=Basis.IDENTITY if parent<0 else sk.get_bone_global_rest(parent).basis.inverse()
@@ -179,6 +260,16 @@ static func _surface(layer:Node3D,point:Vector3,school:bool) -> float:
 # Empat titik pada telapak asli: ujung, tengah, tumit, dipakai setelah blend.
 func _process(delta:float) -> void:
 	if not rig.is_visible_in_tree() or not player.is_playing():return
+	# Tanpa clavicle terpisah, sisi dalam siku dapat terlipat ke badan.
+	# Kembalikan ke posisi rest saat beralih ke duduk, dialog atau lompat.
+	if not shoulders.is_empty():
+		var space:=.044 if player.current_animation=="Run" else .027
+		if player.current_animation not in LOOPS:space=0.0
+		shoulder_space=space if first_frame else move_toward(shoulder_space,space,.5*delta)
+		for i in 2:
+			var rest:=skeleton.get_bone_rest(shoulders[i]).origin
+			rest.x+=shoulder_space if i==0 else -shoulder_space
+			skeleton.set_bone_pose_position(shoulders[i],rest)
 	var model:=rig.get_parent() as Node3D
 	var at:=model.global_position
 	# Interpolasi sisa perubahan arah hanya pada rig, bukan arah collider/rute.

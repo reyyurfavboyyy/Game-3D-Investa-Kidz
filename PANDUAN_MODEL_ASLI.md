@@ -37,8 +37,27 @@ Rujukan: [Retargeting 3D Skeletons](https://docs.godotengine.org/en/stable/tutor
 
 ### Cara kerja dan pengecekan
 
-- `scripts/character_motion.gd`: bentuk klip Idle, Walk, Run bersama dari pose dasar rig. Arah lokal tiap sendi dikoreksi terhadap rest pose. Pinggul dan bahu berputar berlawanan; badan condong saat berlari. Setelah interpolasi, empat titik acuan per sepatu menyesuaikan ketinggian visual terhadap permukaan. Data ubin dan ruas jalan disimpan sementara per area, tanpa raycast, ragdoll atau collider baru.
-- `scripts/player.gd`: tempo menurut kecepatan nyata dan fase langkah diteruskan ketika Shift berubah. `scripts/school_characters.gd`: pasang gerak yang sama dengan fase napas berbeda per identitas. `scripts/npc.gd`: gunakan kecepatan aktual serta tinggi model dan jangan gandakan pantulan dari pivot lama.
+- `scripts/character_motion.gd`: klip Idle, Walk, Run dibuat dari pose dasar rig dengan penyimpanan terpisah untuk pemain dan siswa. Arah lokal tiap sendi dikoreksi terhadap rest pose. Pinggul dan bahu berputar berlawanan; badan condong saat berlari. Setelah interpolasi, empat titik acuan per sepatu menyesuaikan ketinggian visual terhadap permukaan. Data ubin dan ruas jalan disimpan sementara per area, tanpa raycast, ragdoll atau collider baru.
+- `scripts/player.gd`: tempo menurut kecepatan nyata dan fase langkah diteruskan ketika Shift berubah. `scripts/school_characters.gd`: pasang klip asli siswa dengan fase napas berbeda per identitas. `scripts/npc.gd`: gunakan kecepatan aktual serta tinggi model dan jangan gandakan pantulan dari pivot lama.
 - `scripts/classroom_seating.gd`, `scripts/school_recess_life.gd`, `scripts/school_dismissal.gd`: sesuaikan tempo dengan langkah siswa saat berpindah kelas, bermain atau pulang. `scripts/ambient_pedestrians.gd`: figuran tetap memakai pivot bahu dan pinggul tanpa skeleton; napas, lengan, dan putaran torso mengikuti fase masing-masing.
 - `tests/character_motion_test.gd`: ukur titik alas sepatu selama 48 fase untuk tiap kombinasi 3 karakter, 3 pakaian dan 3 klip pada ubin datar. Periksa tempo dan pause. Jalankan di profil uji terpisah dari save pemain. Pemeriksaan ini tidak menjamin semua permukaan, kontak kain, atau pergeseran horizontal nol; irama langkah dibatasi agar tidak tampak terlalu cepat saat sprint.
 - Verifikasi visual: amati dari samping ketika diam, lalu jalan, tahan dan lepas Shift, berbelok serta berhenti. Ulangi saat istirahat, sepulang sekolah, dan setelah berganti pakaian. Tekan Esc saat berjalan untuk memeriksa pembekuan pose.
+
+### Lari pemain: orientasi dan pemeriksaan dari belakang
+
+Pada `scenes/player.tscn`, karakter menghadap −Z, atas +Y. Klip dibuat dalam GDScript saat model dimuat. Untuk menekuk sendi di bidang depan–belakang, vektor +X **model** diproyeksikan ke ruang lokal setiap bone melalui invers basis global pada pose istirahat. Angka berikut adalah komponen vektor arah dalam koordinat lokal (X, Y, Z), bukan sudut Euler.
+
+| Bone | Kiri | Kanan |
+| --- | --- | --- |
+| UpperArm | (0.5857, 0.6671, 0.4604) | (0.5857, −0.6671, −0.4604) |
+| Forearm | (0.6694, 0.5749, 0.4704) | (0.6694, −0.5749, −0.4704) |
+| Thigh | (0.9999, 0.0088, 0.0088) | (0.9999, −0.0088, −0.0088) |
+| Shin | (0.9997, −0.0174, −0.0174) | (0.9997, 0.0174, 0.0174) |
+| Foot | (1, 0, 0) | (1, 0, 0) |
+
+Spine dan Hip: (1, 0, 0). Uji +5° pada lengan dan kaki memindahkan sendi berikutnya ke arah −Z tanpa pergeseran X. Untuk mencondongkan badan ke depan digunakan sudut negatif pada Spine. Putaran badan memakai Y dan koreksi bukaan lengan memakai Z di ruang model. Rotasi siku dihitung relatif terhadap rotasi lengan atas agar tidak mewarisi bukaan samping dua kali.
+
+- Pada Run, target ayunan lengan atas relatif ke dada adalah −58° sampai +38°. Siku menekuk ke depan sekitar 79–91° dari posisi lurus. Saat tangan maju, lengan bawah sedikit masuk ke depan dada. Karena rig tidak punya selangka, titik awal lengan diberi ruang di sisi bahu agar lipatan siku tidak memotong pinggang dan tas. Koreksi ini tidak memindahkan CharacterBody3D.
+- Lean lari terukur 11,6–13,6°. Putaran panggul sekitar ±7,5° dan garis bahu sekitar ±8° dalam arah berlawanan. Paha memakai kunci −36° hingga +62°; lutut mencapai sekitar 120°. Ujung kaki turun saat lepas landas. Tinggi pinggul berubah sekitar 5 cm dua kali per putaran.
+- Saat kecepatan stabil 3,9 dan 7,2 unit/detik, tempo visual sekitar 2,02 dan 2,62 putaran/detik. Pergantian Walk–Run meneruskan fase kaki; durasi blend yang diminta 0,19 detik dan kembali ke Idle 0,20 detik. Tidak ada pemindahan akar karakter melalui klip.
+- `tests/player_run_test.gd` mengukur posisi sendi setelah klip dimainkan, termasuk dua puncak tumpuan, arah lengan terhadap paha, tekukan siku, angkatan tumit bergantian, serta pemisahan klip pemain dari siswa. Uji rotasi dan kontak merupakan sampel; bukan jaminan bahwa tidak akan ada pergeseran kecil saat berbelok atau melewati tepi permukaan.

@@ -38,7 +38,7 @@ func _ready() -> void:
 	if not animations.is_empty():
 		animation=animations[0]
 		var skeletons:=model_pivot.find_children("*","Skeleton3D",true,false)
-		if not skeletons.is_empty():Motion.install(animation,skeletons[0])
+		if not skeletons.is_empty():Motion.install(animation,skeletons[0],"",true)
 		for clip in ["Idle","Walk","Run","Talk"]:
 			if animation.has_animation(clip):animation.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
 		for clip in ["JumpPrep","JumpPrepRun","Jump","JumpRun","Fall","FallRun","Land","LandRun"]:
@@ -185,9 +185,9 @@ func _physics_process(delta:float) -> void:
 		land_timer=maxf(0,land_timer-delta)
 		_fit_clip(land_duration)
 	elif real_speed>.22:
-		_play("Run" if sprint else "Walk",.14)
-		if animation:animation.speed_scale=Motion.pace(real_speed,sprint)
-	else:_play("Idle",.17)
+		_play("Run" if sprint else "Walk",.19)
+		if animation:animation.speed_scale=Motion.player_pace(real_speed,sprint,speed,run_speed)
+	else:_play("Idle",.20)
 
 	# Langkah dihitung dari jarak aktual saat kaki berpijak, bukan tombol input.
 	# Saat terbentur dinding, di udara, atau membuka dialog, suara langkah berhenti.
