@@ -15,7 +15,7 @@ func _run():
 	m.player.controls_enabled=false
 	m.ui.hud.hide()
 	m.ui.prompt.hide()
-	m.map.mini.hide()
+	m.map.minimap.hide()
 	m.map.location_label.hide()
 	var checked:=0
 	for n in m.citizens:

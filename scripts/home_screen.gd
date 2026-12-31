@@ -355,8 +355,8 @@ func format_saved_card(summary:String) -> String:
 			return "%s\n%s • Skor %d • %d XP\nUtama %d/%d • Side %d/%d\n%s"%[day_text,Difficulty.label(int(saved["grade"])),int(saved["score"]),xp,saved["completed_main"].size(),game.quest_npcs.size(),side_done,states.size(),_format_timestamp(saved.get("saved_at",""))]
 	# Fallback untuk ringkasan lama atau UI yang diuji tanpa scene Main.
 	var line:=summary.get_slice("\n",0)
-	var day_text:="Hari %s • %s"%[_summary_value(line,"Hari ([0-9]+)"),_summary_value(line,"Hari [0-9]+ ([0-9]{2}:[0-9]{2})")]
-	return "%s\n%s • Skor %s • %s XP\nUtama %s • Side %s\n%s"%[day_text,_summary_value(line,"Level ([^ |:]+)"),_summary_value(line,"Skor ([0-9]+)"),_summary_value(line,"XP ([0-9]+)"),_summary_value(line,"Utama ([0-9]+/[0-9]+)"),_summary_value(line,"Side ([0-9]+/[0-9]+)"),_format_timestamp(summary.get_slice("\n",1))]
+	var fallback_day:="Hari %s • %s"%[_summary_value(line,"Hari ([0-9]+)"),_summary_value(line,"Hari [0-9]+ ([0-9]{2}:[0-9]{2})")]
+	return "%s\n%s • Skor %s • %s XP\nUtama %s • Side %s\n%s"%[fallback_day,_summary_value(line,"Level ([^ |:]+)"),_summary_value(line,"Skor ([0-9]+)"),_summary_value(line,"XP ([0-9]+)"),_summary_value(line,"Utama ([0-9]+/[0-9]+)"),_summary_value(line,"Side ([0-9]+/[0-9]+)"),_format_timestamp(summary.get_slice("\n",1))]
 
 func _summary_value(line:String,pattern:String) -> String:
 	var re:=RegEx.new()

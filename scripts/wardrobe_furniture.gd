@@ -116,16 +116,16 @@ static func build_home(interior:Node3D) -> Node3D:
 		var color:Color=[Color("#eae2d0"),Color("#7ea6b0"),Color("#b97972")][i]
 		_box(body,"FoldedClothes",Vector3(.39,.22+float(i)*.078,-.04),Vector3(.43,.075,.43),color)
 		_box(body,"FoldedHem",Vector3(.39,.239+float(i)*.078,-.27),Vector3(.42,.025,.022),color.darkened(.12))
-	var sign:=Label3D.new()
-	sign.name="WardrobeLabel"
-	sign.text="LEMARI BAJU"
-	sign.font_size=42
-	sign.pixel_size=.007
-	sign.outline_size=7
-	sign.modulate=Color("#fff0be")
-	sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	body.add_child(sign)
-	sign.position=Vector3(0,2.49,-.47)
+	var wardrobe_label:=Label3D.new()
+	wardrobe_label.name="WardrobeLabel"
+	wardrobe_label.text="LEMARI BAJU"
+	wardrobe_label.font_size=42
+	wardrobe_label.pixel_size=.007
+	wardrobe_label.outline_size=7
+	wardrobe_label.modulate=Color("#fff0be")
+	wardrobe_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	body.add_child(wardrobe_label)
+	wardrobe_label.position=Vector3(0,2.49,-.47)
 	# Tas diletakkan di cubby (alas y=.18), tidak perlu collider tambahan.
 	var bag:=_bag()
 	bag.name=HOME_BAG_NAME

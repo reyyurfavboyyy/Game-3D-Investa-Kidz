@@ -67,7 +67,7 @@ func _run():
 	var pos:Vector3=main.player.global_position
 	await key(KEY_ESCAPE)
 	check(paused and ui.mode=="pause" and not main.player.controls_enabled,"Esc membuka pause dan menghentikan SceneTree")
-	check(not main.map.mini.visible and not main.map.location_label.visible,"minimap tidak menutupi menu pause")
+	check(not main.map.minimap.visible and not main.map.location_label.visible,"minimap tidak menutupi menu pause")
 	check(ui.title.text=="PAUSE" and ui.badge.text=="ESC untuk lanjut" and ui.pause_save_heading.visible and ui.pause_save_heading.text=="SAVE TERAKHIR","header pause ringkas")
 	check(ui.options[0].text=="LANJUTKAN" and ui.options[1].text=="SIMPAN" and ui.options[2].text=="MUAT SAVE" and ui.options[3].text=="MENU UTAMA","label tombol kapital, urutan aksi tetap")
 	check(ui.body.text==ui.home.format_saved_card(main.save_manager.summary()) and ui.body.text.split("\n").size()==4 and not ui.body.text.contains("Level ") and not ui.body.text.contains("|"),"empat baris save dinamis sama dengan lobi")

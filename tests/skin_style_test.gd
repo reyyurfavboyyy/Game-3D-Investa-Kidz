@@ -25,7 +25,7 @@ func _run():
 	m.player.reset_motion_state()
 	m.player.visual.rotation.y=PI
 	m.player.controls_enabled=false
-	m.ui.hud.hide();m.map.mini.hide();m.map.location_label.hide()
+	m.ui.hud.hide();m.map.minimap.hide();m.map.location_label.hide()
 	var cam:=Camera3D.new()
 	m.add_child(cam);cam.fov=38;cam.current=true
 	cam.global_position=m.player.global_position+Vector3(.2,1.35,2.6)

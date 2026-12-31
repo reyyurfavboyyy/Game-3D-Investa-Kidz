@@ -468,7 +468,7 @@ func _create_school(grade:int) -> void:
 	wardrobe.sync_props()
 	map.map_open=false
 	map.screen.hide()
-	map.mini.hide()
+	map.minimap.hide()
 	map.location_label.hide()
 	map._clear_waypoint()
 
@@ -496,7 +496,7 @@ func _enter_school_from_city() -> void:
 	wardrobe.begin_school_day()
 	school.lock_for_class()
 	map._clear_waypoint()
-	map.mini.hide()
+	map.minimap.hide()
 	map.location_label.hide()
 	for npc in citizens:npc.set_hint(false)
 	for npc in school.npcs:npc.set_hint(false)
@@ -644,13 +644,13 @@ func _on_dialogue_selected(index:int) -> void:
 func _on_answer_selected(index:int) -> void:
 	if (active_npc==null and not class_session) or closing or class_transition or ui.mode!="quiz":return
 	if school_active:
-		var category:String=str(school.bank[str(quiz.grade)][school.question_index].get("category","IPA")) if school.question_index>=0 else "IPA"
-		var result:Dictionary=school.submit(index)
-		if result.is_empty():return
-		learning_record.record_answer(category,bool(result["correct"]))
-		ui.show_school_feedback(result)
+		var school_category:String=str(school.bank[str(quiz.grade)][school.question_index].get("category","IPA")) if school.question_index>=0 else "IPA"
+		var school_result:Dictionary=school.submit(index)
+		if school_result.is_empty():return
+		learning_record.record_answer(school_category,bool(school_result["correct"]))
+		ui.show_school_feedback(school_result)
 		if class_session:ui.primary.text="Lanjut belajar" if not school.period_finished() else "Lanjut ke bel sekolah"
-		audio.play_effect("correct" if result["correct"] else "try_again",.54)
+		audio.play_effect("correct" if school_result["correct"] else "try_again",.54)
 		if class_session and school.period_finished():_finish_class_after(2.0)
 		_refresh_hud()
 		return
@@ -733,7 +733,7 @@ func _pause_game() -> void:
 	nearest=null
 	ui.set_interact_hint("")
 	# Peta berada pada CanvasLayer yang lebih tinggi. Sembunyikan sebelum prosesnya ikut dijeda.
-	map.mini.hide()
+	map.minimap.hide()
 	map.location_label.hide()
 	get_tree().paused=true
 	_show_pause()

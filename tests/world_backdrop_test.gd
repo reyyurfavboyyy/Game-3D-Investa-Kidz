@@ -76,7 +76,7 @@ func _run():
 	main.daily.set_time(780)
 	main.player.global_position=Vector3(-84,.05,120)
 	await create_timer(.2).timeout
-	main.map.mini.queue_redraw()
+	main.map.minimap.queue_redraw()
 	main.map.big.queue_redraw()
 	await process_frame
 	print("HASIL BATAS KOTA: ",failures," kegagalan")

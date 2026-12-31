@@ -61,9 +61,9 @@ func prepare() -> void:
 		var anchor:Vector3=npc.city_day_anchor
 		var start:Vector2i=schedule._nearest(anchor,5)
 		var slots:Array[Vector2i]=[]
-		var seed:=absi(npc.citizen_name.hash())%1009
+		var routine_seed:=absi(npc.citizen_name.hash())%1009
 		for n in range(3):
-			var target:=_choose_stop(start,anchor,seed+n*137,reserved)
+			var target:=_choose_stop(start,anchor,routine_seed+n*137,reserved)
 			if target==NONE:target=start
 			slots.append(target)
 			reserved.append(target)
@@ -86,8 +86,8 @@ func prepare() -> void:
 			if kind in ["read","write","phone","carry","water"]:
 				var prop:=_make_hand_prop(npc,kind)
 				if prop!=null:props[kind]=prop
-		var initial:Array=actions[seed%3]
-		records[npc]={"slots":slots,"actions":actions,"stage":seed%3,"timer":3.0+float(seed%13)*.4,"route":PackedVector3Array(),"index":0,"blocked":0.0,"last_dist":INF,"target":start,"phase":float(seed)*.17,"label":label,"props":props,"arrivals":0,"walks":0,"kind":initial[0],"text":initial[1]}
+		var initial:Array=actions[routine_seed%3]
+		records[npc]={"slots":slots,"actions":actions,"stage":routine_seed%3,"timer":3.0+float(routine_seed%13)*.4,"route":PackedVector3Array(),"index":0,"blocked":0.0,"last_dist":INF,"target":start,"phase":float(routine_seed)*.17,"label":label,"props":props,"arrivals":0,"walks":0,"kind":initial[0],"text":initial[1]}
 		npc.city_life=self
 	for npc in main.citizens:
 		if npc.citizen_name in ["Pak Joko","Bu Nining"]:_place_kiosk(npc,reserved)
@@ -104,10 +104,10 @@ func prepare() -> void:
 	ambient_animals.configure(main,schedule)
 	set_physics_process(false)
 
-func _choose_stop(start:Vector2i,anchor:Vector3,seed:int,reserved:Array[Vector2i]) -> Vector2i:
+func _choose_stop(start:Vector2i,anchor:Vector3,routine_seed:int,reserved:Array[Vector2i]) -> Vector2i:
 	if start==NONE:return NONE
 	var grid:AStarGrid2D=schedule.grid
-	var angle:=float(seed%360)*PI/180.0
+	var angle:=float(routine_seed%360)*PI/180.0
 	var desired:=Vector2(anchor.x,anchor.z)+Vector2(cos(angle),sin(angle))*7.0
 	var candidates:Array[Vector2i]=[]
 	for x in range(start.x-10,start.x+11):

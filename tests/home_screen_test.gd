@@ -23,7 +23,7 @@ func _run():
 	var old_save:Dictionary=main.save_manager.read()
 	check(ui.mode=="home" and home.visible and not main.player.controls_enabled,"F5 membuka home, bukan kelas langsung")
 	check(camera.current and not main.player.get_node("CameraRig/SpringArm3D/Camera3D").current,"kamera menu aktif")
-	check(not ui.hud.visible and not main.map.mini.visible,"HUD gameplay tersembunyi")
+	check(not ui.hud.visible and not main.map.minimap.visible,"HUD gameplay tersembunyi")
 	check(home.continue_button.disabled==old_save.is_empty(),"Lanjutkan aktif hanya jika ada save")
 	await screen("Home-v14")
 	# Pengujian kondisi tanpa save dilakukan hanya di tampilan, tidak menghapus data.

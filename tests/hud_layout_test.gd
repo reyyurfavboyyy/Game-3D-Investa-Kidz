@@ -54,7 +54,7 @@ func _run():
 	check(u.hud_label.text=="Easy • Skor 20 • %d XP • Nilai Kota 90\nUtama 2/%d • Side 2/%d"%[m.side_manager.xp,m.quest_npcs.size(),m.side_npcs.size()],"skor, XP, nilai kumulatif dan progres berasal dari state")
 	check(u.day_label.text=="Hari 3 • 12:00 • Siang","hari, jam dan fase siang dinamis")
 	check(u.day_label.global_position.y<u.hud_label.global_position.y and not u.hud.get_global_rect().intersects(u.help_label.get_global_rect()),"waktu paling atas dan petunjuk terpisah")
-	check(root.get_visible_rect().encloses(u.hud.get_global_rect()) and not u.hud.get_global_rect().intersects(m.map.mini.get_global_rect()),"HUD dan minimap tidak tumpang tindih")
+	check(root.get_visible_rect().encloses(u.hud.get_global_rect()) and not u.hud.get_global_rect().intersects(m.map.minimap.get_global_rect()),"HUD dan minimap tidak tumpang tindih")
 	d.set_time(1000)
 	check(u.day_label.text=="Hari 3 • 16:40 • Sore","fase sore Title Case")
 	m.map._set_waypoint(m.quest_npcs[0].global_position)

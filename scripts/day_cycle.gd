@@ -190,7 +190,7 @@ func _process(delta:float) -> void:
 
 func clock_text() -> String:
 	var m:=int(minutes)
-	return "%02d:%02d"%[m/60,m%60]
+	return "%02d:%02d"%[int(m/60.0),m%60]
 
 func phase_name() -> String:
 	if minutes<660:return "PAGI"
@@ -336,7 +336,7 @@ func enter_home(local_position:Vector3=HOME_SPAWN,keep_ui:bool=false) -> void:
 	main.nearest_litter=-1
 	main.map.map_open=false
 	main.map.screen.hide()
-	main.map.mini.hide()
+	main.map.minimap.hide()
 	main.map.location_label.hide()
 	main.map.marker.hide()
 	_position_player(interior.to_global(local_position),2.65)

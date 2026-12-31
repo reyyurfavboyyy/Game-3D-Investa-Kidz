@@ -53,10 +53,10 @@ var probe:=CapsuleShape3D.new()
 var query:=PhysicsShapeQueryParameters3D.new()
 var mat_cache:Dictionary={}
 
-func configure(owner:Node3D) -> void:
-	classroom=owner
-	campus=owner.campus
-	player=owner.player
+func configure(seating:Node3D) -> void:
+	classroom=seating
+	campus=seating.campus
+	player=seating.player
 	probe.radius=.28
 	probe.height=1.12
 	query.shape=probe

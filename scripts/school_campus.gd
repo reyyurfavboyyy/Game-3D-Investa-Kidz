@@ -115,7 +115,7 @@ func _renew_math() -> void:
 	else:
 		var total:=a*20
 		var percent:=b*5
-		result=total*percent/100
+		result=int(total*percent/100.0)
 		q["question"]="Berapa %d%% dari %d?"%[percent,total]
 		q["explanation"]="%d%% × %d = %d."%[percent,total,result]
 	var options:Array[String]=[str(result+3),str(result+9),str(maxi(0,result-2))]
@@ -155,11 +155,11 @@ func _box(parent:Node3D,label:String,p:Vector3,size:Vector3,color:Color,solid:bo
 		node.add_child(col)
 	return node
 
-func _sign(parent:Node3D,text:String,p:Vector3,scale:float=.016,billboard:bool=false,color:Color=Color.WHITE) -> Label3D:
+func _sign(parent:Node3D,text:String,p:Vector3,pixel_size:float=.016,billboard:bool=false,color:Color=Color.WHITE) -> Label3D:
 	var l:=Label3D.new()
 	l.text=text
 	l.font_size=52
-	l.pixel_size=scale
+	l.pixel_size=pixel_size
 	l.outline_size=8
 	l.modulate=color
 	l.position=p

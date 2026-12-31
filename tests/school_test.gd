@@ -58,7 +58,7 @@ func _run():
 	await tick(.6)
 	check(main.school_active and main.quiz.grade==4 and main.player.controls_enabled,"game baru dimulai sebagai siswa di dalam sekolah")
 	check(main.school.npcs.size()==12 and main.school.seated_students.size()==12 and main.school.tasks_done()==0 and main.citizens.size()==24,"12 NPC interaktif, 12 murid duduk, terpisah dari 24 NPC kota")
-	check(not main.map.mini.visible and main.school.gate_open==false,"peta kota belum tersedia; gerbang terkunci")
+	check(not main.map.minimap.visible and main.school.gate_open==false,"peta kota belum tersedia; gerbang terkunci")
 	await snap("Kelas")
 	# Gerbang benar-benar menahan pemain, bukan hanya teks.
 	main.player.global_position=main.school.to_global(Vector3(0,.05,18.8))
@@ -213,7 +213,7 @@ func _run():
 	await snap("OpenWorld")
 	ui.primary.pressed.emit()
 	await tick(.3)
-	check(main.player.controls_enabled and main.quiz.grade==4 and main.quiz.collected==0 and main.map.mini.visible and main.wardrobe.change_pending,"keluar sekolah menuju rumah; progres quest tetap utuh")
+	check(main.player.controls_enabled and main.quiz.grade==4 and main.quiz.collected==0 and main.map.minimap.visible and main.wardrobe.change_pending,"keluar sekolah menuju rumah; progres quest tetap utuh")
 	main.save_manager.path="user://savegame.json"
 	check(main.save_manager.read()==real_save,"save asli pengguna tidak diubah")
 	for file in [slot,slot+".bak",slot+".tmp"]:

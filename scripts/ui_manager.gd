@@ -294,7 +294,8 @@ func _modal(new_mode:String,heading:String,tag:String,message:String,cinematic:b
 	var is_pause:=new_mode=="pause"
 	var is_report:=new_mode in ["daily_report","learning_report"]
 	# Pindahkan tombol yang sama, bukan membuat aksi/signal baru.
-	var button_parent:Control=report_footer if is_report else modal_actions
+	var button_parent:Control=modal_actions
+	if is_report:button_parent=report_footer
 	if primary.get_parent()!=button_parent:primary.reparent(button_parent,false)
 	primary.custom_minimum_size.x=180 if is_report else 0
 	primary.alignment=HORIZONTAL_ALIGNMENT_CENTER if is_report else HORIZONTAL_ALIGNMENT_LEFT

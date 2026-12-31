@@ -311,7 +311,7 @@ func _tree_batch(asset:String,poses:Array,side:int) -> void:
 		# Ambil mesh Kenney asli sekali. Tidak instansiasi node/collider untuk tiap pohon.
 		var model:Node3D=load("res://assets/kenney-suburban/"+asset+".glb").instantiate()
 		var parts:Array=[]
-		var bounds:=AABB()
+		var model_bounds:=AABB()
 		for part in model.find_children("*","MeshInstance3D",true,false):
 			var t:Transform3D=part.transform
 			var parent:=part.get_parent()
@@ -320,13 +320,13 @@ func _tree_batch(asset:String,poses:Array,side:int) -> void:
 				parent=parent.get_parent()
 			t=model.transform*t
 			var box:AABB=t*part.get_aabb()
-			bounds=box if parts.is_empty() else bounds.merge(box)
+			model_bounds=box if parts.is_empty() else model_bounds.merge(box)
 			parts.append({"mesh":_tree_mesh(part.mesh),"transform":t})
 		if model is MeshInstance3D:
 			var box:AABB=model.transform*model.get_aabb()
-			bounds=box if parts.is_empty() else bounds.merge(box)
+			model_bounds=box if parts.is_empty() else model_bounds.merge(box)
 			parts.append({"mesh":_tree_mesh(model.mesh),"transform":model.transform})
-		trees[asset]={"parts":parts,"bounds":bounds}
+		trees[asset]={"parts":parts,"bounds":model_bounds}
 		model.free()
 	var data:Dictionary=trees[asset]
 	var bounds:AABB=data["bounds"]
@@ -376,10 +376,10 @@ func _hills() -> void:
 				if side==2 and row==0:p.y=maxf(p.y,river_center(p.x)+104)
 				var width:=rng.randf_range(85,119)
 				var h:=rng.randf_range(24,47)+row*12
-				var transform:=_transform(Vector3(p.x,-1,p.y),Vector3(width,h,rng.randf_range(76,110)),rng.randf()*TAU)
-				hill_guards.append(transform)
-				if row==0:near_hills.append(transform)
-				else:distant_hills.append(transform)
+				var hill_transform:=_transform(Vector3(p.x,-1,p.y),Vector3(width,h,rng.randf_range(76,110)),rng.randf()*TAU)
+				hill_guards.append(hill_transform)
+				if row==0:near_hills.append(hill_transform)
+				else:distant_hills.append(hill_transform)
 		for row in range(2):
 			var mesh:=_hill_mesh(Color("#6e926c") if row==0 else Color("#799b9a"))
 			var transforms:=near_hills if row==0 else distant_hills

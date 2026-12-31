@@ -173,7 +173,7 @@ func summary()->String:
 	if saved.has("daily"):
 		var d:Dictionary=saved["daily"]
 		var minute:=int(d["minute"])
-		prefix+=" | Hari %d %02d:%02d"%[int(d["day"]),minute/60,minute%60]
+		prefix+=" | Hari %d %02d:%02d"%[int(d["day"]),int(minute/60.0),minute%60]
 	if saved.has("school"):
 		var sp:Dictionary=saved["school"]
 		var scheduled:bool=sp.get("schedule_version",0)==1 and not sp.get("legacy_completed",false)

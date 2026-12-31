@@ -11,7 +11,7 @@ var tracked_side:int=-1
 var tracked_npc:Node3D
 var road_rects: Array[Rect2] = []
 var building_rects: Array[Rect2] = []
-var mini
+var minimap
 var big
 var screen: ColorRect
 var location_label: Label
@@ -39,14 +39,14 @@ func _ready() -> void:
 	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mini = MapCanvas.new()
-	mini.manager=self
-	root.add_child(mini)
-	mini.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	mini.offset_left=-238
-	mini.offset_right=-18
-	mini.offset_top=18
-	mini.offset_bottom=238
+	minimap = MapCanvas.new()
+	minimap.manager=self
+	root.add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	minimap.offset_left=-238
+	minimap.offset_right=-18
+	minimap.offset_top=18
+	minimap.offset_bottom=238
 	location_label = Label.new()
 	location_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	location_label.add_theme_font_size_override("font_size",16)
@@ -109,7 +109,7 @@ func _ready() -> void:
 
 func _process(_delta:float) -> void:
 	if main.school_active or (is_instance_valid(main.daily) and main.daily.home_active):
-		mini.hide()
+		minimap.hide()
 		location_label.hide()
 		return
 	if tracked_side>=0 and main.side_manager!=null:
@@ -120,7 +120,7 @@ func _process(_delta:float) -> void:
 		waypoint=tracked_npc.global_position
 		marker.global_position=waypoint+Vector3(0,4,0)
 	var show_mini:bool=not ui.modal_active and not map_open
-	mini.visible=show_mini
+	minimap.visible=show_mini
 	location_label.visible=show_mini
 	if show_mini:
 		var text: String=world.district_at(player.global_position)+("\n[M] Peta  •  [H] Rumah" if main.daily.return_home_required() else "\n[M] Peta  •  [H] Rumah  •  [G] Sekolah")

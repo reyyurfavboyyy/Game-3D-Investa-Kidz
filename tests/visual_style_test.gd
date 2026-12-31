@@ -36,7 +36,7 @@ func _run():
 	main.player.controls_enabled=false
 	main.ui.hud.hide()
 	main.ui.prompt.hide()
-	main.map.mini.hide()
+	main.map.minimap.hide()
 	main.map.location_label.hide()
 	main.ui.modal_active=true
 	await wait(.6)

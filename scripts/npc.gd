@@ -290,7 +290,7 @@ func _physics_process(delta:float) -> void:
 	var mix:=1-exp(-12*delta)
 	if talking:talk_phase+=delta
 	var wave:=sin(talk_phase*3.2)
-	var gesture_amount:float=clampf(1.0-talk_phase/3.5,0.0,1.0) if talking else 0
+	var gesture_amount:float=clampf(1.0-talk_phase/3.5,0.0,1.0) if talking else 0.0
 	var activity_pose:bool=is_instance_valid(city_life) and city_life.pose_active(self,moving)
 	for i in range(2):
 		var sign_value:float=1 if i==0 else -1
@@ -298,13 +298,13 @@ func _physics_process(delta:float) -> void:
 		if talking and i==1:arm_target=(-.65-.30*wave)*gesture_amount
 		if not activity_pose:
 			arms[i].rotation.x=lerpf(arms[i].rotation.x,arm_target,mix)
-			arms[i].rotation.z=lerpf(arms[i].rotation.z,.12*wave*gesture_amount if talking and i==1 else 0,mix)
+			arms[i].rotation.z=lerpf(arms[i].rotation.z,.12*wave*gesture_amount if talking and i==1 else 0.0,mix)
 		legs[i].rotation.x=lerpf(legs[i].rotation.x,sign_value*swing*.48,mix)
 	visual.position.y=lerpf(visual.position.y,absf(swing)*.035 if moving else .004*sin(phase*.4),mix)
 	if not activity_pose:
-		head_pivot.rotation.x=lerpf(head_pivot.rotation.x,.07*wave if talking else 0,mix)
+		head_pivot.rotation.x=lerpf(head_pivot.rotation.x,.07*wave if talking else 0.0,mix)
 		head_pivot.rotation.y=lerpf(head_pivot.rotation.y,0,mix)
-	mouth.scale.y=lerpf(mouth.scale.y,1+.8*absf(sin(talk_phase*12))*gesture_amount if talking else 1,mix)
+	mouth.scale.y=lerpf(mouth.scale.y,1+.8*absf(sin(talk_phase*12))*gesture_amount if talking else 1.0,mix)
 	if is_instance_valid(city_life):city_life.decorate(self,delta,moving)
 
 func set_hint(active:bool) -> void:

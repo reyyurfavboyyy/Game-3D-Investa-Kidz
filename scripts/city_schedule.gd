@@ -139,9 +139,9 @@ func _route(npc:Node3D,target:Vector2i,avoid:Vector2i=Vector2i(999,999),dynamic:
 	if REGION.has_point(avoid) and avoid!=target and not grid.is_point_solid(avoid):
 		grid.set_point_solid(avoid,true)
 		temporary.append(avoid)
-	var start:=_nearest_start(npc,avoid,dynamic)
+	var start_cell:=_nearest_start(npc,avoid,dynamic)
 	var path:Array[Vector2i]=[]
-	if start!=Vector2i(999,999):path=grid.get_id_path(start,target)
+	if start_cell!=Vector2i(999,999):path=grid.get_id_path(start_cell,target)
 	for cell in temporary:grid.set_point_solid(cell,false)
 	var result:=PackedVector3Array()
 	for cell in path:result.append(Vector3(cell.x,.025,cell.y))

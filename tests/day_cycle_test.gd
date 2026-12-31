@@ -133,7 +133,7 @@ func _run():
 	await snap("RumahLuar")
 	await key(KEY_F)
 	await tick(.3)
-	check(d.home_active and not m.school_active and d.interior!=null and not m.map.mini.visible,"F masuk rumah tanpa tembus dinding")
+	check(d.home_active and not m.school_active and d.interior!=null and not m.map.minimap.visible,"F masuk rumah tanpa tembus dinding")
 	await snap("RumahDalam")
 	var camera_pos:Vector3=d.interior.to_local(m.player.get_node("CameraRig/SpringArm3D/Camera3D").global_position)
 	check(absf(camera_pos.x)<4.5 and absf(camera_pos.z)<3.6,"kamera interior tidak berada di balik dinding")

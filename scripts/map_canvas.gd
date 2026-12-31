@@ -96,16 +96,15 @@ func _draw() -> void:
 			draw_circle(hp,7.5,Color("#ffe19b"))
 			draw_arc(hp,8.5,0,TAU,20,Color("#fff5d4"),1.5)
 			draw_string(ThemeDB.fallback_font,hp+Vector2(-4,4),"H",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#203743"))
+	var pos:Vector3=manager.player.global_position
+	var pp := _to_map(Vector2(pos.x,pos.z))
 	if manager.waypoint_active:
 		var wp:Vector3=manager.waypoint
 		var target := _to_map(Vector2(wp.x,wp.z))
 		var point := target.clamp(Vector2(8,8),size-Vector2(8,8))
-		var pp := _to_map(Vector2(manager.player.global_position.x,manager.player.global_position.z))
 		draw_line(pp,point,Color(.25,.83,1,.65),2)
 		draw_circle(point,6,Color(.25,.83,1))
 		draw_arc(point,9,0,TAU,20,Color.WHITE,2)
-	var pos:Vector3=manager.player.global_position
-	var pp := _to_map(Vector2(pos.x,pos.z))
 	var f:Vector3=-manager.player.rig.global_transform.basis.z
 	var dir := Vector2(f.x,f.z).normalized()
 	var right := Vector2(-dir.y,dir.x)

@@ -82,12 +82,12 @@ func _material(color:Color) -> StandardMaterial3D:
 	m.roughness=.77
 	return m
 
-func _add(kind:String,shape:Mesh,mat:Material,transform:Transform3D) -> void:
+func _add(kind:String,shape:Mesh,mat:Material,fixture_transform:Transform3D) -> void:
 	if not shapes.has(kind):
 		shape.material=mat
 		shapes[kind]=shape
 		batches[kind]=[]
-	batches[kind].append(transform)
+	batches[kind].append(fixture_transform)
 
 func _cylinder(kind:String,p:Vector3,r:float,h:float,mat:Material) -> void:
 	var mesh:=CylinderMesh.new()
@@ -118,11 +118,11 @@ func _place(p:Vector3,inward:Vector3) -> void:
 	_cylinder("Base",p+Vector3(0,.13,0),.21,.26,base_mat)
 	_cylinder("Pole",p+Vector3(0,2.25,0),.105,4.40,metal_mat)
 	_cylinder("Collar",p+Vector3(0,.42,0),.135,.32,base_mat)
-	var basis:=Basis(Vector3.UP,atan2(inward.x,inward.z))
-	_box("Arm",p+Vector3(0,4.32,0)+inward*.54,Vector3(.12,.13,1.2),metal_mat,basis)
-	_box("Housing",p+Vector3(0,4.30,0)+inward*1.15,Vector3(.38,.22,.76),metal_mat,basis)
+	var arm_basis:=Basis(Vector3.UP,atan2(inward.x,inward.z))
+	_box("Arm",p+Vector3(0,4.32,0)+inward*.54,Vector3(.12,.13,1.2),metal_mat,arm_basis)
+	_box("Housing",p+Vector3(0,4.30,0)+inward*1.15,Vector3(.38,.22,.76),metal_mat,arm_basis)
 	var lens_pos:=p+Vector3(0,4.15,0)+inward*1.15
-	_box("Lens",lens_pos,Vector3(.29,.09,.61),lens_mat,basis)
+	_box("Lens",lens_pos,Vector3(.29,.09,.61),lens_mat,arm_basis)
 	points.append(lens_pos-Vector3(0,.12,0))
 
 func _register_fixture(lantern:MeshInstance3D) -> void:

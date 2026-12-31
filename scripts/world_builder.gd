@@ -193,7 +193,7 @@ func _make_district(info:Dictionary) -> void:
 	district.position = Vector3(c.x,0,c.y)
 	district_nodes[info["name"]] = district
 	# Landmark masing-masing distrik (kuadran barat-laut).
-	_landmark(district,kind,theme,info["name"])
+	_landmark(district,kind,theme)
 	# 12 bangunan dari tiga blok lain. Ukuran/warna berbeda per distrik.
 	var palette: Array[Color] = [theme,theme.lightened(.20),Color(.78,.61,.42),Color(.70,.78,.72),Color(.68,.60,.76)]
 	var n := 0
@@ -260,44 +260,42 @@ func _building(parent:Node3D,p:Vector3,dimensions:Vector3,color:Color,tag:String
 		w=minf(w,18.0 if tag in ["KAMPUS ILMU","MENARA INVESTA"] else 8.15)
 		d=minf(d,18.0 if tag in ["KAMPUS ILMU","MENARA INVESTA"] else 8.15)
 		dimensions=Vector3(w,h,d)
+	var outward:bool=absf(p.z)>20.0
+	group.rotation.y=PI if ((p.z<0) != outward) else 0.0
 	# Model rumah asli Kenney untuk bidang rendah. Pertahankan landmark besar serta gedung tinggi.
 	if h<9.0 and tag!="KAMPUS ILMU" and tag!="MENARA INVESTA":
-		var outward:bool=absf(p.z)>20.0
-		group.rotation.y=PI if ((p.z<0) != outward) else 0.0
 		var asset_name:=AssetKit.building_name(asset_building_count)
 		var variation:=posmod(asset_building_count+int(absf(parent.position.x/84.0)),4)
 		var house:=AssetKit.place(group,asset_name,Vector3.ZERO,Vector3(w,h+1.0,d),variation,true,true,0.0)
-		var rect:Rect2=house.get_meta("map_bounds")
-		building_rects.append(rect)
+		var house_rect:Rect2=house.get_meta("map_bounds")
+		building_rects.append(house_rect)
 		asset_building_count+=1
 		building_count+=1
 		if tag!="RUMAH":
 			var b:AABB=house.get_meta("local_bounds")
 			AssetKit.marker(group,tag,Vector3(0,minf(b.size.y+.2,5.8),-b.size.z/2-.3))
 		# Jalur masuk mengarah ke trotoar terdekat, tidak ke rumah di belakang.
-		var side:float=signf(p.z)
-		if not outward: side=-side
-		var edge:float=rect.end.y if side>0 else rect.position.y
-		var center:float=parent.global_position.z
-		var target:float
+		var path_side:float=signf(p.z)
+		if not outward: path_side=-path_side
+		var house_edge:float=house_rect.end.y if path_side>0 else house_rect.position.y
+		var district_z:float=parent.global_position.z
+		var sidewalk_z:float
 		if outward:
-			var street:=clampf(center+signf(p.z)*42.0,-118.0,118.0)
-			target=street-side*(3.4+2.2)
+			var street:=clampf(district_z+signf(p.z)*42.0,-118.0,118.0)
+			sidewalk_z=street-path_side*(3.4+2.2)
 		else:
-			target=center-side*(4.0+2.2)
-		var distance:float=(target-edge)*side
-		if distance>.35:
-			var z:float=(edge+target)/2-parent.global_position.z
-			AssetKit.place(parent,"path-long",Vector3(p.x,.008,z),Vector3(1.45,.045,distance),0,false,false)
+			sidewalk_z=district_z-path_side*(4.0+2.2)
+		var path_length:float=(sidewalk_z-house_edge)*path_side
+		if path_length>.35:
+			var z:float=(house_edge+sidewalk_z)/2-parent.global_position.z
+			AssetKit.place(parent,"path-long",Vector3(p.x,.008,z),Vector3(1.45,.045,path_length),0,false,false)
 		if str(parent.name).contains("Permukiman") and asset_building_count%2==0:
 			# Pagar di sisi lahan, bukan melintang pada jalur masuk.
 			var fence_side:float=signf(p.x) if absf(p.x)<20.0 else -signf(p.x)
-			var fence_x:float=p.x+fence_side*(rect.size.x/2+.65)
+			var fence_x:float=p.x+fence_side*(house_rect.size.x/2+.65)
 			AssetKit.place(parent,"fence",Vector3(fence_x,0,p.z),Vector3(3.6,1.05,.36),0,true,false,PI/2)
 		return
 
-	var outward:bool=absf(p.z)>20.0
-	group.rotation.y=PI if ((p.z<0) != outward) else 0.0
 	_box(group,"Dinding",Vector3(0,h/2,0),dimensions,color,true,245)
 	_box(group,"Atap",Vector3(0,h+.18,0),Vector3(w+.30,.36,d+.30),ROOF,true,245)
 	_box(group,"Pondasi",Vector3(0,.16,0),Vector3(w+.2,.32,d+.2),TRIM,true,150)
@@ -329,7 +327,7 @@ func _building(parent:Node3D,p:Vector3,dimensions:Vector3,color:Color,tag:String
 	if distance>.35:
 		AssetKit.place(parent,"path-long",Vector3(p.x,.008,(edge+target)/2-center),Vector3(1.8,.045,distance),0,false,false)
 
-func _landmark(parent:Node3D,kind:String,theme:Color,name:String) -> void:
+func _landmark(parent:Node3D,kind:String,theme:Color) -> void:
 	var p:=Vector3(-18.5,0,-18.5)
 	match kind:
 		"park":
