@@ -118,11 +118,17 @@ static func _pose(t:float,key:String) -> Dictionary:
 
 # Pose khusus pemain. Sumbu gambar karakter: depan -Z, atas +Y, melintang +X.
 # Setiap baris: sudut paha, fleksi lutut, sudut telapak terhadap lantai.
+const HERO_WALK:=[
+	Vector3(34,14,13),Vector3(27,19,6),Vector3(20,19,1),Vector3(12,16,0),
+	Vector3(4,12,0),Vector3(-6,10,-1),Vector3(-15,10,-5),Vector3(-23,13,-13),
+	Vector3(-28,22,-23),Vector3(-20,44,-28),Vector3(1,60,-24),Vector3(18,64,-15),
+	Vector3(31,59,-4),Vector3(39,50,4),Vector3(43,39,9),Vector3(40,23,13)]
+# Dorongan ujung kaki, tekuk belakang, pemulihan, lalu lutut maju.
 const HERO_RUN:=[
-	Vector3(43,23,11),Vector3(35,32,4),Vector3(26,39,0),Vector3(16,34,0),
-	Vector3(1,24,-3),Vector3(-16,20,-12),Vector3(-30,19,-24),Vector3(-36,26,-36),
-	Vector3(-33,42,-45),Vector3(-24,84,-58),Vector3(-9,116,-68),Vector3(9,120,-62),
-	Vector3(29,115,-51),Vector3(52,106,-35),Vector3(62,77,-13),Vector3(55,42,9)]
+	Vector3(46,26,12),Vector3(37,33,6),Vector3(26,37,1),Vector3(14,29,0),
+	Vector3(-2,20,-4),Vector3(-20,16,-18),Vector3(-35,14,-33),Vector3(-41,26,-50),
+	Vector3(-39,58,-72),Vector3(-33,85,-82),Vector3(-16,107,-79),Vector3(7,117,-65),
+	Vector3(29,109,-52),Vector3(48,95,-35),Vector3(54,70,-12),Vector3(51,40,10)]
 static var hero_clips:Dictionary={}
 
 static func player_pace(actual:float,sprinting:bool,walk_speed:float,sprint_speed:float) -> float:
@@ -130,7 +136,7 @@ static func player_pace(actual:float,sprinting:bool,walk_speed:float,sprint_spee
 	# atau dilepas: fase dan frekuensi tetap mengikuti laju horizontal nyata.
 	var walk_hz:=pace(minf(actual,walk_speed),false)/.80
 	var ratio:=clampf((actual-walk_speed)/maxf(.01,sprint_speed-walk_speed),0.0,1.0)
-	var hz:=lerpf(walk_hz,2.62,ratio)
+	var hz:=lerpf(walk_hz,2.72,ratio)
 	return hz*(.60 if sprinting else .80)
 
 static func _player_pose(pose:Dictionary,t:float,key:String) -> void:
@@ -143,29 +149,36 @@ static func _player_pose(pose:Dictionary,t:float,key:String) -> void:
 			pose["UpperArm_"+side].z=-s*33.7
 			pose["Forearm_"+side]=Vector3(21.0+1.7*sin(theta+.4*s),0,-s*.9)
 		return
-	if key=="Walk":
-		# Pertahankan langkah jalan lama. Hanya punggung ikut menyiapkan lari.
-		pose["Spine"].x=-8.6+.55*cos(2.0*theta)
-		pose["Head"].x+=3.2
-		pose["Forearm_L"].z-=6.0
-		pose["Forearm_R"].z+=6.0
-		return
-	pose["Hip"]=Vector3(0,7.5*stride,0)
-	pose["Spine"]=Vector3(-12.6+.95*cos(2.0*theta),-15.8*stride,-1.6*sin(theta))
-	pose["Head"]=Vector3(7.5+.75*sin(2.0*theta-.38),5.2*stride,.9*sin(theta))
+	var run:=key=="Run"
+	var keys:=HERO_RUN if run else HERO_WALK
+	var yaw:=(8.0 if run else 5.0)*stride
+	var lean:=(-13.35 if run else -4.0)+(.48 if run else .55)*cos(2.0*theta)
+	pose["Hip"]=Vector3(0,yaw,0)
+	pose["Spine"]=Vector3(lean,-2.0*yaw,(-1.4 if run else -.8)*sin(theta))
+	# Sudut pandang akhir dalam ruang model. Rig ini tidak punya Neck.
+	pose["Head"]=Vector3((1.6 if run else .7)+.35*sin(2.0*theta),-.14*yaw,0)
 	for side in ["L","R"]:
 		var s:=1.0 if side=="L" else -1.0
-		var u:=fposmod(t+(0.0 if s>0 else .5),1.0)*HERO_RUN.size()
+		var count:=keys.size()
+		var u:=fposmod(t+(0.0 if s>0 else .5),1.0)*count
 		var i:=floori(u)
-		var count:=HERO_RUN.size()
-		var leg:Vector3=HERO_RUN[i].cubic_interpolate(HERO_RUN[(i+1)%count],HERO_RUN[(i+count-1)%count],HERO_RUN[(i+2)%count],u-i)
+		var leg:Vector3=keys[i].cubic_interpolate(keys[(i+1)%count],keys[(i+count-1)%count],keys[(i+2)%count],u-i)
 		pose["Thigh_"+side]=Vector3(leg.x,0,0)
 		pose["Shin_"+side]=Vector3(-leg.y,0,0)
 		pose["Foot_"+side]=Vector3(leg.z-leg.x+leg.y,0,0)
-		var drive:=-s*cos(theta+.23)
-		pose["UpperArm_"+side]=Vector3(-10.0+48.0*drive,0,s*(9.0-1.5*drive))
-		pose["Forearm_"+side]=Vector3(84.0+5.0*drive,0,s*(1.0-20.0*smoothstep(.15,1.0,drive)))
-		pose["Hand_"+side]=Vector3(-2.0+4.0*drive,s*8,-s*4)
+		# Puncak ayunan tangan dekat saat kaki lawan menyentuh lantai.
+		var drive:=-s*cos(theta+.10)
+		if run:
+			pose["UpperArm_"+side]=Vector3(1.0+53.0*drive,0,s*(8.5-1.6*drive))
+			pose["Forearm_"+side]=Vector3(86.0+3.0*drive,0,s*(1.0-17.0*smoothstep(.15,1.0,drive)))
+			pose["Hand_"+side]=Vector3(-5.0-2.0*drive,s*8,-s*4)
+		else:
+			pose["UpperArm_"+side]=Vector3(-2.0+27.0*drive,0,s*10.0)
+			pose["Forearm_"+side]=Vector3(28.0+10.0*drive,0,s*(3.0-5.0*drive))
+			pose["Hand_"+side]=Vector3(-4.0,s*3,-s*2)
+
+static func _rotation(deg:Vector3) -> Basis:
+	return Basis(Vector3.RIGHT,deg_to_rad(deg.x))*Basis(Vector3.UP,deg_to_rad(deg.y))*Basis(Vector3.BACK,deg_to_rad(deg.z))
 
 # Sudut lengan ditentukan di bidang gerak badan, bukan dengan menambah
 # Euler X lokal siku pada lengan yang sudah dirotasi dari pose impor.
@@ -207,16 +220,19 @@ static func _make_clip(sk:Skeleton3D,key:String,hero:bool) -> Animation:
 		if key!="Idle":
 			offset=Vector3(.012*roll,-.022-(.020 if key=="Run" else .011)*cos(TAU*2*t),0)
 		a.position_track_insert_key(xyz,at,origin+offset)
-		var pose:Dictionary={} if hero and key=="Run" else _pose(t,key)
+		var pose:Dictionary={} if hero and key!="Idle" else _pose(t,key)
 		var overrides:Dictionary={}
 		if hero:
 			_player_pose(pose,t,key)
-			if key=="Run":
+			if key!="Idle":
+				# Batalkan rotasi warisan dari Hip dan Spine, termasuk yaw dan roll.
+				var torso:=_rotation(pose["Hip"])*_rotation(pose["Spine"])
+				overrides["Head"]=torso.inverse()*_rotation(pose["Head"])
 				for side in ["L","R"]:overrides.merge(_swing(sk,pose,side))
 		for i in sk.get_bone_count():
 			var bone:=String(sk.get_bone_name(i))
 			var deg:Vector3=pose[bone]
-			var change:=Basis(Vector3.RIGHT,deg_to_rad(deg.x))*Basis(Vector3.UP,deg_to_rad(deg.y))*Basis(Vector3.BACK,deg_to_rad(deg.z))
+			var change:=_rotation(deg)
 			if overrides.has(bone):change=overrides[bone]
 			# Sumbu lokal tiap sendi berbeda. Ubah rotasi model ke ruang induknya.
 			var parent:=sk.get_bone_parent(i)
@@ -263,7 +279,7 @@ func _process(delta:float) -> void:
 	# Tanpa clavicle terpisah, sisi dalam siku dapat terlipat ke badan.
 	# Kembalikan ke posisi rest saat beralih ke duduk, dialog atau lompat.
 	if not shoulders.is_empty():
-		var space:=.044 if player.current_animation=="Run" else .027
+		var space:=.027 if player.current_animation=="Idle" else .044
 		if player.current_animation not in LOOPS:space=0.0
 		shoulder_space=space if first_frame else move_toward(shoulder_space,space,.5*delta)
 		for i in 2:

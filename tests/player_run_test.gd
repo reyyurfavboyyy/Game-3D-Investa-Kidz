@@ -86,5 +86,51 @@ func _run() -> void:
 	var shift_hz:=Motion.player_pace(p.speed,true,p.speed,p.run_speed)/anim.get_animation("Run").length
 	var top_hz:=Motion.player_pace(p.run_speed,true,p.speed,p.run_speed)/anim.get_animation("Run").length
 	check(is_equal_approx(hz,shift_hz) and top_hz>hz,"Frekuensi kontinu ketika Shift ditekan")
+	for clip in ["Walk","Run"]:_check_stride(anim,motion,clip)
 	print("HASIL LARI ",checks-errors,"/",checks)
 	quit(errors)
+
+# Ukur hasil akhir di ruang model, bukan Euler lokal Head atau sudut kunci.
+func _check_stride(anim:AnimationPlayer,motion:Node,key:String) -> void:
+	anim.play(key,0)
+	var head:=sk.find_bone("Head")
+	var steady:=true
+	var upright:=true
+	var arm_ok:=true
+	var drive:=[false,false]
+	var kick:=[false,false]
+	var raised:=[false,false]
+	var span:=0.0
+	var run:=key=="Run"
+	for i in 96:
+		anim.seek(anim.current_animation_length*i/96.0,true)
+		motion._process(1.0/60)
+		var face:=sk.get_bone_global_pose(head).basis*sk.get_bone_global_rest(head).basis.inverse()
+		var gaze:=face*Vector3.FORWARD
+		steady=steady and gaze.z<-.99 and absf(gaze.y)<sin(deg_to_rad(2.5))
+		var spine:=point("Head")-point("Spine")
+		var lean:=rad_to_deg(atan2(-spine.z,spine.y))
+		upright=upright and (lean>=12.0 and lean<=14.0 if run else lean>=2.0 and lean<6.0)
+		span=maxf(span,absf(point("Foot_L").z-point("Foot_R").z))
+		for j in 2:
+			var side:="L" if j==0 else "R"
+			var upper:=point("Forearm_"+side)-point("UpperArm_"+side)
+			var fore:=point("Hand_"+side)-point("Forearm_"+side)
+			var elbow:=rad_to_deg(upper.angle_to(fore))
+			arm_ok=arm_ok and (elbow>=80 and elbow<=95 if run else elbow>12 and elbow<45)
+			if not run:continue
+			if fore.y>.10 and fore.z<-.10 and upper.z<-.08:raised[j]=true
+			var thigh:=point("Shin_"+side)-point("Thigh_"+side)
+			var shin:=point("Foot_"+side)-point("Shin_"+side)
+			var angle:=rad_to_deg(atan2(-thigh.z,-thigh.y))
+			var knee:=rad_to_deg(thigh.angle_to(shin))
+			if angle>=40 and angle<=55 and knee>=60 and knee<=80:drive[j]=true
+			if angle>=-45 and angle<=-30 and knee>=80 and knee<=100 and shin.y>0:kick[j]=true
+	check(steady,key+": wajah lurus meski dada condong")
+	check(upright,key+": kemiringan badan sesuai tempo")
+	check(arm_ok,key+": siku menekuk sesuai mode")
+	check(span>(.50 if run else .38),key+": bukaan langkah depan-belakang")
+	if run:
+		check(not raised.has(false),"Kedua tangan naik bergantian ke depan dada")
+		check(not drive.has(false),"Kedua lutut terdorong ke depan")
+		check(not kick.has(false),"Kedua betis terangkat ke belakang")
